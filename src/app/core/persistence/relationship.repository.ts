@@ -71,9 +71,13 @@ export class RelationshipRepository {
   /** Creates or updates the profile and both names. `photoPath` undefined keeps the current photo. */
   async save(profile: ValidProfile, photoPath?: string | null): Promise<RelationshipProfile> {
     const now = this.clock.now().toString();
-    const existing = await this.get();
-    const nextPhoto = photoPath === undefined ? (existing?.photoPath ?? null) : photoPath;
     await this.db.transaction(async (tx) => {
+      const existingRow = (
+        await tx.query<{ photo_path: string | null; created_at: string }>(
+          'SELECT photo_path, created_at FROM relationship_profile WHERE id = 1',
+        )
+      )[0];
+      const nextPhoto = photoPath === undefined ? (existingRow?.photo_path ?? null) : photoPath;
       const self = await this.ensureSelf(tx, now);
       await this.setName(tx, self.id, profile.selfName, now);
       const partner = partnerOf(await this.personsIn(tx));
@@ -90,7 +94,7 @@ export class RelationshipRepository {
         await this.journal.changed(tx, 'person', id, version);
       }
 
-      if (existing && nextPhoto !== existing.photoPath) await photoReplaced(tx, 'profile', '1', now);
+      if (existingRow && nextPhoto !== existingRow.photo_path) await photoReplaced(tx, 'profile', '1', now);
       const version = await this.journal.stamp(tx);
       await tx.run(
         `INSERT INTO relationship_profile
@@ -114,7 +118,7 @@ export class RelationshipRepository {
           profile.startTimeZoneId,
           profile.calendarTimeZoneId,
           nextPhoto,
-          existing?.createdAt ?? now,
+          existingRow?.created_at ?? now,
           now,
           version,
           self.id,

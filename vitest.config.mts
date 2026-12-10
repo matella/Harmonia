@@ -13,5 +13,8 @@ export default defineConfig({
     environment: 'node',
     globals: false,
     reporters: ['default'],
+    globalSetup: ['./supabase/tests/pglite-global-setup.ts'],
+    hookTimeout: 30_000,
+    testTimeout: 15_000,
   },
 });

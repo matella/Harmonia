@@ -16,6 +16,7 @@ import {
 import type { MemoryMedia } from '../../core/domain/models';
 import { validateMemory } from '../../core/domain/validation';
 import { MAX_PHOTOS_PER_PICK, MediaStorageService } from '../../core/platform/media-storage.service';
+import { AppLockService } from '../../core/services/app-lock.service';
 import { I18nService } from '../../core/services/i18n.service';
 import { MemoryService } from '../../core/services/memory.service';
 import { NoticeService } from '../../core/services/notice.service';
@@ -58,6 +59,9 @@ export class MemoryEditorPage implements OnInit, OnDestroy {
   protected readonly store = inject(AppStore);
   private readonly service = inject(MemoryService);
   private readonly media = inject(MediaStorageService);
+  private readonly lock = inject(AppLockService);
+  protected readonly maxPhotos = MAX_PHOTOS;
+  protected readonly notFound = signal(false);
   private readonly notice = inject(NoticeService);
   private readonly nav = inject(NavController);
   private readonly route = inject(ActivatedRoute);
@@ -106,7 +110,10 @@ export class MemoryEditorPage implements OnInit, OnDestroy {
     const id = this.id();
     if (id) {
       const memory = this.store.memoryById(id);
-      if (!memory) return;
+      if (!memory) {
+        this.notFound.set(true);
+        return;
+      }
       this.title.set(memory.title ?? '');
       this.body.set(memory.body ?? '');
       this.memoryDate.set(memory.memoryDate);
@@ -124,11 +131,11 @@ export class MemoryEditorPage implements OnInit, OnDestroy {
   }
 
   protected async addPhotos(): Promise<void> {
-    if (this.picking()) return;
+    const room = Math.max(0, MAX_PHOTOS - this.photoCount());
+    if (this.picking() || room === 0) return;
     this.picking.set(true);
     try {
-      const images = await this.media.pickImages(true);
-      const room = MAX_PHOTOS - this.photoCount();
+      const images = await this.lock.runIgnoringPause(() => this.media.pickImages(true));
       const next = images.slice(0, Math.min(room, MAX_PHOTOS_PER_PICK)).map((blob) => ({
         key: `new-${++this.keySeq}`,
         blob,

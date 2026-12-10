@@ -146,6 +146,11 @@ export class MemoryRepository {
   /** Moves a memory to the trash (30 days). Its photos stay on disk until it is purged. */
   async delete(id: string): Promise<{ orphanedFiles: string[] }> {
     await this.db.transaction(async (tx) => {
+      const found = await tx.query<{ id: string }>(
+        'SELECT id FROM memories WHERE id = ? AND deleted_at IS NULL',
+        [id],
+      );
+      if (found.length === 0) return;
       const now = this.clock.now().toString();
       const version = await this.journal.stamp(tx);
       await tx.run(

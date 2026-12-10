@@ -32,6 +32,8 @@ export function isManagedMediaPath(path: string): boolean {
 @Injectable({ providedIn: 'root' })
 export class MediaStorageService {
   private readonly urlCache = new Map<string, string>();
+  /** Paths currently being written, protected from concurrent orphan cleanup. */
+  private readonly inFlight = new Set<string>();
 
   /** Lets the user choose photos. Resolves to an empty list if they cancel. */
   async pickImages(multiple: boolean): Promise<Blob[]> {
@@ -61,11 +63,18 @@ export class MediaStorageService {
       const id = newId();
       const filePath = `${MEDIA_ROOT}/${id}.jpg`;
       const thumbnailPath = `${THUMB_DIR}/${id}.jpg`;
-      const full = await encodeJpeg(bitmap, FULL_MAX_EDGE, 0.88);
-      const thumb = await encodeJpeg(bitmap, THUMB_MAX_EDGE, 0.8);
-      await Filesystem.writeFile({ path: filePath, data: full, directory: Directory.Data, recursive: true });
-      await Filesystem.writeFile({ path: thumbnailPath, data: thumb, directory: Directory.Data, recursive: true });
-      return { filePath, thumbnailPath };
+      this.inFlight.add(filePath);
+      this.inFlight.add(thumbnailPath);
+      try {
+        const full = await encodeJpeg(bitmap, FULL_MAX_EDGE, 0.88);
+        const thumb = await encodeJpeg(bitmap, THUMB_MAX_EDGE, 0.8);
+        await Filesystem.writeFile({ path: filePath, data: full, directory: Directory.Data, recursive: true });
+        await Filesystem.writeFile({ path: thumbnailPath, data: thumb, directory: Directory.Data, recursive: true });
+        return { filePath, thumbnailPath };
+      } finally {
+        this.inFlight.delete(filePath);
+        this.inFlight.delete(thumbnailPath);
+      }
     } finally {
       bitmap.close();
     }
@@ -88,10 +97,17 @@ export class MediaStorageService {
       const id = newId();
       const filePath = `${MEDIA_ROOT}/${id}.jpg`;
       const thumbnailPath = `${THUMB_DIR}/${id}.jpg`;
-      const thumb = await encodeJpeg(bitmap, THUMB_MAX_EDGE, 0.8);
-      await Filesystem.writeFile({ path: filePath, data: toBase64(bytes), directory: Directory.Data, recursive: true });
-      await Filesystem.writeFile({ path: thumbnailPath, data: thumb, directory: Directory.Data, recursive: true });
-      return { filePath, thumbnailPath };
+      this.inFlight.add(filePath);
+      this.inFlight.add(thumbnailPath);
+      try {
+        const thumb = await encodeJpeg(bitmap, THUMB_MAX_EDGE, 0.8);
+        await Filesystem.writeFile({ path: filePath, data: toBase64(bytes), directory: Directory.Data, recursive: true });
+        await Filesystem.writeFile({ path: thumbnailPath, data: thumb, directory: Directory.Data, recursive: true });
+        return { filePath, thumbnailPath };
+      } finally {
+        this.inFlight.delete(filePath);
+        this.inFlight.delete(thumbnailPath);
+      }
     } finally {
       bitmap.close();
     }
@@ -108,7 +124,9 @@ export class MediaStorageService {
         const { uri } = await Filesystem.getUri({ path, directory: Directory.Data });
         url = Capacitor.convertFileSrc(uri);
       } else {
-        url = `data:image/jpeg;base64,${await this.readBase64(path)}`;
+        const base64 = await this.readBase64(path);
+        if (base64 === null) return null;
+        url = `data:image/jpeg;base64,${base64}`;
       }
       this.urlCache.set(path, url);
       return url;
@@ -143,7 +161,7 @@ export class MediaStorageService {
   /** Removes managed files that no database row references. Returns the count. */
   async removeOrphans(referenced: ReadonlySet<string>): Promise<number> {
     const all = await this.listManaged();
-    const orphans = all.filter((path) => !referenced.has(path));
+    const orphans = all.filter((path) => !referenced.has(path) && !this.inFlight.has(path));
     await this.remove(orphans);
     return orphans.length;
   }
@@ -181,14 +199,20 @@ async function encodeJpeg(bitmap: ImageBitmap, maxEdge: number, quality: number)
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
-  const context = canvas.getContext('2d');
-  if (!context) throw new Error('Canvas unavailable');
-  context.imageSmoothingQuality = 'high';
-  context.drawImage(bitmap, 0, 0, width, height);
-  const blob = await new Promise<Blob>((resolve, reject) =>
-    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Encoding failed'))), 'image/jpeg', quality),
-  );
-  return blobToBase64(blob);
+  try {
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('Canvas unavailable');
+    context.imageSmoothingQuality = 'high';
+    context.drawImage(bitmap, 0, 0, width, height);
+    const blob = await new Promise<Blob>((resolve, reject) =>
+      canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Encoding failed'))), 'image/jpeg', quality),
+    );
+    return await blobToBase64(blob);
+  } finally {
+    // Release backing store immediately (important in WKWebView during multi-photo imports).
+    canvas.width = 0;
+    canvas.height = 0;
+  }
 }
 
 function blobToBase64(blob: Blob): Promise<string> {

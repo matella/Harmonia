@@ -1,6 +1,7 @@
 import { Injectable, computed, effect, inject } from '@angular/core';
 
 import { AppStore } from '../state/app-store';
+import { AppLockService } from './app-lock.service';
 import { DatabaseService } from './database.service';
 import { I18nService } from './i18n.service';
 import { NoticeService } from './notice.service';
@@ -20,6 +21,7 @@ export class NudgeService {
   private readonly sync = inject(SyncService);
   private readonly sharing = inject(SharingService);
   private readonly notice = inject(NoticeService);
+  private readonly lock = inject(AppLockService);
   private readonly t = inject(I18nService).translator;
 
   /** Offered only in a shared space this device can read. */
@@ -28,8 +30,10 @@ export class NudgeService {
   private announced: string | null = null;
 
   constructor() {
-    // A nudge that arrives (or is waiting at start) is said once, wherever the user is.
+    // A nudge that arrives (or is waiting at start) is said once, wherever the user is,
+    // but never over the lock screen (shows automatically once unlocked).
     effect(() => {
+      if (this.lock.locked() || this.lock.covered()) return;
       const nudge = this.store.nudge();
       if (!nudge.unseen || !nudge.received || nudge.received === this.announced) return;
       this.announced = nudge.received;

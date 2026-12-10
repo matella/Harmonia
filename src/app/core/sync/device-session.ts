@@ -71,6 +71,7 @@ interface StoredKeys {
 
 export class DeviceSession {
   private connecting: Promise<ConnectedDevice> | null = null;
+  private connectingWithCreateKeys = false;
   /**
    * One client per session: several clients sharing one stored session would refresh the
    * same rotating refresh token and sign each other out.
@@ -90,13 +91,22 @@ export class DeviceSession {
    * keys raise `DeviceKeysUnavailableError` instead of replacing this device's identity.
    */
   connect(options: { createKeys?: boolean } = {}): Promise<ConnectedDevice> {
-    // Once established, the device is reused: the client refreshes its own token, and a
-    // check with the server on every call would only add requests.
-    this.connecting ??= this.establish(options.createKeys ?? false).catch((error: unknown) => {
-      this.connecting = null;
+    const createKeys = options.createKeys ?? false;
+    // Never coalesce a `createKeys: true` call onto an in-flight `createKeys: false` call,
+    // which could spuriously fail with DeviceKeysUnavailableError.
+    if (this.connecting && !(createKeys && !this.connectingWithCreateKeys)) {
+      return this.connecting;
+    }
+    this.connectingWithCreateKeys = createKeys;
+    const attempt = this.establish(createKeys).catch((error: unknown) => {
+      if (this.connecting === attempt) {
+        this.connecting = null;
+        this.connectingWithCreateKeys = false;
+      }
       throw error;
     });
-    return this.connecting;
+    this.connecting = attempt;
+    return attempt;
   }
 
   /** This device's server ID if it ever registered, without any network request. */
@@ -107,6 +117,7 @@ export class DeviceSession {
   /** Forgets the established connection, so the next `connect` checks with the server again. */
   reset(): void {
     this.connecting = null;
+    this.connectingWithCreateKeys = false;
   }
 
   /** The Supabase auth session, kept in the secure store instead of localStorage. */
@@ -214,6 +225,7 @@ export class DeviceSession {
    * it and try once more.
    */
   private async rebind(client: SupabaseClient, deviceId: string): Promise<void> {
+    const hadPendingNext = (await this.secrets.get(NAMES.nextSecret)) !== null;
     for (let attempt = 0; attempt < 2; attempt++) {
       const current = await this.secrets.get(NAMES.secret);
       if (!current) throw new DeviceLostError();
@@ -230,7 +242,14 @@ export class DeviceSession {
       if (!/not allowed/.test(error.message ?? '')) {
         throw new DeviceSessionError('rebind', error.code ?? 'unknown');
       }
-      if (attempt === 0) await this.promoteNextSecret(next);
+      // Only promote nextSecret if it was left over from a prior interrupted rebind;
+      // never overwrite NAMES.secret with a brand-new secret the server never accepted.
+      if (attempt === 0 && hadPendingNext) {
+        await this.promoteNextSecret(next);
+      } else {
+        await this.secrets.remove(NAMES.nextSecret);
+        break;
+      }
     }
     throw new DeviceLostError();
   }

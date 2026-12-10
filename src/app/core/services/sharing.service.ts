@@ -1,4 +1,4 @@
-import { Injectable, InjectionToken, computed, inject, signal } from '@angular/core';
+import { Injectable, InjectionToken, computed, effect, inject, signal } from '@angular/core';
 import { Capacitor } from '@capacitor/core';
 
 import { createSecureKeyStore } from '../platform/secure-key-store';
@@ -21,6 +21,7 @@ import type { PhotoFiles } from '../sync/photo-sync';
 import { MediaStorageService } from '../platform/media-storage.service';
 import { SerialQueue } from '../persistence/sql-driver';
 import { AppStore } from '../state/app-store';
+import { AppLockService } from './app-lock.service';
 import { DatabaseService } from './database.service';
 import { I18nService } from './i18n.service';
 import { NoticeService } from './notice.service';
@@ -63,6 +64,7 @@ export class SharingService {
   private readonly clock = inject(CLOCK);
   private readonly store = inject(AppStore);
   private readonly notice = inject(NoticeService);
+  private readonly lock = inject(AppLockService);
   private readonly media = inject(MediaStorageService);
   private readonly t = inject(I18nService).translator;
   private loading: Promise<Sharing> | null = null;
@@ -73,9 +75,10 @@ export class SharingService {
   private autoTimer: ReturnType<typeof setTimeout> | null = null;
   private photosFullShown = false;
   private spaceFullShown = false;
+  private readonly deferredNotice = signal<string | null>(null);
 
   readonly available = this.server !== null;
-  readonly status = signal<SharingView>('unknown');
+  readonly status = signal<SharingView>(this.available ? 'unknown' : 'off');
   /** In a shared space, as far as the last status check knows (see `ensureStatus`). */
   readonly sharingOn = computed(() => {
     const status = this.status();
@@ -86,6 +89,21 @@ export class SharingService {
     // Local edits are uploaded shortly after they are saved; quick successive edits
     // share one sync.
     this.sync.onLocalChange(() => this.requestSync(AFTER_CHANGE_DELAY_MS));
+    // Never leak partner names or sharing notices over the lock screen; show once unlocked.
+    effect(() => {
+      const message = this.deferredNotice();
+      if (!message || this.lock.locked() || this.lock.covered()) return;
+      this.deferredNotice.set(null);
+      void this.notice.show(message);
+    });
+  }
+
+  private showBackgroundNotice(message: string): void {
+    if (this.lock.locked() || this.lock.covered()) {
+      this.deferredNotice.set(message);
+      return;
+    }
+    void this.notice.show(message);
   }
 
   /**
@@ -109,14 +127,14 @@ export class SharingService {
       const report = await this.syncNow();
       // Said once when the space becomes full (§9): new photos then stay on this phone.
       const full = report !== 'ended' && report.photos?.storageFull === true;
-      if (full && !this.photosFullShown) void this.notice.show(this.t.t('sharing.photosFull'));
+      if (full && !this.photosFullShown) this.showBackgroundNotice(this.t.t('sharing.photosFull'));
       this.photosFullShown = full;
       this.spaceFullShown = false;
     } catch (error) {
       // Retried on the next start, resume or change. A full space is said once (§19).
       if ((error as { code?: unknown } | null)?.code === 'spaceFull' && !this.spaceFullShown) {
         this.spaceFullShown = true;
-        void this.notice.show(this.t.t('sharing.error.spaceFull'));
+        this.showBackgroundNotice(this.t.t('sharing.error.spaceFull'));
       }
     }
   }
@@ -126,9 +144,13 @@ export class SharingService {
    * local database check, like `autoSync`: the sharing code (libsodium, Supabase) isn't loaded.
    */
   async ensureStatus(): Promise<SharingView> {
-    if (this.status() !== 'unknown' || !this.available) return this.status();
+    if (!this.available) return 'off';
+    if (this.status() !== 'unknown') return this.status();
     try {
-      if (!(await this.db.repos.sync.state())) return 'off';
+      if (!(await this.db.repos.sync.state())) {
+        this.status.set('off');
+        return 'off';
+      }
       return await this.refresh();
     } catch {
       return this.status();
@@ -165,20 +187,26 @@ export class SharingService {
     return (await this.sharing()).checkInvite();
   }
 
-  async approveInvite(): Promise<void> {
-    await (await this.sharing()).approveInvite();
+  approveInvite(): Promise<void> {
+    return this.queue.run(async () => {
+      await (await this.sharing()).approveInvite();
+    });
   }
 
-  async declineInvite(): Promise<void> {
-    await (await this.sharing()).declineInvite();
+  declineInvite(): Promise<void> {
+    return this.queue.run(async () => {
+      await (await this.sharing()).declineInvite();
+    });
   }
 
-  async claim(code: string, selfName: string): Promise<string> {
-    try {
-      return await (await this.sharing()).claim(code, selfName);
-    } finally {
-      await this.afterChange();
-    }
+  claim(code: string, selfName: string): Promise<string> {
+    return this.queue.run(async () => {
+      try {
+        return await (await this.sharing()).claim(code, selfName);
+      } finally {
+        await this.afterChange();
+      }
+    });
   }
 
   checkJoin(): Promise<JoinProgress> {
@@ -199,9 +227,11 @@ export class SharingService {
     });
   }
 
-  async cancelJoin(): Promise<void> {
-    await (await this.sharing()).cancelJoin();
-    await this.refresh();
+  cancelJoin(): Promise<void> {
+    return this.queue.run(async () => {
+      await (await this.sharing()).cancelJoin();
+      await this.refresh();
+    });
   }
 
   /** 'ended' when the server said sharing is over; this device has then gone solo. */
@@ -215,7 +245,7 @@ export class SharingService {
         if ((error as { code?: unknown } | null)?.code !== 'sharingEnded') throw error;
         await this.afterChange();
         const removed = (error as { reason?: unknown }).reason === 'removed';
-        void this.notice.show(
+        this.showBackgroundNotice(
           removed
             ? this.t.t('sharing.removedHere')
             : partner
@@ -262,6 +292,10 @@ export class SharingService {
 
   /** Forgets every sharing secret on this device (device keys, session, space keys). */
   async forgetSecrets(): Promise<void> {
+    if (this.autoTimer) {
+      clearTimeout(this.autoTimer);
+      this.autoTimer = null;
+    }
     const state = await this.db.repos.sync.state().catch(() => null);
     const names = allSharingSecretNames();
     if (state) {
@@ -270,6 +304,10 @@ export class SharingService {
     }
     for (const name of names) await this.secrets.remove(name).catch(() => undefined);
     this.loading = null;
+    this.photosFullShown = false;
+    this.spaceFullShown = false;
+    this.deferredNotice.set(null);
+    this.status.set('off');
   }
 
   async hasPartner(): Promise<boolean> {
@@ -378,7 +416,18 @@ export class SharingService {
         session,
         crypto,
         secrets,
-        defaults: () => ({ calendarTimeZoneId: this.clock.timeZoneId() }),
+        defaults: () => {
+          const s = this.store.settings();
+          return {
+            calendarTimeZoneId: this.clock.timeZoneId(),
+            partnerDateReminders: {
+              enabled: s.partnerDateReminders,
+              offsets: s.defaultReminderOffsets,
+              localTime: s.defaultReminderTime,
+              revealTitles: s.notificationsRevealTitles,
+            },
+          };
+        },
         photoFiles,
       });
     })();

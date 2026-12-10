@@ -97,7 +97,7 @@
     </application>
 
     <!-- Permissions -->
-    <!-- Required by the WebView runtime; Harmonia makes no network requests of its own. -->
+    <!-- Required by the WebView runtime (and optional opt-in usage or partner sharing when configured). -->
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Re-render widgets and re-arm the day-boundary refresh after a reboot. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />

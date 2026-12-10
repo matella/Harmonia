@@ -10,6 +10,7 @@ import { AppStore } from '../state/app-store';
 import { routeForLink } from './deep-links';
 import { SharingService } from './sharing.service';
 import { SyncService } from './sync.service';
+import { CLOCK } from './tokens';
 import { UsageService } from './usage.service';
 import { WidgetService } from './widget.service';
 
@@ -29,6 +30,7 @@ export class LifecycleService {
   private readonly usage = inject(UsageService);
   private readonly sharing = inject(SharingService);
   private readonly lock = inject(AppLockService);
+  private readonly clock = inject(CLOCK);
   private readonly router = inject(Router);
   private readonly zone = inject(NgZone);
   private timer: ReturnType<typeof setTimeout> | null = null;
@@ -42,6 +44,8 @@ export class LifecycleService {
     this.remember();
     this.scheduleTick();
     void applyPreferredTextScale();
+    // Sync when connectivity returns (docs/PARTNER_SYNC.md §9); solo devices no-op.
+    globalThis.addEventListener?.('online', () => this.sharing.requestSync());
 
     if (Capacitor.isNativePlatform()) {
       void App.addListener('appStateChange', ({ isActive }) => (isActive ? this.onResume() : this.onPause()));
@@ -88,11 +92,12 @@ export class LifecycleService {
 
   private scheduleTick(): void {
     if (this.timer) clearTimeout(this.timer);
-    const msToNextMinute = 60_000 - (Date.now() % 60_000) + 50;
+    const msToNextMinute = 60_000 - (this.clock.now().epochMilliseconds % 60_000) + 50;
     this.timer = setTimeout(() => {
-      const before = this.store.today().toString();
+      const beforeDay = this.store.today().toString();
+      const beforeZone = this.store.deviceTimeZone();
       this.store.tick();
-      if (this.store.today().toString() !== before) {
+      if (this.store.today().toString() !== beforeDay || this.store.deviceTimeZone() !== beforeZone) {
         this.remember();
         void this.sync.runSideEffects(true).then(() => this.widgets.reload().catch(() => undefined));
       }

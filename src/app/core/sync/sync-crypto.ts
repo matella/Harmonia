@@ -13,11 +13,16 @@ let loading: Promise<Sodium> | null = null;
 
 /** Loads and initialises libsodium once. The 0.8 build is WebAssembly-only: without WASM it fails to load. */
 export function loadSodium(): Promise<Sodium> {
-  loading ??= import('libsodium-wrappers').then(async (module) => {
-    const sodium = (module as unknown as { default?: Sodium }).default ?? (module as unknown as Sodium);
-    await sodium.ready;
-    return sodium;
-  });
+  loading ??= import('libsodium-wrappers')
+    .then(async (module) => {
+      const sodium = (module as unknown as { default?: Sodium }).default ?? (module as unknown as Sodium);
+      await sodium.ready;
+      return sodium;
+    })
+    .catch((error: unknown) => {
+      loading = null;
+      throw error;
+    });
   return loading;
 }
 
@@ -177,6 +182,9 @@ export function generateRecoveryKey(s: Sodium): { raw: Uint8Array; display: stri
 }
 
 export function formatRecoveryKey(s: Sodium, raw: Uint8Array): string {
+  if (raw.length !== RECOVERY_RANDOM_BYTES) {
+    throw new RangeError(`Recovery key must be ${RECOVERY_RANDOM_BYTES} bytes`);
+  }
   const bytes = new Uint8Array(RECOVERY_RANDOM_BYTES + 2);
   bytes.set(raw);
   bytes.set(recoveryChecksum(s, raw), RECOVERY_RANDOM_BYTES);

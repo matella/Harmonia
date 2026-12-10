@@ -5,6 +5,7 @@ import { IonBackButton, IonButton, IonButtons, IonContent, IonHeader, IonIcon, I
 import { MILESTONE_CATEGORIES, type LeapDayPolicy, type MilestoneCategory, type Recurrence } from '../../core/domain/models';
 import { validateMilestone, type MilestoneDraft } from '../../core/domain/validation';
 import { MediaStorageService } from '../../core/platform/media-storage.service';
+import { AppLockService } from '../../core/services/app-lock.service';
 import { I18nService } from '../../core/services/i18n.service';
 import { MilestoneService } from '../../core/services/milestone.service';
 import { NoticeService } from '../../core/services/notice.service';
@@ -45,6 +46,8 @@ export class MilestoneEditorPage implements OnInit, OnDestroy {
   protected readonly store = inject(AppStore);
   private readonly service = inject(MilestoneService);
   private readonly media = inject(MediaStorageService);
+  private readonly lock = inject(AppLockService);
+  protected readonly notFound = signal(false);
   private readonly notice = inject(NoticeService);
   private readonly nav = inject(NavController);
 
@@ -120,7 +123,10 @@ export class MilestoneEditorPage implements OnInit, OnDestroy {
     const id = this.id();
     if (!id) return;
     const m = this.store.milestoneById(id);
-    if (!m) return;
+    if (!m) {
+      this.notFound.set(true);
+      return;
+    }
     this.titleTouched = true;
     this.title.set(m.title);
     this.category.set(m.category);
@@ -158,10 +164,14 @@ export class MilestoneEditorPage implements OnInit, OnDestroy {
   }
 
   protected async choosePhoto(): Promise<void> {
-    const [image] = await this.media.pickImages(false);
-    if (image) {
-      this.newPhoto.set(image);
-      this.photoRemoved.set(false);
+    try {
+      const [image] = await this.lock.runIgnoringPause(() => this.media.pickImages(false));
+      if (image) {
+        this.newPhoto.set(image);
+        this.photoRemoved.set(false);
+      }
+    } catch {
+      await this.notice.show(this.t.t('memory.photoFailed'), 'warning');
     }
   }
 

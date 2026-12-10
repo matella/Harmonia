@@ -131,7 +131,7 @@ private struct CounterLines: View {
                     .foregroundStyle(HarmoniaPalette.berry)
                     .minimumScaleFactor(0.5)
                     .lineLimit(1)
-                Text(c.totalDays == 1 ? String(localized: "day") : String(localized: "days"))
+                Text(dayUnit(c.totalDays))
                     .font(.caption)
                     .foregroundStyle(HarmoniaPalette.inkMuted)
             }
@@ -208,7 +208,7 @@ struct HarmoniaAccessoryView: View {
                 AccessoryWidgetBackground()
                 VStack(spacing: 0) {
                     Text(WidgetText.days(c.totalDays)).font(.system(.title3, design: .serif)).lineLimit(1).minimumScaleFactor(0.5).monospacedDigit()
-                    Text(c.totalDays == 1 ? String(localized: "day") : String(localized: "days")).font(.caption2)
+                    Text(dayUnit(c.totalDays)).font(.caption2)
                 }
                 // Keeps four-digit counts inside the circle (the frame is the circle's bounding square).
                 .padding(.horizontal, 6)
@@ -217,8 +217,13 @@ struct HarmoniaAccessoryView: View {
             .accessibilityLabel(WidgetText.daysTogether(c.totalDays))
         case (.accessoryRectangular, .counter(let c)):
             VStack(alignment: .leading, spacing: 1) {
-                Text(WidgetText.shortDuration(c.calendar)).font(.system(.headline, design: .serif)).widgetAccentable()
-                Text(WidgetText.daysTogether(c.totalDays)).font(.caption)
+                if c.counterMode == .calendar {
+                    Text(WidgetText.shortDuration(c.calendar)).font(.system(.headline, design: .serif)).widgetAccentable()
+                    Text(WidgetText.daysTogether(c.totalDays)).font(.caption)
+                } else {
+                    Text(WidgetText.days(c.totalDays)).font(.system(.headline, design: .serif)).monospacedDigit().widgetAccentable()
+                    Text(c.showBrand ? WidgetText.daysTogether(c.totalDays) : dayUnit(c.totalDays)).font(.caption)
+                }
                 if let next = c.next {
                     Text("\(next.title ?? String(localized: "Next date")), \(WidgetText.inDays(next.daysUntil))").font(.caption2).lineLimit(1)
                 }
@@ -226,7 +231,7 @@ struct HarmoniaAccessoryView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .widgetURL(URL(string: "harmonia://home"))
         case (.accessoryInline, .counter(let c)):
-            Text(WidgetText.daysTogether(c.totalDays))
+            Text(c.showBrand ? WidgetText.daysTogether(c.totalDays) : "\(WidgetText.days(c.totalDays)) \(dayUnit(c.totalDays))")
         case (.accessoryInline, .placeholder):
             Text("Harmonia")
         default:
@@ -238,4 +243,10 @@ struct HarmoniaAccessoryView: View {
             .accessibilityLabel("Harmonia")
         }
     }
+}
+
+/// Singular "day" / "jour" when 1 (and in French, also 0).
+private func dayUnit(_ count: Int) -> String {
+    let singular = count == 1 || (count == 0 && Locale.current.language.languageCode?.identifier == "fr")
+    return singular ? String(localized: "day") : String(localized: "days")
 }

@@ -86,6 +86,7 @@ export class UsageRecorder {
   private lastEventMs = 0;
   private flushing: Promise<void> | null = null;
   private retryAfterMs = 0;
+  private generation = 0;
 
   constructor(private readonly deps: UsageRecorderDeps) {
     this.sessionId = this.newSessionId();
@@ -106,6 +107,7 @@ export class UsageRecorder {
 
   /** Drops every queued event and starts a new session. */
   discard(): void {
+    this.generation++;
     this.queue = [];
     this.sessionId = this.newSessionId();
   }
@@ -134,12 +136,13 @@ export class UsageRecorder {
   private async sendAll(): Promise<void> {
     if (this.deps.nowMs() < this.retryAfterMs) return;
     while (this.enabled && this.queue.length > 0) {
+      const startGen = this.generation;
       const batch = this.queue.splice(0, MAX_BATCH);
       const ok = await this.send(batch);
       if (ok) continue;
-      // Requeue what may be retried and stop until the next flush.
+      // Requeue only if still enabled AND not discarded while the request was in flight.
       const retry = batch.filter((e) => ++e.attempts < MAX_ATTEMPTS);
-      if (this.enabled) this.queue.unshift(...retry);
+      if (this.enabled && this.generation === startGen) this.queue.unshift(...retry);
       this.retryAfterMs = this.deps.nowMs() + RETRY_BACKOFF_MS;
       return;
     }

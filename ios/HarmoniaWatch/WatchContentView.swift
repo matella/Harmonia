@@ -11,33 +11,47 @@ struct WatchContentView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 8) {
-                Text("Harmonia")
-                    .font(.system(.footnote, design: .serif))
-                    .foregroundStyle(inkMuted)
-                    .accessibilityAddTraits(.isHeader)
+                if showBrand {
+                    Text("Harmonia")
+                        .font(.system(.footnote, design: .serif))
+                        .foregroundStyle(inkMuted)
+                        .accessibilityAddTraits(.isHeader)
+                }
                 switch model.content {
                 case .placeholder:
                     Text("Open Harmonia on your iPhone to begin.")
                         .multilineTextAlignment(.center)
                 case let .counter(c):
-                    Text(duration(c.calendar, totalDays: c.totalDays))
-                        .font(.system(.title3, design: .serif))
-                        .foregroundStyle(berry)
-                        .multilineTextAlignment(.center)
-                    Text("\(c.totalDays) days together")
-                        .font(.footnote)
-                    if let next = c.next {
-                        Text("\(next.title ?? String(localized: "Next date")), \(next.daysUntil == 0 ? String(localized: "Today") : String(localized: "in \(next.daysUntil) days"))")
-                            .font(.footnote)
-                            .foregroundStyle(inkMuted)
+                    if c.counterMode == .days && !c.showBrand {
+                        Text(c.totalDays.formatted())
+                            .font(.system(.title2, design: .serif))
+                            .monospacedDigit()
+                            .foregroundStyle(berry)
                             .multilineTextAlignment(.center)
+                        Text(dayUnit(c.totalDays))
+                            .font(.footnote)
+                    } else {
+                        Text(c.counterMode == .days ? c.totalDays.formatted() : duration(c.calendar, totalDays: c.totalDays))
+                            .font(.system(.title3, design: .serif))
+                            .foregroundStyle(berry)
+                            .multilineTextAlignment(.center)
+                        Text("\(c.totalDays) days together")
+                            .font(.footnote)
+                        if let next = c.next {
+                            Text("\(next.title ?? String(localized: "Next date")), \(next.daysUntil == 0 ? String(localized: "Today") : String(localized: "in \(next.daysUntil) days"))")
+                                .font(.footnote)
+                                .foregroundStyle(inkMuted)
+                                .multilineTextAlignment(.center)
+                        }
                     }
                 }
-                Text("Edit dates in Harmonia on your iPhone.")
-                    .font(.caption2)
-                    .foregroundStyle(inkMuted)
-                    .multilineTextAlignment(.center)
-                    .padding(.top, 6)
+                if showBrand {
+                    Text("Edit dates in Harmonia on your iPhone.")
+                        .font(.caption2)
+                        .foregroundStyle(inkMuted)
+                        .multilineTextAlignment(.center)
+                        .padding(.top, 6)
+                }
             }
             .padding(.horizontal, 6)
         }
@@ -46,6 +60,16 @@ struct WatchContentView: View {
             activity.isEligibleForHandoff = true
             activity.title = "Harmonia"
         }
+    }
+
+    private var showBrand: Bool {
+        if case let .counter(c) = model.content { return c.showBrand }
+        return true
+    }
+
+    private func dayUnit(_ count: Int) -> String {
+        let singular = count == 1 || (count == 0 && Locale.current.language.languageCode?.identifier == "fr")
+        return singular ? String(localized: "day") : String(localized: "days")
     }
 
     private func duration(_ d: CalendarDuration, totalDays: Int) -> String {

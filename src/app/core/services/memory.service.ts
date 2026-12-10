@@ -18,24 +18,31 @@ export class MemoryService {
 
   async create(input: ValidMemory, images: readonly Blob[]): Promise<Memory> {
     const files = await this.storeAll(images);
+    let memory: Memory;
     try {
-      const memory = await this.db.repos.memories.create(input, files);
-      await this.sync.afterChange({ quiet: true });
-      this.trackSaved(memory, true);
-      return memory;
+      memory = await this.db.repos.memories.create(input, files);
     } catch (error) {
       await this.media.remove(files.flatMap((f) => [f.filePath, f.thumbnailPath ?? '']));
       throw error;
     }
+    await this.sync.afterChange({ quiet: true });
+    this.trackSaved(memory, true);
+    return memory;
   }
 
   async update(id: string, input: ValidMemory, addImages: readonly Blob[], removeMediaIds: readonly string[]): Promise<Memory> {
     const files = await this.storeAll(addImages);
-    const { memory, orphanedFiles } = await this.db.repos.memories.update(id, input, { add: files, removeIds: removeMediaIds });
-    await this.media.remove(orphanedFiles);
+    let result: { memory: Memory; orphanedFiles: string[] };
+    try {
+      result = await this.db.repos.memories.update(id, input, { add: files, removeIds: removeMediaIds });
+    } catch (error) {
+      await this.media.remove(files.flatMap((f) => [f.filePath, f.thumbnailPath ?? '']));
+      throw error;
+    }
+    await this.media.remove(result.orphanedFiles);
     await this.sync.afterChange({ quiet: true });
-    this.trackSaved(memory, false);
-    return memory;
+    this.trackSaved(result.memory, false);
+    return result.memory;
   }
 
   async delete(id: string): Promise<void> {
@@ -54,7 +61,12 @@ export class MemoryService {
 
   private async storeAll(images: readonly Blob[]): Promise<StoredMediaFile[]> {
     const files: StoredMediaFile[] = [];
-    for (const image of images) files.push(await this.media.store(image));
-    return files;
+    try {
+      for (const image of images) files.push(await this.media.store(image));
+      return files;
+    } catch (error) {
+      await this.media.remove(files.flatMap((f) => [f.filePath, f.thumbnailPath ?? '']));
+      throw error;
+    }
   }
 }

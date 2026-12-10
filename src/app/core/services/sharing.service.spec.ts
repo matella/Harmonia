@@ -68,6 +68,8 @@ describe('SharingService background sync', () => {
   it('does nothing at all when no sharing server is configured', async () => {
     const { db, sharing } = setUp(null);
     expect(sharing.available).toBe(false);
+    expect(sharing.status()).toBe('off');
+    expect(await sharing.ensureStatus()).toBe('off');
     sharing.requestSync();
     await tick(10);
     expect(db.stateChecks).toBe(0);

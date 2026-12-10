@@ -3,6 +3,7 @@ import { strFromU8 } from 'fflate';
 
 import { ArchiveError, readArchive } from '../domain/export-archive';
 import { EXPORT_JSON_NAME, parseExportDocument } from '../domain/export-format';
+import { isValidTimeZoneId } from '../domain/local-date';
 import type { LanguagePreference } from '../domain/models';
 import { planRestore } from '../domain/restore-plan';
 import type { StoredMediaFile } from '../persistence/memory.repository';
@@ -78,7 +79,9 @@ export class DataRestoreService {
             : 'notExport',
       );
     }
-    const today = this.clock.now().toZonedDateTimeISO(this.clock.timeZoneId()).toPlainDate();
+    const profileZone = parsed.document.profile?.calendarTimeZoneId;
+    const zone = typeof profileZone === 'string' && isValidTimeZoneId(profileZone) ? profileZone : this.clock.timeZoneId();
+    const today = this.clock.now().toZonedDateTimeISO(zone).toPlainDate();
     const planned = planRestore(parsed.document, today);
     if (!planned.ok) throw new RestoreError('damaged');
     const { plan } = planned;

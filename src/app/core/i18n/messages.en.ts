@@ -107,6 +107,7 @@ export const EN = {
   'common.noTime': 'No time',
   'common.settings': 'Settings',
   'common.more': 'More actions',
+  'common.pullToRefresh': 'Pull to sync',
 
   // Validation (shown next to the field)
   'validation.required': 'This is required.',
@@ -423,7 +424,10 @@ export const EN = {
   'sharing.qrLabel': 'Invite QR code',
   'sharing.qrHint': 'In person, the other phone can scan this with Harmonia. Or send the code below.',
   'sharing.scanCode': 'Scan QR code',
+  'sharing.scanInstructions': 'Point the camera at the invite QR code.',
   'sharing.scanFailed': 'That QR code isn’t a Harmonia invite.',
+  'sharing.partnerDateBadge': 'Added by {name}',
+  'sharing.partnerDateBadgeNoName': 'Added by your partner',
   'sharing.copy': 'Copy code',
   'sharing.copied': 'Code copied',
   'sharing.shareCode': 'Send code',
@@ -613,6 +617,8 @@ export const EN = {
   'reminders.togetherHint': 'Uses your default time and reminders. Wording stays discreet unless date titles are shown.',
   'reminders.memories': 'Remind me of memories',
   'reminders.memoriesHint': 'On the anniversary of a memory, at most once a week. Uses your default time. Wording stays discreet unless date titles are shown.',
+  'reminders.partnerDates': 'Remind me about dates my partner adds',
+  'reminders.partnerDatesHint': 'Applies your default reminders to new dates your partner adds in a shared space.',
   'home.onThisDay': 'On this day',
   'notification.memory.discreet': { one: 'A memory from {count} year ago today.', other: 'A memory from {count} years ago today.' },
   'notification.memory.named': { one: '“{title}”, {count} year ago today.', other: '“{title}”, {count} years ago today.' },
@@ -628,7 +634,11 @@ export const EN = {
   'reminders.scheduled': { one: '{count} reminder scheduled', other: '{count} reminders scheduled' },
   'reminders.recheck': 'Recheck reminders',
   'reminders.recheckHint': 'Compares your reminders with what the system has scheduled and repairs any difference.',
-  'reminders.recheckOk': { one: 'Reminders checked. {count} is scheduled.', other: 'Reminders checked. {count} are scheduled.' },
+  'reminders.recheckOk': {
+    zero: 'Reminders checked. None are scheduled.',
+    one: 'Reminders checked. {count} is scheduled.',
+    other: 'Reminders checked. {count} are scheduled.',
+  },
   'reminders.recheckRepaired': 'Reminders repaired. {scheduled} scheduled, {removed} removed.',
   'reminders.recheckDenied':
     'Notifications are turned off for Harmonia, so nothing can be scheduled. Allow them in your device settings.',
@@ -657,6 +667,7 @@ export const EN = {
   'widgets.watchNote': 'Apple Watch and Wear OS complications follow the same privacy choice.',
   'widgets.daysLabel': { one: 'day', other: 'days' },
   'widgets.nextIn': { one: 'in {count} day', other: 'in {count} days' },
+  'widgets.nextUntitled': 'Next date',
   'widgets.placeholderTitle': 'Open Harmonia to begin',
 
   // Privacy & data
@@ -712,7 +723,7 @@ export const EN = {
   'about.licenses': 'Acknowledgements',
   'about.fonts': 'Fraunces and DM Sans typefaces, licensed under the SIL Open Font License 1.1.',
   'about.libraries':
-    'Built with Angular, Ionic, Ionicons and Capacitor (MIT), @capacitor-community/sqlite (MIT), sql.js (MIT), temporal-polyfill (MIT) and fflate (MIT).',
+    'Built with Angular, Ionic, Ionicons and Capacitor (MIT), @capacitor-community/sqlite (MIT), @capacitor/barcode-scanner (MIT), @aparajita/capacitor-biometric-auth (MIT), @aparajita/capacitor-secure-storage (MIT), sql.js (MIT), temporal-polyfill (MIT), fflate (MIT), uqr (MIT), @supabase/supabase-js (MIT), libsodium (ISC) and ZXing (Apache-2.0).',
 
   // Sync / startup
   'sync.remindersFailed': 'Saved. Reminders couldn’t be updated — open Settings, then Reminders, and tap Recheck reminders.',

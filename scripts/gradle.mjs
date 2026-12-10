@@ -13,7 +13,7 @@ const env = { ...process.env };
 if (!env.JAVA_HOME) {
   const candidates =
     platform() === 'win32'
-      ? [join(env.LOCALAPPDATA ?? '', 'Programs', 'Android Studio', 'jbr'), 'C:\Program Files\Android\Android Studio\jbr']
+      ? [join(env.LOCALAPPDATA ?? '', 'Programs', 'Android Studio', 'jbr'), 'C:\\Program Files\\Android\\Android Studio\\jbr']
       : platform() === 'darwin'
         ? ['/Applications/Android Studio.app/Contents/jbr/Contents/Home']
         : [join(homedir(), 'android-studio', 'jbr'), '/opt/android-studio/jbr'];
@@ -37,4 +37,7 @@ const result = spawnSync(wrapper, [...process.argv.slice(2), '--console=plain'],
   stdio: 'inherit',
   shell: platform() === 'win32',
 });
+if (result.error) {
+  console.error(result.error);
+}
 process.exit(result.status ?? 1);

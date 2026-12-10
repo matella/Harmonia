@@ -98,7 +98,9 @@ export function validateProfile(
   if (startTime && !isValidLocalTime(startTime)) errors.startTime = 'invalidTime';
   if (!isValidTimeZoneId(draft.calendarTimeZoneId)) errors.calendarTimeZoneId = 'invalidTimeZone';
   const startTimeZoneId = startTime ? draft.startTimeZoneId : null;
-  if (startTime && !isValidTimeZoneId(startTimeZoneId)) errors.startTime = 'invalidTimeZone';
+  if (startTime && !errors.startTime && !isValidTimeZoneId(startTimeZoneId)) {
+    errors.startTime = 'invalidTimeZone';
+  }
 
   if (Object.keys(errors).length > 0) return { ok: false, errors };
   return {

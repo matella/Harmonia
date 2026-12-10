@@ -372,6 +372,37 @@ describe('trash', () => {
     expect(await trash.deleteForever('memory', memory.id)).toEqual(['media/a.jpg']);
     expect(await trash.list()).toEqual([]);
   });
+
+  it('refuses to delete or unlink active (non-trashed) items via deleteForever', async () => {
+    const { milestones, memories, trash } = await openLatest();
+    const m = await milestones.create(date(), 'media/cover.jpg');
+    const mem = await memories.create(
+      { title: 'Linked', body: 'x', memoryDate: '2025-01-01', milestoneId: m.id },
+      [{ filePath: 'media/a.jpg', thumbnailPath: null }],
+    );
+    expect(await trash.deleteForever('milestone', m.id)).toEqual([]);
+    expect(await trash.deleteForever('memory', mem.id)).toEqual([]);
+    expect((await milestones.get(m.id))?.photoPath).toBe('media/cover.jpg');
+    expect((await memories.get(mem.id))?.milestoneId).toBe(m.id);
+  });
+
+  it('still lists and expires orphaned trashed_with memories after their date is gone', async () => {
+    const { driver, clock, milestones, memories, trash } = await openLatest();
+    const m = await milestones.create(date());
+    const mem = await memories.create(
+      { title: 'Orphan', body: 'x', memoryDate: '2025-01-01', milestoneId: m.id },
+      [{ filePath: 'media/orphan.jpg', thumbnailPath: null }],
+    );
+    await milestones.delete(m.id, { deleteLinkedMemories: true });
+    // Simulate milestone purged remotely while memory kept trashed_with pointing at it.
+    await driver.run('DELETE FROM milestones WHERE id = ?', [m.id]);
+
+    const listed = await trash.list();
+    expect(listed.map((i) => i.id)).toEqual([mem.id]);
+    clock.set('2026-12-01T10:00:00Z');
+    expect(await trash.purgeExpired()).toEqual(['media/orphan.jpg']);
+    expect(await trash.list()).toEqual([]);
+  });
 });
 
 describe('delete all', () => {

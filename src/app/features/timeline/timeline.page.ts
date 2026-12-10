@@ -1,6 +1,16 @@
-import { ChangeDetectionStrategy, Component, computed, inject, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, viewChild, type OnInit } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonTitle, IonToolbar } from '@ionic/angular';
+import {
+  IonButton,
+  IonButtons,
+  IonContent,
+  IonHeader,
+  IonIcon,
+  IonRefresher,
+  IonRefresherContent,
+  IonTitle,
+  IonToolbar,
+} from '@ionic/angular';
 
 import { compareMilestonesSameDay, type OccurrenceStatus } from '../../core/domain/milestone-occurrence';
 import { daysBetween, toPlainDate } from '../../core/domain/local-date';
@@ -8,6 +18,7 @@ import type { Memory, Milestone } from '../../core/domain/models';
 import { Temporal } from '../../core/domain/temporal';
 import { I18nService } from '../../core/services/i18n.service';
 import { SettingsService } from '../../core/services/settings.service';
+import { SharingService } from '../../core/services/sharing.service';
 import { AppStore } from '../../core/state/app-store';
 import { EmptyStateComponent } from '../../shared/components/empty-state.component';
 import { PhotoFrameComponent } from '../../shared/components/photo-frame.component';
@@ -38,6 +49,8 @@ const KIND_ORDER: Record<Entry['kind'], number> = { start: 0, milestone: 1, memo
     IonButton,
     IonIcon,
     IonContent,
+    IonRefresher,
+    IonRefresherContent,
     EmptyStateComponent,
     PhotoFrameComponent,
     ...I18N_PIPES,
@@ -46,12 +59,31 @@ const KIND_ORDER: Record<Entry['kind'], number> = { start: 0, milestone: 1, memo
   styleUrl: './timeline.page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class TimelinePage {
+export class TimelinePage implements OnInit {
   protected readonly store = inject(AppStore);
   protected readonly t = inject(I18nService).translator;
+  protected readonly sharing = inject(SharingService);
   private readonly settings = inject(SettingsService);
   private readonly router = inject(Router);
   private readonly content = viewChild(IonContent);
+
+  ngOnInit(): void {
+    this.ionViewWillEnter();
+  }
+
+  ionViewWillEnter(): void {
+    void this.sharing.ensureStatus();
+  }
+
+  protected async refresh(event: CustomEvent): Promise<void> {
+    try {
+      await this.sharing.syncNow();
+    } catch {
+      // Quiet on pull-to-refresh.
+    } finally {
+      await (event.target as HTMLIonRefresherElement).complete();
+    }
+  }
 
   protected readonly icons = CATEGORY_ICONS;
   protected readonly order = computed(() => this.store.settings().timelineOrder);
@@ -98,7 +130,8 @@ export class TimelinePage {
     if (!element || !content) return;
     const scroll = await content.getScrollElement();
     const offset = element.getBoundingClientRect().top - scroll.getBoundingClientRect().top + scroll.scrollTop - 120;
-    await content.scrollToPoint(0, Math.max(0, offset), 300);
+    const reducedMotion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    await content.scrollToPoint(0, Math.max(0, offset), reducedMotion ? 0 : 300);
     element.focus({ preventScroll: true });
   }
 

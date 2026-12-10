@@ -69,7 +69,7 @@ import { SettingsHeaderComponent } from './settings-header.component';
               {{ 'appearance.togetherDays' | t }}
               <span class="hm-switch-row__hint">{{ 'appearance.togetherDaysHint' | t }}</span>
             </label>
-            <ion-toggle id="a-together-days" [attr.aria-label]="'appearance.togetherDays' | t" [checked]="settings().togetherDays" (ionChange)="save({ togetherDays: $event.detail.checked })" />
+            <ion-toggle id="a-together-days" [attr.aria-label]="'appearance.togetherDays' | t" [checked]="settings().togetherDays" (ionChange)="saveToggle({ togetherDays: $event.detail.checked }, $event.target, settings().togetherDays)" />
           </div>
         </section>
         <section class="hm-section">
@@ -176,6 +176,19 @@ export class AppearancePage {
     try {
       await this.service.update(changes);
     } catch {
+      await this.notice.show(this.t.t('settings.saveFailed'), 'warning');
+    }
+  }
+
+  protected async saveToggle(
+    changes: Partial<AppSettings>,
+    toggle: EventTarget | null,
+    previous: boolean,
+  ): Promise<void> {
+    try {
+      await this.service.update(changes);
+    } catch {
+      if (toggle) (toggle as HTMLIonToggleElement).checked = previous;
       await this.notice.show(this.t.t('settings.saveFailed'), 'warning');
     }
   }

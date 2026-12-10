@@ -31,14 +31,26 @@ export class AppLockService {
   private backgroundSince: number | null = null;
   /** The system prompt (or the PIN screen) can send the app to the background itself. */
   private unlocking = false;
+  /** In-app native pickers (photos, QR scanner, share sheet) temporarily leave the foreground. */
+  private suppressPauseDepth = 0;
 
   /** At startup, once settings are loaded and before anything is shown. */
   init(): void {
     if (this.store.settings().appLock) this.lock();
   }
 
+  /** Runs an in-app native UI flow (photo picker, QR scanner, share sheet) without locking on return. */
+  async runIgnoringPause<T>(fn: () => Promise<T>): Promise<T> {
+    this.suppressPauseDepth++;
+    try {
+      return await fn();
+    } finally {
+      this.suppressPauseDepth = Math.max(0, this.suppressPauseDepth - 1);
+    }
+  }
+
   onPause(): void {
-    if (this.unlocking || this.locked()) return;
+    if (this.unlocking || this.suppressPauseDepth > 0 || this.locked()) return;
     this.backgroundSince = this.clock.now().epochMilliseconds;
     if (this.store.settings().appLock) this.covered.set(true);
   }
@@ -47,6 +59,7 @@ export class AppLockService {
     const settings = this.store.settings();
     if (
       !this.unlocking &&
+      this.suppressPauseDepth === 0 &&
       shouldLockOnResume(
         settings.appLock,
         settings.appLockAfter,
@@ -88,9 +101,10 @@ export class AppLockService {
 
   /** Turning the lock on asks to unlock once, so nobody locks themselves out by mistake. */
   async enable(): Promise<UnlockResult> {
-    if (!(await this.port.deviceIsSecure())) return 'failed';
+    if (this.unlocking) return 'cancelled';
     this.unlocking = true;
     try {
+      if (!(await this.port.deviceIsSecure())) return 'failed';
       const result = await this.port.unlock(this.texts());
       if (result === 'unlocked') await this.settings.update({ appLock: true });
       return result;

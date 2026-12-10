@@ -19,6 +19,7 @@ import type {
   NewRecoveryKey,
   RecoveryStatus,
 } from '../../core/sync/sharing';
+import { AppLockService } from '../../core/services/app-lock.service';
 import { I18nService } from '../../core/services/i18n.service';
 import { NoticeService } from '../../core/services/notice.service';
 import { DataExportService } from '../../core/services/data-export.service';
@@ -51,8 +52,8 @@ type AfterRecovery = 'invite' | 'member';
 const POLL_MS = 3000;
 
 /**
- * Settings › Share with your partner (docs/PARTNER_SYNC.md §6.1–6.2). The invite is a
- * text code (QR comes later). The server is asked about the invite or the join only
+ * Settings › Share with your partner (docs/PARTNER_SYNC.md §6.1–6.2, §20). The invite is
+ * shown as a QR code and text code. The server is asked about the invite or the join only
  * while this screen is open.
  */
 @Component({
@@ -71,7 +72,9 @@ const POLL_MS = 3000;
       <div class="hm-page">
         @switch (view().kind) {
           @case ('loading') {
-            <div class="center"><ion-spinner name="crescent" /></div>
+            <div class="center" role="status" [attr.aria-label]="'loading' | t">
+              <ion-spinner name="crescent" aria-hidden="true" />
+            </div>
           }
 
           @case ('off') {
@@ -127,7 +130,7 @@ const POLL_MS = 3000;
               <div class="actions">
                 <button type="submit" class="hm-btn" [disabled]="busy()">
                   @if (busy()) {
-                    <ion-spinner name="crescent" />{{ 'sharing.recovering' | t }}
+                    <ion-spinner name="crescent" aria-hidden="true" />{{ 'sharing.recovering' | t }}
                   } @else {
                     {{ 'sharing.recoverAction' | t }}
                   }
@@ -236,7 +239,7 @@ const POLL_MS = 3000;
                 <div class="actions">
                   <button type="submit" class="hm-btn" [disabled]="busy()">
                     @if (busy()) {
-                      <ion-spinner name="crescent" />{{ 'sharing.recoveryConfirming' | t }}
+                      <ion-spinner name="crescent" aria-hidden="true" />{{ 'sharing.recoveryConfirming' | t }}
                     } @else {
                       {{ 'sharing.recoveryConfirm' | t }}
                     }
@@ -279,7 +282,7 @@ const POLL_MS = 3000;
               <div class="actions">
                 <button type="submit" class="hm-btn" [disabled]="busy()">
                   @if (busy()) {
-                    <ion-spinner name="crescent" />{{ 'sharing.starting' | t }}
+                    <ion-spinner name="crescent" aria-hidden="true" />{{ 'sharing.starting' | t }}
                   } @else {
                     {{ 'sharing.start' | t }}
                   }
@@ -349,7 +352,7 @@ const POLL_MS = 3000;
               <div class="actions">
                 <button type="submit" class="hm-btn" [disabled]="busy()">
                   @if (busy()) {
-                    <ion-spinner name="crescent" />{{ 'sharing.joining' | t }}
+                    <ion-spinner name="crescent" aria-hidden="true" />{{ 'sharing.joining' | t }}
                   } @else {
                     {{ 'sharing.joinAction' | t }}
                   }
@@ -554,7 +557,7 @@ const POLL_MS = 3000;
               <div class="actions">
                 <button type="button" class="hm-btn" [disabled]="busy()" (click)="syncNow()">
                   @if (busy()) {
-                    <ion-spinner name="crescent" />{{ 'sharing.syncing' | t }}
+                    <ion-spinner name="crescent" aria-hidden="true" />{{ 'sharing.syncing' | t }}
                   } @else {
                     <ion-icon name="sync-outline" aria-hidden="true" />{{ 'sharing.syncNow' | t }}
                   }
@@ -840,6 +843,7 @@ export class SharingPage implements OnInit, OnDestroy {
   private readonly notice = inject(NoticeService);
   private readonly confirm = inject(ConfirmService);
   private readonly exporter = inject(DataExportService);
+  private readonly lock = inject(AppLockService);
   protected readonly scanner = inject(QR_SCANNER);
 
   protected readonly view = signal<View>({ kind: 'loading' });
@@ -969,8 +973,10 @@ export class SharingPage implements OnInit, OnDestroy {
   }
 
   protected async cancelReplace(): Promise<void> {
-    await this.sharing.discardRecoveryKey();
-    this.showMember();
+    await this.run(async () => {
+      await this.sharing.discardRecoveryKey();
+      this.showMember();
+    });
   }
 
   protected async confirmRecovery(): Promise<void> {
@@ -1023,7 +1029,7 @@ export class SharingPage implements OnInit, OnDestroy {
       return;
     }
     try {
-      await Share.share({ title, text, dialogTitle: title });
+      await this.lock.runIgnoringPause(() => Share.share({ title, text, dialogTitle: title }));
     } catch {
       // Cancelled: nothing to do.
     }
@@ -1045,14 +1051,22 @@ export class SharingPage implements OnInit, OnDestroy {
 
   /** Fills the code field from the invite's QR code; the name and Join stay with the user. */
   protected async scan(): Promise<void> {
+    if (this.busy()) return;
     this.error.set('');
-    const text = await this.scanner.scan();
-    if (text === null) return;
-    if (!parseInviteCode(text)) {
-      this.error.set(this.t.t('sharing.scanFailed'));
-      return;
+    this.busy.set(true);
+    try {
+      const text = await this.lock.runIgnoringPause(() =>
+        this.scanner.scan(this.t.t('sharing.scanInstructions')),
+      );
+      if (text === null) return;
+      if (!parseInviteCode(text)) {
+        this.error.set(this.t.t('sharing.scanFailed'));
+        return;
+      }
+      this.codeText.set(text);
+    } finally {
+      this.busy.set(false);
     }
-    this.codeText.set(text);
   }
 
   protected async join(): Promise<void> {
@@ -1248,30 +1262,50 @@ export class SharingPage implements OnInit, OnDestroy {
 
   protected async share(code: string): Promise<void> {
     try {
-      await Share.share({
-        title: this.t.t('sharing.shareTitle'),
-        text: this.t.t('sharing.shareText', { code }),
-        dialogTitle: this.t.t('sharing.shareTitle'),
-      });
+      await this.lock.runIgnoringPause(() =>
+        Share.share({
+          title: this.t.t('sharing.shareTitle'),
+          text: this.t.t('sharing.shareText', { code }),
+          dialogTitle: this.t.t('sharing.shareTitle'),
+        }),
+      );
     } catch {
       // Cancelled, or no share sheet (browser preview): nothing to do.
     }
   }
 
   private async load(): Promise<void> {
+    let status: Awaited<ReturnType<SharingService['refresh']>> = 'off';
     try {
-      const status = await this.sharing.refresh();
+      status = await this.sharing.refresh();
       if (status === 'off') return this.view.set({ kind: 'off' });
       if (status === 'memberWithoutKey') return this.view.set({ kind: 'noKey' });
-      if (status === 'joining') return this.showJoinProgress(await this.sharing.checkJoin());
+      if (status === 'joining') {
+        try {
+          return this.showJoinProgress(await this.sharing.checkJoin());
+        } catch (error) {
+          this.error.set(this.t.t(errorKey(error)));
+          return this.view.set({
+            kind: 'joining',
+            progress: { state: 'waiting', safetyCode: this.joinSafety() ?? '' },
+          });
+        }
+      }
       const invite = await this.sharing.currentInvite();
       if (!invite) return this.showMember();
       this.pendingInvite.set(invite);
       this.showMember();
-      this.afterInviteCheck(await this.sharing.checkInvite());
+      try {
+        this.afterInviteCheck(await this.sharing.checkInvite());
+      } catch (error) {
+        // Offline while an invite is waiting: keep the member view instead of falling back to 'off'.
+        this.error.set(this.t.t(errorKey(error)));
+      }
     } catch (error) {
       this.error.set(this.t.t(errorKey(error)));
-      this.view.set({ kind: 'off' });
+      if (status === 'member') this.showMember();
+      else if (status === 'memberWithoutKey') this.view.set({ kind: 'noKey' });
+      else this.view.set({ kind: 'off' });
     }
   }
 

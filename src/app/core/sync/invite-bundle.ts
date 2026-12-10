@@ -43,6 +43,11 @@ export function decodeInviteBundle(bytes: Uint8Array, currentEpoch: number): Inv
   if (forPerson !== null && (typeof forPerson !== 'string' || !UUID.test(forPerson))) {
     throw new Error('Bad invite bundle');
   }
-  if (!keys.has(currentEpoch)) throw new Error('Invite bundle without the current key');
+  let maxEpoch = 0;
+  for (const epoch of keys.keys()) {
+    if (epoch > currentEpoch) throw new Error('Bad invite bundle');
+    if (epoch > maxEpoch) maxEpoch = epoch;
+  }
+  if (maxEpoch === 0) throw new Error('Invite bundle without any space key');
   return { keys, forPerson };
 }

@@ -118,6 +118,10 @@ def main() -> None:
         for name in ('splash-2732x2732.png', 'splash-2732x2732-1.png', 'splash-2732x2732-2.png'):
             save(splash_light, ios / 'Splash.imageset' / name)
 
+    watch_ios = ROOT / 'ios/HarmoniaWatch/Assets.xcassets'
+    if watch_ios.exists():
+        save(icon(1024, scale=0.56).convert('RGB'), watch_ios / 'AppIcon.appiconset/AppIcon-1024.png')
+
     save(icon(1024, scale=0.56).convert('RGB'), ROOT / 'assets/brand/icon-1024.png')
 
 

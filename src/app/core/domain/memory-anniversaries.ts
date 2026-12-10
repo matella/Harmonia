@@ -30,8 +30,15 @@ export function memoriesOnThisDay(
     if (annualDateInYear(original, date.year, policy).equals(date)) found.push({ memory, yearsAgo });
   }
   return found.sort(
-    (a, b) => b.yearsAgo - a.yearsAgo || a.memory.createdAt.localeCompare(b.memory.createdAt) || a.memory.id.localeCompare(b.memory.id),
+    (a, b) =>
+      b.yearsAgo - a.yearsAgo ||
+      codePointCompare(a.memory.createdAt, b.memory.createdAt) ||
+      codePointCompare(a.memory.id, b.memory.id),
   );
+}
+
+function codePointCompare(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
 }
 
 export interface MemoryReminderDay {

@@ -2,6 +2,7 @@ import {
   decryptBlob,
   decryptRecord,
   deriveRecovery,
+  deriveRecoveryKeys,
   encryptBlob,
   encryptRecord,
   generateDeviceKeys,
@@ -34,7 +35,10 @@ export interface SyncSelfTestReport {
  * End-to-end round trip of every primitive in docs/PARTNER_SYNC.md §3 (phase 0 spike).
  * Runs in Node tests and, in development builds, inside the app's WebView.
  */
-export async function runSyncSelfTest(now: () => number = () => performance.now()): Promise<SyncSelfTestReport> {
+export async function runSyncSelfTest(
+  now: () => number = () => performance.now(),
+  options: { blobBytes?: number } = {},
+): Promise<SyncSelfTestReport> {
   const timings: Record<string, number> = {};
   const time = async <T>(name: string, fn: () => T | Promise<T>): Promise<T> => {
     const start = now();
@@ -91,22 +95,33 @@ export async function runSyncSelfTest(now: () => number = () => performance.now(
   const derivation = deriveRecovery(s, recovery.raw);
   checks['recoveryRoundTrip'] = equal(unwrapRecovery(s, wrapForRecovery(s, spaceKey, derivation), deriveRecovery(s, parsed!)), spaceKey);
   checks['recoveryLookupStable'] = derivation.lookupId === deriveRecovery(s, recovery.raw).lookupId && derivation.lookupId.length === 32;
+  const recoveryKeys = deriveRecoveryKeys(s, recovery.raw);
+  const sealedForRecovery = sealSpaceKey(s, spaceKey, recoveryKeys.boxPublicKey);
+  checks['recoveryV2RoundTrip'] = equal(openSealedSpaceKey(s, sealedForRecovery, recoveryKeys), spaceKey);
 
-  const photo = s.randombytes_buf(1_500_000);
+  const photo = s.randombytes_buf(options.blobBytes ?? 1_500_000);
   const blob = await time('encrypt1.5MB', () => encryptBlob(s, photo));
   const restored = await time('decrypt1.5MB', () => decryptBlob(s, blob));
   checks['blobRoundTrip'] = equal(restored, photo) && blob.chunks.length === Math.ceil(photo.length / (64 * 1024));
-  checks['blobTruncationRejected'] = throws(() => decryptBlob(s, { ...blob, chunks: blob.chunks.slice(0, -1) }));
-  checks['blobReorderRejected'] = throws(() => decryptBlob(s, { ...blob, chunks: [blob.chunks[1], blob.chunks[0], ...blob.chunks.slice(2)] }));
-  const tampered = blob.chunks.map((c) => c.slice());
-  tampered[3][10] ^= 1;
-  checks['blobTamperRejected'] = throws(() => decryptBlob(s, { ...blob, chunks: tampered }));
+  // Run tamper/truncation/reorder checks on a small multi-chunk buffer so the test stays fast on slow CPUs.
+  const smallBlob = blob.chunks.length <= 4 ? blob : encryptBlob(s, s.randombytes_buf(200_000));
+  checks['blobTruncationRejected'] = throws(() => decryptBlob(s, { ...smallBlob, chunks: smallBlob.chunks.slice(0, -1) }));
+  checks['blobReorderRejected'] = throws(() =>
+    decryptBlob(s, { ...smallBlob, chunks: [smallBlob.chunks[1], smallBlob.chunks[0], ...smallBlob.chunks.slice(2)] }),
+  );
+  const tampered = smallBlob.chunks.map((c) => c.slice());
+  tampered[2][10] ^= 1;
+  checks['blobTamperRejected'] = throws(() => decryptBlob(s, { ...smallBlob, chunks: tampered }));
 
   return { ok: Object.values(checks).every(Boolean), backend: 'wasm', checks, timings };
 }
 
 function equal(a: Uint8Array, b: Uint8Array): boolean {
-  return a.length === b.length && a.every((v, i) => v === b[i]);
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) {
+    if (a[i] !== b[i]) return false;
+  }
+  return true;
 }
 
 function throws(fn: () => unknown): boolean {

@@ -86,6 +86,8 @@ export interface Milestone {
   note: string | null;
   photoPath: string | null;
   isPinned: boolean;
+  /** Person who created/last authored this date (set in shared spaces; null on solo records). */
+  authorPersonId?: string | null;
   createdAt: IsoInstant;
   updatedAt: IsoInstant;
 }
@@ -146,6 +148,8 @@ export interface AppSettings {
   togetherReminders: boolean;
   /** A reminder on the anniversary of a memory, at most one a week; off by default. */
   memoryReminders: boolean;
+  /** Apply default reminders when a partner adds a new date in a shared space (§6.7). */
+  partnerDateReminders: boolean;
   /** When an export was last shared or saved from this phone (docs/ARCHITECTURE.md). */
   lastBackupAt: IsoInstant | null;
   /** When the user last chose "Not now" on the offer to export a copy. */
@@ -177,6 +181,7 @@ export const DEFAULT_SETTINGS: Readonly<AppSettings> = Object.freeze({
   togetherDays: true,
   togetherReminders: false,
   memoryReminders: false,
+  partnerDateReminders: false,
   lastBackupAt: null,
   backupPromptDismissedAt: null,
   language: 'system',

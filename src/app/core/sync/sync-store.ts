@@ -1,7 +1,10 @@
 import type { Clock } from '../domain/clock';
 import { compareHlc, ZERO_HLC, type Hlc } from '../domain/hlc';
 import { SYNC_SCHEMA, type SyncedRecordType } from '../domain/sync-schema';
+import { Temporal } from '../domain/temporal';
 import type { ChangeJournal } from '../persistence/change-journal';
+import { newId } from '../persistence/ids';
+import { nextNotificationId } from '../persistence/milestone.repository';
 import {
   PHOTO_TABLES,
   PURGEABLE_TYPES,
@@ -117,6 +120,13 @@ export interface OutboxEntry {
 /** Local defaults for columns that never sync, used when a record first arrives. */
 export interface LocalDefaults {
   calendarTimeZoneId: string;
+  /** Optional §6.7 setting: auto-apply default local reminders to newly received partner dates. */
+  partnerDateReminders?: {
+    enabled: boolean;
+    offsets: readonly number[];
+    localTime: string;
+    revealTitles: boolean;
+  };
 }
 
 const localId = (type: SyncedRecordType, id: string) => (type === 'profile' ? '1' : id);
@@ -273,7 +283,12 @@ export class SyncStore {
   async read(type: SyncedRecordType, id: string): Promise<LocalRecord | null> {
     const columns = payloadColumns(type);
     const table = SYNC_SCHEMA[type].table;
-    const extra = type === 'person' ? ', is_placeholder' : '';
+    const extra =
+      type === 'person'
+        ? ', is_placeholder'
+        : type === 'milestone' || type === 'profile'
+          ? ', blob_state'
+          : '';
     const rows = await this.db.query<Record<string, SqlValue>>(
       `SELECT version${extra}, ${columns.join(', ')} FROM ${table} WHERE id = ?`,
       [localId(type, id)],
@@ -281,7 +296,11 @@ export class SyncStore {
     const row = rows[0];
     if (!row || row['is_placeholder'] === 1) return null;
     const payload: Record<string, SqlValue> = {};
-    for (const column of columns) payload[column] = row[column] ?? null;
+    const hideUnuploadedBlob =
+      (type === 'milestone' || type === 'profile') && row['blob_state'] === 'local';
+    for (const column of columns) {
+      payload[column] = hideUnuploadedBlob && column.startsWith('blob_') ? null : (row[column] ?? null);
+    }
     return {
       type,
       id: remoteId(type, id),
@@ -414,7 +433,10 @@ export class SyncStore {
       const last = (
         await tx.query<{ sent_at: string }>('SELECT sent_at FROM nudges WHERE id = ?', [self])
       )[0]?.sent_at;
-      if (last && now.epochMilliseconds - Date.parse(last) < NUDGE_MIN_GAP_MS) return 'tooSoon';
+      if (last) {
+        const delta = now.epochMilliseconds - Date.parse(last);
+        if (delta >= 0 && delta < NUDGE_MIN_GAP_MS) return 'tooSoon';
+      }
       const version = await this.journal.stamp(tx);
       const at = now.toString();
       await tx.run(
@@ -437,14 +459,19 @@ export class SyncStore {
       is_self: number;
     }>(
       `SELECT n.id, n.sent_at, n.seen_sent_at, COALESCE(p.is_self, 0) AS is_self
-       FROM nudges n LEFT JOIN persons p ON p.id = n.id ORDER BY n.sent_at DESC`,
+       FROM nudges n LEFT JOIN persons p ON p.id = n.id`,
     );
-    const mine = rows.find((r) => r.is_self === 1)?.sent_at ?? null;
-    const theirs = rows.find((r) => r.is_self !== 1);
+    const bySentDesc = (a: { sent_at: string }, b: { sent_at: string }) =>
+      compareIsoInstants(b.sent_at, a.sent_at);
+    const sorted = [...rows].sort(bySentDesc);
+    const mine = sorted.find((r) => r.is_self === 1)?.sent_at ?? null;
+    const theirs = sorted.find((r) => r.is_self !== 1);
     return {
       lastSent: mine,
       received: theirs ? theirs.sent_at : null,
-      unseen: !!theirs && theirs.sent_at > (theirs.seen_sent_at ?? ''),
+      unseen:
+        !!theirs &&
+        (theirs.seen_sent_at === null || compareIsoInstants(theirs.sent_at, theirs.seen_sent_at) > 0),
     };
   }
 
@@ -508,33 +535,52 @@ export class SyncStore {
 
   /** The photo's blob, recorded before it is uploaded so a retry reuses its reservation. */
   async setPhotoBlob(
-    photo: Pick<PhotoRef, 'owner' | 'id'>,
+    photo: Pick<PhotoRef, 'owner' | 'id' | 'filePath'>,
     blob: { blobId: string; key: string; header: string; size: number },
-  ): Promise<void> {
-    await this.db.run(
-      `UPDATE ${PHOTO_TABLES[photo.owner]} SET blob_id = ?, blob_key = ?, blob_header = ?, blob_size = ?
-       WHERE id = ? AND blob_state = 'local'`,
-      [blob.blobId, blob.key, blob.header, blob.size, photo.id],
-    );
+  ): Promise<boolean> {
+    const table = PHOTO_TABLES[photo.owner];
+    const pathCol = photo.owner === 'memory_media' ? 'file_path' : 'photo_path';
+    return this.db.transaction(async (tx) => {
+      const found = await tx.query<{ id: string | number }>(
+        `SELECT id FROM ${table} WHERE id = ? AND blob_state = 'local' AND ${pathCol} = ?`,
+        [photo.id, photo.filePath],
+      );
+      if (found.length === 0) return false;
+      await tx.run(
+        `UPDATE ${table} SET blob_id = ?, blob_key = ?, blob_header = ?, blob_size = ?
+         WHERE id = ? AND blob_state = 'local' AND ${pathCol} = ?`,
+        [blob.blobId, blob.key, blob.header, blob.size, photo.id, photo.filePath],
+      );
+      return true;
+    });
   }
 
   /**
    * Its file is on the server. A memory's photo record may go up now; a date or the
    * profile goes up again, in a new version that carries the photo.
    */
-  async markPhotoUploaded(photo: Pick<PhotoRef, 'owner' | 'id'>): Promise<void> {
-    await this.db.transaction(async (tx) => {
-      await tx.run(
-        `UPDATE ${PHOTO_TABLES[photo.owner]} SET blob_state = 'uploaded' WHERE id = ? AND blob_state = 'local'`,
-        [photo.id],
+  async markPhotoUploaded(
+    photo: Pick<PhotoRef, 'owner' | 'id' | 'filePath'>,
+    blobId: string,
+  ): Promise<boolean> {
+    const table = PHOTO_TABLES[photo.owner];
+    const pathCol = photo.owner === 'memory_media' ? 'file_path' : 'photo_path';
+    return this.db.transaction(async (tx) => {
+      const found = await tx.query<{ id: string | number }>(
+        `SELECT id FROM ${table} WHERE id = ? AND blob_state = 'local' AND ${pathCol} = ? AND blob_id = ?`,
+        [photo.id, photo.filePath, blobId],
       );
-      if (photo.owner === 'memory_media') return;
+      if (found.length === 0) return false;
+      await tx.run(
+        `UPDATE ${table} SET blob_state = 'uploaded'
+         WHERE id = ? AND blob_state = 'local' AND ${pathCol} = ? AND blob_id = ?`,
+        [photo.id, photo.filePath, blobId],
+      );
+      if (photo.owner === 'memory_media') return true;
       const version = await this.journal.stamp(tx);
-      await tx.run(`UPDATE ${PHOTO_TABLES[photo.owner]} SET version = ? WHERE id = ?`, [
-        version,
-        photo.id,
-      ]);
+      await tx.run(`UPDATE ${table} SET version = ? WHERE id = ?`, [version, photo.id]);
       await this.journal.changed(tx, photo.owner, photo.id, version);
+      return true;
     });
   }
 
@@ -695,6 +741,16 @@ export class SyncStore {
       await tx.run('DELETE FROM space_devices');
       await tx.run('DELETE FROM space_recovery');
       await tx.run('DELETE FROM nudges');
+      await tx.run('DELETE FROM blob_releases');
+      await tx.run('DELETE FROM purges');
+      await tx.run('DELETE FROM memory_media WHERE file_path IS NULL');
+      for (const table of Object.values(PHOTO_TABLES)) {
+        await tx.run(
+          `UPDATE ${table}
+           SET blob_id = NULL, blob_key = NULL, blob_header = NULL, blob_size = NULL,
+               blob_state = 'local', download_attempts = 0`,
+        );
+      }
       await tx.run('UPDATE persons SET is_placeholder = 1 WHERE is_self = 0');
     });
   }
@@ -780,11 +836,16 @@ export class SyncStore {
     const blobBefore =
       record.type === 'milestone' || record.type === 'profile'
         ? ((
-            await tx.query<{ blob_id: string | null }>(
-              `SELECT blob_id FROM ${schema.table} WHERE id = ?`,
+            await tx.query<{
+              blob_id: string | null;
+              blob_key: string | null;
+              blob_header: string | null;
+              blob_state: string;
+            }>(
+              `SELECT blob_id, blob_key, blob_header, blob_state FROM ${schema.table} WHERE id = ?`,
               [id],
             )
-          )[0]?.blob_id ?? null)
+          )[0] ?? { blob_id: null, blob_key: null, blob_header: null, blob_state: 'local' })
         : undefined;
     const columns = payloadColumns(record.type);
     const values = columns.map((c) => record.payload[c] ?? null);
@@ -797,6 +858,10 @@ export class SyncStore {
         `UPDATE ${schema.table} SET ${sets}, version = ?${touched ? ', updated_at = ?' : ''} WHERE id = ?`,
         touched ? [...values, record.version, now, id] : [...values, record.version, id],
       );
+      if (record.type === 'person') {
+        await tx.run('UPDATE persons SET is_placeholder = 0 WHERE id = ? AND is_self = 0', [id]);
+        await this.dropPlaceholders(tx);
+      }
     } else {
       const extra = this.insertDefaults(record.type, defaults, now);
       const allColumns = ['id', ...columns, 'version', ...Object.keys(extra)];
@@ -805,18 +870,44 @@ export class SyncStore {
         [id, ...values, record.version, ...Object.values(extra)],
       );
       if (record.type === 'person') await this.dropPlaceholders(tx);
+      if (
+        record.type === 'milestone' &&
+        record.payload['deleted_at'] === null &&
+        defaults.partnerDateReminders?.enabled &&
+        defaults.partnerDateReminders.offsets.length > 0
+      ) {
+        const author = record.payload['author_person_id'];
+        const self = await this.journal.selfPersonId(tx);
+        if (typeof author === 'string' && author !== self) {
+          for (const offsetDays of new Set(defaults.partnerDateReminders.offsets)) {
+            await tx.run(
+              `INSERT INTO reminder_rules
+                (id, milestone_id, offset_days, local_time, is_enabled, include_event_title, notification_id, created_at, updated_at)
+               VALUES (?, ?, ?, ?, 1, ?, ?, ?, ?)`,
+              [
+                newId(),
+                id,
+                offsetDays,
+                defaults.partnerDateReminders.localTime,
+                defaults.partnerDateReminders.revealTitles ? 1 : 0,
+                await nextNotificationId(tx),
+                now,
+                now,
+              ],
+            );
+          }
+        }
+      }
     }
     if (record.type === 'purge') {
       await this.removePurged(tx, record.payload['record_type'] as PurgeableType, id);
     }
     if ((record.type === 'milestone' || record.type === 'profile') && blobBefore !== undefined) {
-      await this.receivedPhoto(
-        tx,
-        record.type,
-        id,
-        blobBefore,
-        record.payload['blob_id'] as string | null,
-      );
+      await this.receivedPhoto(tx, record.type, id, blobBefore, {
+        blob_id: (record.payload['blob_id'] as string | null) ?? null,
+        blob_key: (record.payload['blob_key'] as string | null) ?? null,
+        blob_header: (record.payload['blob_header'] as string | null) ?? null,
+      });
     }
     // A pending local change to the same record lost to a newer remote one (or was replaced).
     await tx.run(
@@ -866,12 +957,31 @@ export class SyncStore {
     tx: SqlExecutor,
     owner: 'milestone' | 'profile',
     id: string,
-    before: string | null,
-    after: string | null,
+    before: {
+      blob_id: string | null;
+      blob_key: string | null;
+      blob_header: string | null;
+      blob_state: string;
+    },
+    after: { blob_id: string | null; blob_key: string | null; blob_header: string | null },
   ): Promise<void> {
-    if (before === after) return;
+    if (
+      before.blob_id === after.blob_id &&
+      before.blob_key === after.blob_key &&
+      before.blob_header === after.blob_header
+    ) {
+      return;
+    }
+    // If our local copy had a different blob uploaded to the server that lost the race,
+    // free its server space so concurrent photo edits don't leak quota.
+    if (before.blob_id && before.blob_id !== after.blob_id && before.blob_state === 'uploaded') {
+      await tx.run(
+        `INSERT OR IGNORE INTO blob_releases (blob_id, media_id, waits_for, created_at) VALUES (?, ?, ?, ?)`,
+        [before.blob_id, id, owner, this.clock.now().toString()],
+      );
+    }
     const table = PHOTO_TABLES[owner];
-    if (after === null) {
+    if (after.blob_id === null) {
       await tx.run(
         `UPDATE ${table} SET photo_path = NULL, blob_state = 'local', download_attempts = 0 WHERE id = ?`,
         [id],
@@ -925,5 +1035,13 @@ export class SyncStore {
       default:
         return { created_at: now, updated_at: now };
     }
+  }
+}
+
+function compareIsoInstants(a: string, b: string): number {
+  try {
+    return Temporal.Instant.compare(Temporal.Instant.from(a), Temporal.Instant.from(b));
+  } catch {
+    return a < b ? -1 : a > b ? 1 : 0;
   }
 }

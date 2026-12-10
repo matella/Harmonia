@@ -22,14 +22,20 @@ describe('invite bundle', () => {
     expect(decodeInviteBundle(k2, 3)).toEqual({ keys: new Map([[3, k2]]), forPerson: null });
   });
 
-  it('refuses anything malformed or without the current key', () => {
+  it('accepts an invite bundle created before a rotation (older epoch)', () => {
+    const bundle = { keys: new Map([[1, k1]]), forPerson: null };
+    expect(decodeInviteBundle(encodeInviteBundle(bundle), 2)).toEqual(bundle);
+  });
+
+  it('refuses anything malformed, empty, or ahead of the current epoch', () => {
     const encode = (value: unknown) => new TextEncoder().encode(JSON.stringify(value));
     for (const bad of [
       encode({ v: 2, keys: {} }),
+      encode({ v: 1, keys: {} }),
       encode({ v: 1, keys: { '1': 'short' } }),
       encode({ v: 1, keys: { x: Buffer.from(k1).toString('base64') } }),
       encode({ v: 1, keys: { '1': Buffer.from(k1).toString('base64') }, forPerson: 'robert' }),
-      encode({ v: 1, keys: { '1': Buffer.from(k1).toString('base64') } }), // current is 2
+      encode({ v: 1, keys: { '3': Buffer.from(k1).toString('base64') } }), // ahead of epoch 2
     ]) {
       expect(() => decodeInviteBundle(bad, 2)).toThrow();
     }

@@ -46,7 +46,9 @@ import { EmblemComponent } from './emblem.component';
             <div class="col col--next">
               <span class="small">{{ n.title }}</span>
               <span class="mid">{{ t.formatDate(n.date, 'monthDay') }}</span>
-              <span class="small">{{ t.plural('widgets.nextIn', n.days) }}</span>
+              <span class="small">{{
+                n.days === 0 ? t.t('occurrence.status.today') : t.plural('widgets.nextIn', n.days)
+              }}</span>
             </div>
           }
         } @else {
@@ -148,7 +150,11 @@ export class WidgetPreviewComponent {
   protected readonly primary = computed(() => {
     const s = this.snapshot();
     if (s.counterMode === 'calendar' && s.startDate) {
-      return formatShortCalendarDuration(this.t, calendarDurationBetween(toPlainDate(s.startDate), this.today()));
+      const start = toPlainDate(s.startDate);
+      const today = this.today();
+      if (daysBetween(start, today) >= 0) {
+        return formatShortCalendarDuration(this.t, calendarDurationBetween(start, today));
+      }
     }
     return this.t.formatNumber(this.totalDays());
   });
@@ -164,6 +170,10 @@ export class WidgetPreviewComponent {
     const upcoming = this.snapshot().upcoming.find((u) => u.date >= this.today().toString());
     if (!upcoming) return null;
     const date = toPlainDate(upcoming.date);
-    return { title: upcoming.title ?? '', date, days: daysBetween(this.today(), date) };
+    return {
+      title: upcoming.title ?? this.t.t('widgets.nextUntitled'),
+      date,
+      days: Math.max(0, daysBetween(this.today(), date)),
+    };
   });
 }

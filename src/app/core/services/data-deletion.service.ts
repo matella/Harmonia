@@ -1,4 +1,6 @@
 import { Injectable, inject } from '@angular/core';
+import { Capacitor } from '@capacitor/core';
+import { Directory, Filesystem } from '@capacitor/filesystem';
 
 import { MediaStorageService } from '../platform/media-storage.service';
 import { DatabaseService } from './database.service';
@@ -49,6 +51,13 @@ export class DataDeletionService {
     }
     await this.db.repos.data.deleteAll();
     await this.media.removeAll();
+    if (Capacitor.isNativePlatform()) {
+      for (const cacheDir of ['exports', 'recaps']) {
+        await Filesystem.rmdir({ path: cacheDir, directory: Directory.Cache, recursive: true }).catch(
+          () => undefined,
+        );
+      }
+    }
     try {
       await this.widgets.clear();
     } catch {

@@ -32,6 +32,7 @@ const VALIDATORS: Validators = {
   togetherDays: isBoolean,
   togetherReminders: isBoolean,
   memoryReminders: isBoolean,
+  partnerDateReminders: isBoolean,
   lastBackupAt: isInstantOrNull,
   backupPromptDismissedAt: isInstantOrNull,
   language: oneOf('system', 'en', 'fr', 'nl'),

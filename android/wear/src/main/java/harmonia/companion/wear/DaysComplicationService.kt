@@ -17,6 +17,7 @@ import androidx.wear.watchface.complications.datasource.ComplicationRequest
 import androidx.wear.watchface.complications.datasource.SuspendingTimelineComplicationDataSourceService
 import androidx.wear.watchface.complications.datasource.TimeInterval
 import androidx.wear.watchface.complications.datasource.TimelineEntry
+import harmonia.core.CounterMode
 import harmonia.core.Glance
 import harmonia.core.GlanceContent
 import harmonia.core.WidgetSnapshot
@@ -64,29 +65,38 @@ class DaysComplicationService : SuspendingTimelineComplicationDataSourceService(
         }
         val texts = WatchTexts(this, content)
         return when (type) {
-            ComplicationType.SHORT_TEXT -> shortText(texts.daysNumber, texts.daysLabel)
+            ComplicationType.SHORT_TEXT -> shortText(texts.daysNumber, texts.daysLabel, showBrand = content.showBrand)
             ComplicationType.LONG_TEXT -> {
                 val next = texts.nextLine
-                if (next != null) longText(next, texts.daysTogether) else longText(texts.duration, texts.daysTogether)
+                when {
+                    next != null -> longText(next, texts.daysTogether, showBrand = content.showBrand)
+                    content.counterMode == CounterMode.DAYS && !content.showBrand ->
+                        longText(texts.daysNumber, texts.daysLabel, showBrand = false)
+                    content.counterMode == CounterMode.DAYS ->
+                        longText(texts.daysTogether, texts.daysNumber, showBrand = content.showBrand)
+                    else -> longText(texts.duration, texts.daysTogether, showBrand = content.showBrand)
+                }
             }
             ComplicationType.MONOCHROMATIC_IMAGE -> image()
             else -> NoDataComplicationData()
         }
     }
 
-    private fun shortText(text: String, title: String): ComplicationData =
-        ShortTextComplicationData.Builder(plain(text), plain("$text $title"))
+    private fun shortText(text: String, title: String, showBrand: Boolean = true): ComplicationData {
+        val builder = ShortTextComplicationData.Builder(plain(text), plain("$text $title"))
             .setTitle(plain(title))
-            .setMonochromaticImage(mark())
             .setTapAction(openApp())
-            .build()
+        if (showBrand) builder.setMonochromaticImage(mark())
+        return builder.build()
+    }
 
-    private fun longText(text: String, title: String): ComplicationData =
-        LongTextComplicationData.Builder(plain(text), plain("$title. $text"))
+    private fun longText(text: String, title: String, showBrand: Boolean = true): ComplicationData {
+        val builder = LongTextComplicationData.Builder(plain(text), plain("$title. $text"))
             .setTitle(plain(title))
-            .setMonochromaticImage(mark())
             .setTapAction(openApp())
-            .build()
+        if (showBrand) builder.setMonochromaticImage(mark())
+        return builder.build()
+    }
 
     private fun image(): ComplicationData =
         MonochromaticImageComplicationData.Builder(mark(), plain(getString(R.string.app_name)))

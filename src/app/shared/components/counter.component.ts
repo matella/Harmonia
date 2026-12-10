@@ -25,31 +25,50 @@ interface Part {
   template: `
     @let c = counter();
     @if (c) {
-      <button
-        type="button"
-        class="counter"
-        [class.counter--static]="!interactive()"
-        [disabled]="!interactive()"
-        [attr.aria-label]="accessibleLabel()"
-        (click)="cycle.emit()"
-      >
-        <span class="lede" aria-hidden="true">{{ lede() }}</span>
-        @if (parts().length > 0) {
-          <span class="figure" aria-hidden="true" [attr.data-format]="format()">
-            @for (part of parts(); track part.unit) {
-              <span class="part">
-                <span class="value hm-num">{{ part.value }}</span>
-                <span class="unit">{{ part.unit }}</span>
-              </span>
-            }
-          </span>
-        } @else {
-          <span class="figure figure--first" aria-hidden="true">{{ t.t('counter.firstDay') }}</span>
-        }
-        @if (secondary()) {
-          <span class="secondary hm-num" aria-hidden="true">{{ secondary() }}</span>
-        }
-      </button>
+      @if (interactive()) {
+        <button
+          type="button"
+          class="counter"
+          [attr.aria-label]="accessibleLabel()"
+          (click)="cycle.emit()"
+        >
+          <span class="lede" aria-hidden="true">{{ lede() }}</span>
+          @if (parts().length > 0) {
+            <span class="figure" aria-hidden="true" [attr.data-format]="format()">
+              @for (part of parts(); track part.unit) {
+                <span class="part">
+                  <span class="value hm-num">{{ part.value }}</span>
+                  <span class="unit">{{ part.unit }}</span>
+                </span>
+              }
+            </span>
+          } @else {
+            <span class="figure figure--first" aria-hidden="true">{{ t.t('counter.firstDay') }}</span>
+          }
+          @if (secondary()) {
+            <span class="secondary hm-num" aria-hidden="true">{{ secondary() }}</span>
+          }
+        </button>
+      } @else {
+        <div class="counter counter--static" [attr.aria-label]="accessibleLabel()">
+          <span class="lede" aria-hidden="true">{{ lede() }}</span>
+          @if (parts().length > 0) {
+            <span class="figure" aria-hidden="true" [attr.data-format]="format()">
+              @for (part of parts(); track part.unit) {
+                <span class="part">
+                  <span class="value hm-num">{{ part.value }}</span>
+                  <span class="unit">{{ part.unit }}</span>
+                </span>
+              }
+            </span>
+          } @else {
+            <span class="figure figure--first" aria-hidden="true">{{ t.t('counter.firstDay') }}</span>
+          }
+          @if (secondary()) {
+            <span class="secondary hm-num" aria-hidden="true">{{ secondary() }}</span>
+          }
+        </div>
+      }
     }
   `,
   styles: `
@@ -167,8 +186,8 @@ export class CounterComponent {
 
   protected readonly accessibleLabel = computed(() => {
     const c = this.counter();
-    if (!c || c.state !== 'counting') return '';
-    if (c.totalDays === 0) return this.t.t('counter.firstDay');
+    if (!c) return '';
+    if (c.state !== 'counting' || c.totalDays === 0) return this.t.t('counter.firstDay');
     const main =
       this.format() === 'weeks'
         ? formatWeeksAndDays(this.t, c.weeks, c.weekRemainderDays)

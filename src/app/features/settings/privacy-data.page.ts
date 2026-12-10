@@ -74,7 +74,7 @@ import { SettingsHeaderComponent } from './settings-header.component';
                 {{ 'usage.toggle' | t }}
                 <span class="hm-switch-row__hint">{{ 'usage.toggleHint' | t: { destination: usage.destination } }}</span>
               </label>
-              <ion-toggle id="p-usage" [attr.aria-label]="'usage.toggle' | t" [checked]="usage.enabled()" (ionChange)="setUsage($event.detail.checked)" />
+              <ion-toggle id="p-usage" [attr.aria-label]="'usage.toggle' | t" [checked]="usage.enabled()" (ionChange)="setUsage($event.detail.checked, $event.target)" />
             </div>
           </section>
         }
@@ -87,7 +87,7 @@ import { SettingsHeaderComponent } from './settings-header.component';
           }}</p>
           <button type="button" class="hm-btn hm-btn--outline action" [disabled]="busy()" (click)="export()">
             @if (exporting()) {
-              <ion-spinner name="crescent" />{{ 'privacy.exporting' | t }}
+              <ion-spinner name="crescent" aria-hidden="true" />{{ 'privacy.exporting' | t }}
             } @else {
               <ion-icon name="download-outline" aria-hidden="true" />{{ 'privacy.exportAction' | t }}
             }
@@ -177,6 +177,14 @@ export class PrivacyDataPage {
   );
 
   constructor() {
+    this.refreshState();
+  }
+
+  ionViewWillEnter(): void {
+    this.refreshState();
+  }
+
+  private refreshState(): void {
     void this.sharing.ensureStatus();
     void this.lock.deviceIsSecure().then((secure) => this.lockAvailable.set(secure));
   }
@@ -259,11 +267,12 @@ export class PrivacyDataPage {
   }
 
   /** Answers the one-time invitation too, so it never appears after a choice here. */
-  protected async setUsage(enabled: boolean): Promise<void> {
+  protected async setUsage(enabled: boolean, toggle?: EventTarget | null): Promise<void> {
     if (enabled === this.store.settings().usageSharing && this.store.settings().usagePromptAnswered) return;
     try {
       await this.settings.update({ usageSharing: enabled, usagePromptAnswered: true });
     } catch {
+      if (toggle) (toggle as HTMLIonToggleElement).checked = this.usage.enabled();
       await this.notice.show(this.t.t('settings.saveFailed'), 'warning');
     }
   }

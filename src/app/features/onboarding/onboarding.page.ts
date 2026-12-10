@@ -148,8 +148,12 @@ export class OnboardingPage implements OnDestroy {
   }
 
   protected async choosePhoto(): Promise<void> {
-    const [image] = await this.media.pickImages(false);
-    if (image) this.photo.set(image);
+    try {
+      const [image] = await this.media.pickImages(false);
+      if (image) this.photo.set(image);
+    } catch {
+      await this.notice.show(this.t.t('memory.photoFailed'), 'warning');
+    }
   }
 
   protected async finish(addAnniversary: boolean): Promise<void> {

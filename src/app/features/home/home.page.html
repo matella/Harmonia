@@ -10,6 +10,11 @@
 </ion-header>
 
 <ion-content>
+  @if (sharing.sharingOn()) {
+    <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
+      <ion-refresher-content [pullingText]="'common.pullToRefresh' | t" />
+    </ion-refresher>
+  }
   <div class="hm-page home">
     @let p = profile();
     @if (p) {
@@ -67,7 +72,7 @@
             </p>
           }
           <div class="nudge__actions">
-            <button type="button" class="hm-btn hm-btn--outline" (click)="sendNudge()">
+            <button type="button" class="hm-btn hm-btn--outline" [disabled]="sendingNudge()" (click)="sendNudge()">
               <ion-icon name="heart-outline" aria-hidden="true" />{{ (store.nudge().unseen ? 'nudge.sendBack' : 'nudge.send') | t }}
             </button>
             @if (store.nudge().unseen) {
@@ -115,7 +120,7 @@
       }
 
       @if (store.recapSeason(); as recapYear) {
-        <a class="hm-card recap-link" routerLink="/recap">
+        <a class="hm-card recap-link" routerLink="/recap" [queryParams]="{ year: recapYear }">
           <ion-icon name="sparkles-outline" aria-hidden="true" />
           <span class="recap-link__text">
             <span class="recap-link__title">{{ 'recap.cardTitle' | t: { year: recapYear } }}</span>

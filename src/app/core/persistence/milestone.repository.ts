@@ -19,6 +19,7 @@ interface MilestoneRow extends SqlRow {
   note: string | null;
   photo_path: string | null;
   is_pinned: number;
+  author_person_id: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -48,6 +49,7 @@ function toMilestone(row: MilestoneRow): Milestone {
     note: row.note,
     photoPath: row.photo_path,
     isPinned: row.is_pinned === 1,
+    authorPersonId: row.author_person_id ?? null,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -197,6 +199,11 @@ export class MilestoneRepository {
 
   async setPinned(id: string, pinned: boolean): Promise<void> {
     await this.db.transaction(async (tx) => {
+      const found = await tx.query<{ id: string }>(
+        'SELECT id FROM milestones WHERE id = ? AND deleted_at IS NULL',
+        [id],
+      );
+      if (found.length === 0) return;
       const version = await this.journal.stamp(tx);
       await tx.run(
         'UPDATE milestones SET is_pinned = ?, updated_at = ?, version = ?, author_person_id = ? WHERE id = ? AND deleted_at IS NULL',

@@ -45,4 +45,10 @@ describe('backupDue', () => {
     expect(backupDue(input({ lastBackupAt: daysAgo(10), memories: many }))).toBe(false);
     expect(backupDue(input({ lastBackupAt: daysAgo(20), memories: many.slice(0, 9) }))).toBe(false);
   });
+
+  it('ignores malformed timestamps without throwing or returning NaN-skewed results', () => {
+    expect(backupDue(input({ memories: [{ createdAt: 'bad', updatedAt: 'bad' }] }))).toBe(false);
+    expect(backupDue(input({ dismissedAt: 'not-a-date', memories: [item(30)] }))).toBe(true);
+    expect(backupDue(input({ lastBackupAt: 'not-a-date', memories: [item(30)] }))).toBe(false);
+  });
 });

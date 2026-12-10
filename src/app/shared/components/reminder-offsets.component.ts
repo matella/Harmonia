@@ -31,10 +31,10 @@ import { OffsetLabelPipe } from '../pipes/i18n.pipes';
     </div>
     @if (customOpen()) {
       <div class="custom">
-        <label class="hm-field__label" for="hm-custom-offset">{{ t.t('reminder.customLabel') }}</label>
+        <label class="hm-field__label" [attr.for]="customInputId">{{ t.t('reminder.customLabel') }}</label>
         <div class="custom__row">
           <input
-            id="hm-custom-offset"
+            [id]="customInputId"
             class="hm-input hm-num"
             type="number"
             inputmode="numeric"
@@ -71,8 +71,10 @@ import { OffsetLabelPipe } from '../pipes/i18n.pipes';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ReminderOffsetsComponent {
+  private static nextId = 0;
   protected readonly t = inject(I18nService).translator;
   protected readonly max = MAX_REMINDER_OFFSET_DAYS;
+  protected readonly customInputId = `hm-custom-offset-${++ReminderOffsetsComponent.nextId}`;
 
   readonly selected = model<number[]>([]);
   readonly label = input('');

@@ -67,17 +67,22 @@ export class LockScreenComponent implements AfterViewInit {
   protected readonly failed = signal(false);
 
   ngAfterViewInit(): void {
-    this.button()?.nativeElement.focus();
     void this.unlock();
   }
 
   protected async unlock(): Promise<void> {
     this.busy.set(true);
     this.failed.set(false);
+    let outcome: 'unlocked' | 'cancelled' | 'failed' = 'cancelled';
     try {
-      this.failed.set((await this.lock.unlock()) === 'failed');
+      outcome = await this.lock.unlock();
+      this.failed.set(outcome === 'failed');
     } finally {
       this.busy.set(false);
+      if (outcome !== 'unlocked') {
+        // Restore keyboard/screen-reader focus after the button re-enables.
+        setTimeout(() => this.button()?.nativeElement.focus(), 0);
+      }
     }
   }
 }

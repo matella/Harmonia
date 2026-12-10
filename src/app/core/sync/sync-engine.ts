@@ -132,7 +132,7 @@ export class SyncEngine {
     const changed = new Set<SyncedRecordType>();
 
     await this.pull(state.spaceId, report, changed, options.adoptProfile ?? false);
-    if (!options.pullOnly) {
+    if (!options.pullOnly && !report.awaitingKey) {
       await this.push(state.spaceId, report, options.pushTypes);
       await this.pull(state.spaceId, report, changed, false);
     }

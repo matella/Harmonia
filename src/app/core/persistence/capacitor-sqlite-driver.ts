@@ -49,7 +49,7 @@ export class CapacitorSqliteDriver implements SqlDriver {
         await this.db.commitTransaction();
         return result;
       } catch (error) {
-        await this.db.rollbackTransaction();
+        await this.db.rollbackTransaction().catch(() => undefined);
         throw error;
       }
     });

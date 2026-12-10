@@ -66,10 +66,11 @@ export class BootstrapService {
 
   private async afterStart(): Promise<void> {
     await this.sync.runSideEffects(true);
-    this.sharing.requestSync();
     this.usage.trackStart();
     try {
-      // Purge first: items older than 30 days leave the trash, then their files are orphans.
+      // Purge and remove orphans BEFORE partner sync downloads new photos, so newly
+      // downloaded files are never raced against `referencedFiles()` and expired trash
+      // purges go up in the startup sync right away.
       await this.trash.purgeExpired();
       const referenced = await this.db.repos.memories.referencedFiles();
       const withThumbs = new Set([...referenced].flatMap(thumbnailSiblings));
@@ -77,5 +78,6 @@ export class BootstrapService {
     } catch {
       // Cleanup is best-effort and retried on the next launch.
     }
+    this.sharing.requestSync();
   }
 }

@@ -99,6 +99,8 @@ export class UsageService {
 
   track(event: UsageEvent): void {
     if (!this.recorder || !this.enabled()) return;
+    // Sync enabled state immediately so callers don't depend on async Angular effect flushing.
+    if (!this.recorder.isEnabled) this.recorder.setEnabled(true);
     this.recorder.record(event);
     if (this.recorder.pending >= 10) void this.flush();
     else this.scheduleFlush();
@@ -143,6 +145,7 @@ export class UsageService {
   discard(): void {
     if (this.timer) clearTimeout(this.timer);
     this.timer = null;
+    this.recorder?.setEnabled(false);
     this.recorder?.discard();
   }
 

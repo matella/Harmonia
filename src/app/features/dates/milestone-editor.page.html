@@ -3,13 +3,18 @@
     <ion-buttons slot="start"><ion-back-button defaultHref="/tabs/dates" [text]="'common.cancel' | t" icon="" /></ion-buttons>
     <ion-title role="heading" aria-level="1">{{ (isEdit() ? 'milestone.editTitle' : 'milestone.newTitle') | t }}</ion-title>
     <ion-buttons slot="end">
-      <ion-button [strong]="true" [disabled]="saving()" (click)="save()">{{ 'common.save' | t }}</ion-button>
+      @if (!notFound()) {
+        <ion-button [strong]="true" [disabled]="saving()" (click)="save()">{{ 'common.save' | t }}</ion-button>
+      }
     </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
 <ion-content>
   <div class="hm-page">
+    @if (notFound()) {
+      <p class="hm-muted">{{ 'milestone.notFound' | t }}</p>
+    } @else {
     <form class="hm-form" (submit)="save(); $event.preventDefault()" novalidate>
       <fieldset class="group">
         <legend class="hm-field__label">{{ 'milestone.typeLabel' | t }}</legend>
@@ -169,5 +174,6 @@
         {{ (saving() ? 'common.saving' : 'common.save') | t }}
       </button>
     </form>
+    }
   </div>
 </ion-content>

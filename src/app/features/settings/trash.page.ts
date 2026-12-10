@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal, type OnInit } from '@angular/core';
 import { IonContent, IonIcon } from '@ionic/angular';
 
 import type { TrashItem } from '../../core/domain/models';
@@ -125,7 +125,7 @@ import { SettingsHeaderComponent } from './settings-header.component';
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class TrashPage {
+export class TrashPage implements OnInit {
   protected readonly trash = inject(TrashService);
   private readonly t = inject(I18nService).translator;
   private readonly clock = inject(CLOCK);
@@ -133,6 +133,11 @@ export class TrashPage {
   private readonly notice = inject(NoticeService);
   private readonly sharing = inject(SharingService);
   protected readonly busy = signal(false);
+  private confirming = false;
+
+  ngOnInit(): void {
+    this.ionViewWillEnter();
+  }
 
   ionViewWillEnter(): void {
     void this.trash.refresh().catch(() => undefined);
@@ -152,15 +157,21 @@ export class TrashPage {
   }
 
   protected async deleteForever(item: TrashItem): Promise<void> {
-    // While sharing, a purge removes it from every device and the server too (§18).
-    await this.sharing.ensureStatus();
-    const shared = this.sharing.sharingOn();
-    const ok = await this.confirm.confirmDestructive(
-      this.t.t('trash.deleteForeverTitle'),
-      this.t.t(shared ? 'trash.deleteForeverBodyShared' : 'trash.deleteForeverBody'),
-      this.t.t('trash.deleteForever'),
-    );
-    if (ok) await this.run(() => this.trash.deleteForever(item), 'trash.deletedForever');
+    if (this.busy() || this.confirming) return;
+    this.confirming = true;
+    try {
+      // While sharing, a purge removes it from every device and the server too (§18).
+      await this.sharing.ensureStatus();
+      const shared = this.sharing.sharingOn();
+      const ok = await this.confirm.confirmDestructive(
+        this.t.t('trash.deleteForeverTitle'),
+        this.t.t(shared ? 'trash.deleteForeverBodyShared' : 'trash.deleteForeverBody'),
+        this.t.t('trash.deleteForever'),
+      );
+      if (ok) await this.run(() => this.trash.deleteForever(item), 'trash.deletedForever');
+    } finally {
+      this.confirming = false;
+    }
   }
 
   private async run(action: () => Promise<void>, done: 'trash.restored' | 'trash.deletedForever'): Promise<void> {

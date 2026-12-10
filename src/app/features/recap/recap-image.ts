@@ -26,7 +26,11 @@ export async function renderRecapImage(text: RecapImageText, photoUrls: readonly
   const color = (name: string) => css.getPropertyValue(name).trim();
   const display = '"Fraunces Variable", "Fraunces", Georgia, serif';
   const ui = '"DM Sans", system-ui, sans-serif';
-  await Promise.all([document.fonts.load(`600 100px ${display}`), document.fonts.load(`400 40px ${ui}`)]).catch(() => undefined);
+  await Promise.all([
+    document.fonts.load(`600 100px ${display}`),
+    document.fonts.load(`italic 500 76px ${display}`),
+    document.fonts.load(`400 40px ${ui}`),
+  ]).catch(() => undefined);
 
   const images = (await Promise.all(photoUrls.map(loadImage))).filter((i): i is HTMLImageElement => i !== null);
   const hasPhotos = images.length > 0;
@@ -74,9 +78,14 @@ export async function renderRecapImage(text: RecapImageText, photoUrls: readonly
     photoCells(images.length, area).forEach((cell, i) => drawCover(g, images[i], cell, 28, color('--hm-surface-muted')));
   }
 
-  return new Promise<Blob>((resolve, reject) =>
-    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('No picture'))), 'image/png'),
-  );
+  try {
+    return await new Promise<Blob>((resolve, reject) =>
+      canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('No picture'))), 'image/png'),
+    );
+  } finally {
+    canvas.width = 0;
+    canvas.height = 0;
+  }
 }
 
 function loadImage(url: string): Promise<HTMLImageElement | null> {
@@ -96,9 +105,11 @@ function drawCover(g: CanvasRenderingContext2D, image: HTMLImageElement, cell: R
   g.clip();
   g.fillStyle = backdrop;
   g.fillRect(cell.x, cell.y, cell.w, cell.h);
-  const scale = Math.max(cell.w / image.naturalWidth, cell.h / image.naturalHeight);
-  const sw = cell.w / scale;
-  const sh = cell.h / scale;
-  g.drawImage(image, (image.naturalWidth - sw) / 2, (image.naturalHeight - sh) / 2, sw, sh, cell.x, cell.y, cell.w, cell.h);
+  if (image.naturalWidth > 0 && image.naturalHeight > 0) {
+    const scale = Math.max(cell.w / image.naturalWidth, cell.h / image.naturalHeight);
+    const sw = cell.w / scale;
+    const sh = cell.h / scale;
+    g.drawImage(image, (image.naturalWidth - sw) / 2, (image.naturalHeight - sh) / 2, sw, sh, cell.x, cell.y, cell.w, cell.h);
+  }
   g.restore();
 }

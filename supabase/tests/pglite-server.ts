@@ -16,10 +16,15 @@ export const sha256 = (data: Uint8Array) =>
 export const version = (ms: number) => `${String(ms).padStart(13, '0')}-000000-0000abcd`;
 
 export async function openServer() {
-  const db = new PGlite();
-  await db.exec(readFileSync(resolve(root, 'tests/supabase-shim.sql'), 'utf-8'));
-  for (const file of readdirSync(resolve(root, 'migrations')).sort()) {
-    await db.exec(readFileSync(resolve(root, 'migrations', file), 'utf-8'));
+  const snapshot = process.env['HARMONIA_PGLITE_SNAPSHOT'];
+  const db = snapshot
+    ? new PGlite({ loadDataDir: new Blob([readFileSync(snapshot)]) })
+    : new PGlite();
+  if (!snapshot) {
+    await db.exec(readFileSync(resolve(root, 'tests/supabase-shim.sql'), 'utf-8'));
+    for (const file of readdirSync(resolve(root, 'migrations')).sort()) {
+      await db.exec(readFileSync(resolve(root, 'migrations', file), 'utf-8'));
+    }
   }
 
   const q = <R = Record<string, unknown>>(sql: string, params: unknown[] = []) =>

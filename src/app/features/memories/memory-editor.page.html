@@ -3,13 +3,18 @@
     <ion-buttons slot="start"><ion-back-button defaultHref="/tabs/memories" [text]="'common.cancel' | t" icon="" /></ion-buttons>
     <ion-title role="heading" aria-level="1">{{ (isEdit() ? 'memory.editTitle' : 'memory.newTitle') | t }}</ion-title>
     <ion-buttons slot="end">
-      <ion-button [strong]="true" [disabled]="saving()" (click)="save()">{{ 'common.save' | t }}</ion-button>
+      @if (!notFound()) {
+        <ion-button [strong]="true" [disabled]="saving()" (click)="save()">{{ 'common.save' | t }}</ion-button>
+      }
     </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
 <ion-content>
   <div class="hm-page">
+    @if (notFound()) {
+      <p class="hm-muted">{{ 'memory.notFound' | t }}</p>
+    } @else {
     <form class="hm-form" (submit)="save(); $event.preventDefault()" novalidate>
       <div class="hm-field">
         <span class="hm-field__label">{{ 'memory.photosLabel' | t }}</span>
@@ -35,16 +40,18 @@
               </button>
             </li>
           }
-          <li>
-            <button type="button" class="add-photo" [disabled]="picking()" (click)="addPhotos()">
-              @if (picking()) {
-                <ion-spinner name="crescent" />
-              } @else {
-                <ion-icon name="add" aria-hidden="true" />
-              }
-              <span>{{ 'memory.addPhotos' | t }}</span>
-            </button>
-          </li>
+          @if (photoCount() < maxPhotos) {
+            <li>
+              <button type="button" class="add-photo" [disabled]="picking()" (click)="addPhotos()">
+                @if (picking()) {
+                  <ion-spinner name="crescent" aria-hidden="true" />
+                } @else {
+                  <ion-icon name="add" aria-hidden="true" />
+                }
+                <span>{{ 'memory.addPhotos' | t }}</span>
+              </button>
+            </li>
+          }
         </ul>
       </div>
 
@@ -103,11 +110,12 @@
 
       <button type="submit" class="hm-btn hm-btn--block" [disabled]="saving()">
         @if (saving()) {
-          <ion-spinner name="crescent" />{{ 'memory.processing' | t }}
+          <ion-spinner name="crescent" aria-hidden="true" />{{ 'memory.processing' | t }}
         } @else {
           {{ 'common.save' | t }}
         }
       </button>
     </form>
+    }
   </div>
 </ion-content>

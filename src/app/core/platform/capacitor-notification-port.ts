@@ -26,7 +26,10 @@ function mapPermission(status: PermissionStatus): NotificationPermission {
 export class CapacitorNotificationPort implements NotificationPort {
   private channelReady: Promise<void> | null = null;
 
-  constructor(private readonly channelName: string, private readonly channelDescription: string) {}
+  constructor(
+    private readonly channelName: () => string,
+    private readonly channelDescription: () => string,
+  ) {}
 
   async checkPermission(): Promise<NotificationPermission> {
     return mapPermission(await LocalNotifications.checkPermissions());
@@ -63,11 +66,11 @@ export class CapacitorNotificationPort implements NotificationPort {
   }
 
   private ensureChannel(): Promise<void> {
-    // Channels only exist on Android 8+; the call is a no-op elsewhere.
+    // Channels only exist on Android 8+; resolved lazily so the in-app language override applies.
     this.channelReady ??= LocalNotifications.createChannel({
       id: REMINDER_CHANNEL_ID,
-      name: this.channelName,
-      description: this.channelDescription,
+      name: this.channelName(),
+      description: this.channelDescription(),
       importance: 3,
       visibility: 0, // private: content hidden on a secure lock screen
     }).catch(() => undefined);

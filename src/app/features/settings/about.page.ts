@@ -15,7 +15,7 @@ import { SettingsHeaderComponent } from './settings-header.component';
       <div class="hm-page">
         <div class="brand">
           <hm-emblem [size]="48" />
-          <h1>{{ 'app.name' | t }}</h1>
+          <p class="brand__name">{{ 'app.name' | t }}</p>
           <p class="tagline">{{ 'app.tagline' | t }}</p>
           <p class="hm-muted">{{ 'about.version' | t: { version: version } }}</p>
         </div>
@@ -35,10 +35,13 @@ import { SettingsHeaderComponent } from './settings-header.component';
       gap: var(--hm-space-2);
       margin-top: var(--hm-space-8);
     }
-    h1 {
+    .brand__name {
+      margin: 0;
+      font-family: var(--hm-font-display);
       font-size: var(--hm-text-3xl);
       color: var(--hm-berry);
       font-weight: 400;
+      line-height: 1.1;
     }
     .tagline {
       font-family: var(--hm-font-display);

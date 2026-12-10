@@ -8,6 +8,7 @@ import { archivePathFor, buildExportDocument, EXPORT_JSON_NAME, type ExportDocum
 import { MediaStorageService } from '../platform/media-storage.service';
 import { LATEST_SCHEMA_VERSION } from '../persistence/migrations';
 import { AppStore } from '../state/app-store';
+import { AppLockService } from './app-lock.service';
 import { DatabaseService } from './database.service';
 import { SettingsService } from './settings.service';
 import { APP_VERSION, CLOCK } from './tokens';
@@ -30,6 +31,7 @@ export class DataExportService {
   private readonly media = inject(MediaStorageService);
   private readonly clock = inject(CLOCK);
   private readonly settings = inject(SettingsService);
+  private readonly lock = inject(AppLockService);
 
   async buildArchive(): Promise<{ bytes: Uint8Array; document: ExportDocument; fileName: string }> {
     const { profile, milestones, memories, settings } = this.db.repos;
@@ -89,10 +91,16 @@ export class DataExportService {
       recursive: true,
     });
     try {
-      await Share.share({ title: dialogTitle, files: [written.uri], dialogTitle });
+      await this.lock.runIgnoringPause(() =>
+        Share.share({ title: dialogTitle, files: [written.uri], dialogTitle }),
+      );
       await this.markBackedUp();
       return { fileName, document, shared: true };
     } catch (error) {
+      // Remove the unencrypted ZIP immediately when the user cancels or sharing fails.
+      await Filesystem.deleteFile({ path: `exports/${fileName}`, directory: Directory.Cache }).catch(
+        () => undefined,
+      );
       if (/cancel/i.test(error instanceof Error ? error.message : String(error))) {
         return { fileName, document, shared: false };
       }

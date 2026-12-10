@@ -248,6 +248,48 @@ describe('together-milestone reminders', () => {
     expect(togetherNotificationId('months', 6, 1)).not.toBe(togetherNotificationId('days', 6, 1));
     expect(() => togetherNotificationId('days', MAX_TOGETHER_DAYS + 1, 0)).toThrow(RangeError);
   });
+
+  it('keeps day marks when every month is enabled, and schedules long offsets', () => {
+    const everyMonth = planReminders({
+      milestones: [],
+      rules: [],
+      settings: settings({
+        togetherMonths: 'every',
+        togetherDays: true,
+        defaultReminderOffsets: [0],
+      }),
+      now: Temporal.Instant.from('2026-10-18T10:00:00Z'),
+      deviceTimeZoneId: 'Europe/Brussels',
+      copy,
+      together: {
+        startDate: '2024-06-14',
+        options: { months: 'every', days: true, skipWholeYears: false },
+        offsets: [0],
+        localTime: '09:00',
+        revealTitle: false,
+      },
+    });
+    expect(everyMonth.some((n) => n.ruleId.startsWith('together:days:1000:'))).toBe(true);
+    expect(everyMonth.some((n) => n.ruleId.startsWith('together:months:'))).toBe(true);
+
+    const longOffset = planReminders({
+      milestones: [],
+      rules: [],
+      settings: settings({ togetherMonths: 'key', togetherDays: false }),
+      now: Temporal.Instant.from('2026-10-18T10:00:00Z'),
+      deviceTimeZoneId: 'Europe/Brussels',
+      copy,
+      together: {
+        startDate: '2024-06-14',
+        options: { months: 'key', days: false, skipWholeYears: false },
+        offsets: [300],
+        localTime: '09:00',
+        revealTitle: false,
+      },
+    });
+    expect(longOffset.length).toBeGreaterThan(0);
+    expect(longOffset[0].ruleId).toMatch(/^together:months:\d+:300$/);
+  });
 });
 
 describe('memory reminders ("on this day")', () => {

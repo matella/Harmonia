@@ -26,7 +26,12 @@ export class SqlJsDriver implements SqlDriver {
   ) {}
 
   static async open(options: SqlJsDriverOptions = {}): Promise<SqlJsDriver> {
-    sqlJsPromise ??= initSqlJs(options.locateFile ? { locateFile: options.locateFile } : undefined);
+    sqlJsPromise ??= initSqlJs(options.locateFile ? { locateFile: options.locateFile } : undefined).catch(
+      (error: unknown) => {
+        sqlJsPromise = null;
+        throw error;
+      },
+    );
     const SQL = await sqlJsPromise;
     const db = options.initialBytes ? new SQL.Database(options.initialBytes) : new SQL.Database();
     db.run('PRAGMA foreign_keys = ON;');
@@ -54,13 +59,21 @@ export class SqlJsDriver implements SqlDriver {
           this.select<R>(sql, params),
       };
       this.db.run('BEGIN IMMEDIATE;');
+      let committed = false;
       try {
         const result = await work(tx);
         this.db.run('COMMIT;');
+        committed = true;
         await this.persist();
         return result;
       } catch (error) {
-        this.db.run('ROLLBACK;');
+        if (!committed) {
+          try {
+            this.db.run('ROLLBACK;');
+          } catch {
+            // Preserve the original failure.
+          }
+        }
         throw error;
       }
     });

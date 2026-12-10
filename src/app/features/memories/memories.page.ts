@@ -1,6 +1,16 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, type OnInit } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonTitle, IonToolbar } from '@ionic/angular';
+import {
+  IonButton,
+  IonButtons,
+  IonContent,
+  IonHeader,
+  IonIcon,
+  IonRefresher,
+  IonRefresherContent,
+  IonTitle,
+  IonToolbar,
+} from '@ionic/angular';
 
 import { SharingService } from '../../core/services/sharing.service';
 import { AppStore } from '../../core/state/app-store';
@@ -20,6 +30,8 @@ import { I18N_PIPES } from '../../shared/pipes/i18n.pipes';
     IonButton,
     IonIcon,
     IonContent,
+    IonRefresher,
+    IonRefresherContent,
     EmptyStateComponent,
     PhotoFrameComponent,
     ...I18N_PIPES,
@@ -36,6 +48,11 @@ import { I18N_PIPES } from '../../shared/pipes/i18n.pipes';
       </ion-toolbar>
     </ion-header>
     <ion-content>
+      @if (sharing.sharingOn()) {
+        <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
+          <ion-refresher-content [pullingText]="'common.pullToRefresh' | t" />
+        </ion-refresher>
+      }
       <div class="hm-page">
         @if (store.memories().length === 0) {
           <hm-empty-state
@@ -123,13 +140,27 @@ import { I18N_PIPES } from '../../shared/pipes/i18n.pipes';
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class MemoriesPage {
+export class MemoriesPage implements OnInit {
   protected readonly store = inject(AppStore);
   private readonly router = inject(Router);
   protected readonly sharing = inject(SharingService);
 
+  ngOnInit(): void {
+    this.ionViewWillEnter();
+  }
+
   ionViewWillEnter(): void {
     void this.sharing.ensureStatus();
+  }
+
+  protected async refresh(event: CustomEvent): Promise<void> {
+    try {
+      await this.sharing.syncNow();
+    } catch {
+      // Quiet on pull-to-refresh.
+    } finally {
+      await (event.target as HTMLIonRefresherElement).complete();
+    }
   }
 
   protected add(): void {

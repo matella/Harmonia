@@ -37,7 +37,7 @@ struct ComplicationView: View {
                 AccessoryWidgetBackground()
                 VStack(spacing: 0) {
                     Text(c.totalDays.formatted()).font(.system(.title3, design: .serif)).lineLimit(1).minimumScaleFactor(0.4).monospacedDigit()
-                    Text(c.totalDays == 1 ? String(localized: "day") : String(localized: "days")).font(.system(size: 9))
+                    Text(dayUnit(c.totalDays)).font(.system(size: 9))
                 }
                 // Keeps four-digit counts inside the circle (the frame is the circle's bounding square).
                 .padding(.horizontal, 4)
@@ -46,20 +46,25 @@ struct ComplicationView: View {
         case (.accessoryCorner, .counter(let c)):
             Text(c.totalDays.formatted())
                 .font(.system(.title3, design: .serif))
-                .widgetLabel { Text("\(c.totalDays) days together") }
+                .widgetLabel { Text(c.showBrand ? String(localized: "\(c.totalDays) days together") : dayUnit(c.totalDays)) }
         case (.accessoryRectangular, .counter(let c)):
             VStack(alignment: .leading, spacing: 1) {
-                Text("Harmonia").font(.system(.caption2, design: .serif)).foregroundStyle(.secondary)
-                Text("\(c.totalDays) days together").font(.system(.headline, design: .serif)).widgetAccentable()
-                if let next = c.next {
-                    Text("\(next.title ?? String(localized: "Next date")), \(next.daysUntil == 0 ? String(localized: "Today") : String(localized: "in \(next.daysUntil) days"))")
-                        .font(.caption2)
-                        .lineLimit(1)
+                if c.showBrand {
+                    Text("Harmonia").font(.system(.caption2, design: .serif)).foregroundStyle(.secondary)
+                    Text("\(c.totalDays) days together").font(.system(.headline, design: .serif)).widgetAccentable()
+                    if let next = c.next {
+                        Text("\(next.title ?? String(localized: "Next date")), \(next.daysUntil == 0 ? String(localized: "Today") : String(localized: "in \(next.daysUntil) days"))")
+                            .font(.caption2)
+                            .lineLimit(1)
+                    }
+                } else {
+                    Text(c.totalDays.formatted()).font(.system(.headline, design: .serif)).monospacedDigit().widgetAccentable()
+                    Text(dayUnit(c.totalDays)).font(.caption2)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         case (.accessoryInline, .counter(let c)):
-            Text("\(c.totalDays) days together")
+            Text(c.showBrand ? String(localized: "\(c.totalDays) days together") : "\(c.totalDays.formatted()) \(dayUnit(c.totalDays))")
         default:
             // Missing/stale/deleted data: fall back to a small app identifier.
             ZStack {
@@ -68,6 +73,11 @@ struct ComplicationView: View {
             }
             .accessibilityLabel(Text("Harmonia"))
         }
+    }
+
+    private func dayUnit(_ count: Int) -> String {
+        let singular = count == 1 || (count == 0 && Locale.current.language.languageCode?.identifier == "fr")
+        return singular ? String(localized: "day") : String(localized: "days")
     }
 }
 

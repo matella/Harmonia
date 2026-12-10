@@ -12,8 +12,10 @@ import { Temporal } from './temporal';
 export interface RecapPhoto {
   /** The memory the photo belongs to. */
   memoryId: string;
-  /** App-private path of the photo (its thumbnail when there is one). */
+  /** App-private path for on-screen display (thumbnail when available). */
   path: string;
+  /** Full-resolution app-private path for high-res PNG export. */
+  fullPath: string;
 }
 
 export interface YearRecap {
@@ -72,10 +74,19 @@ export function buildYearRecap(
   const ofYear = memories.filter((m) => toPlainDate(m.memoryDate).year === year);
   const withPhotos = ofYear
     .filter((m) => m.media.length > 0)
-    .sort((a, b) => b.media.length - a.media.length || a.memoryDate.localeCompare(b.memoryDate) || a.id.localeCompare(b.id));
+    .sort(
+      (a, b) =>
+        b.media.length - a.media.length ||
+        codePointCompare(a.memoryDate, b.memoryDate) ||
+        codePointCompare(a.id, b.id),
+    );
   const highlights = withPhotos.slice(0, MAX_HIGHLIGHTS).map((m) => {
     const cover = [...m.media].sort((a, b) => a.sortOrder - b.sortOrder)[0];
-    return { memoryId: m.id, path: cover.thumbnailPath ?? cover.filePath };
+    return {
+      memoryId: m.id,
+      path: cover.thumbnailPath ?? cover.filePath,
+      fullPath: cover.filePath,
+    };
   });
 
   return {
@@ -101,4 +112,8 @@ export function recapSeason(today: Temporal.PlainDate): number | null {
   if (today.month === 12) return today.year;
   if (today.month === 1) return today.year - 1;
   return null;
+}
+
+function codePointCompare(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
 }

@@ -7,7 +7,7 @@
   --hm-surface: #fffcf8;
   --hm-surface-muted: #f0e7e2;
   --hm-ink: #2b2024;
-  --hm-ink-muted: #76676b; // 4.8:1 on canvas
+  --hm-ink-muted: #6c5e62; // ≥ 5.1:1 on surface-muted and ≥ 5.6:1 on canvas (WCAG AA)
   --hm-berry: #6d243b; // 10:1 on canvas — primary actions and emphasis
   --hm-berry-rgb: 109, 36, 59;
   --hm-on-berry: #fffcf8;

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IonBackButton, IonButtons, IonContent, IonHeader, IonTitle, IonToolbar } from '@ionic/angular';
 
@@ -99,6 +99,9 @@ import { I18N_PIPES } from '../../shared/pipes/i18n.pipes';
               <p class="hm-section__hint">{{ 'together.none' | t }}</p>
             }
           </section>
+        } @else if (p && c) {
+          <hm-counter [counter]="c" [format]="'calendar'" [interactive]="false" />
+          <p class="since">{{ 'counterDetail.since' | t: { date: (p.startDate | hmDate: 'long') } }}</p>
         }
       </div>
     </ion-content>
@@ -142,7 +145,7 @@ import { I18N_PIPES } from '../../shared/pipes/i18n.pipes';
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class CounterDetailPage implements OnDestroy {
+export class CounterDetailPage implements OnInit, OnDestroy {
   protected readonly store = inject(AppStore);
   private readonly clock = inject(CLOCK);
   private readonly settings = inject(SettingsService);
@@ -179,6 +182,10 @@ export class CounterDetailPage implements OnDestroy {
     const c = this.counter();
     return c?.state === 'counting' && c.precise ? formatPreciseDuration(this.t, c.precise, true) : '';
   });
+
+  ngOnInit(): void {
+    this.ionViewDidEnter();
+  }
 
   ionViewDidEnter(): void {
     document.addEventListener('visibilitychange', this.onVisibility);

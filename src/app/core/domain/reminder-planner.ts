@@ -154,11 +154,31 @@ function planTogether(
   today: Temporal.PlainDate,
 ): PlannedNotification[] {
   const time = toPlainTime(together.localTime);
-  const marks = upcomingTogetherMarks(together.startDate, today, together.options, 8);
+  const offsets = [...new Set(together.offsets)];
+  if (offsets.length === 0) return [];
+  const maxOffset = Math.max(...offsets);
+  // Look far enough ahead per kind independently so `togetherMonths === 'every'` never
+  // crowds out day marks and offsets up to 365 days always find the next future fire time.
+  const monthLookahead = Math.max(8, Math.ceil(maxOffset / 28) + 3);
+  const dayLookahead = Math.max(6, Math.ceil(maxOffset / 100) + 3);
+  const byKind = {
+    months: upcomingTogetherMarks(
+      together.startDate,
+      today,
+      { ...together.options, days: false },
+      monthLookahead,
+    ),
+    days: upcomingTogetherMarks(
+      together.startDate,
+      today,
+      { ...together.options, months: 'off' },
+      dayLookahead,
+    ),
+  };
   const planned: PlannedNotification[] = [];
   for (const kind of ['months', 'days'] as const) {
-    const ofKind = marks.filter((m) => m.kind === kind);
-    for (const offsetDays of new Set(together.offsets)) {
+    const ofKind = byKind[kind];
+    for (const offsetDays of offsets) {
       // Only the next mark per kind and offset; later ones are planned on later launches.
       for (const mark of ofKind) {
         const fireAt = resolveLocalDateTime(mark.date.subtract({ days: offsetDays }), time, input.deviceTimeZoneId).toInstant();

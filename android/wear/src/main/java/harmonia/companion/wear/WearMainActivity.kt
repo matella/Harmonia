@@ -33,6 +33,7 @@ import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.Text
 import androidx.wear.remote.interactions.RemoteActivityHelper
+import harmonia.core.CounterMode
 import harmonia.core.Glance
 import harmonia.core.GlanceContent
 import kotlinx.coroutines.launch
@@ -73,20 +74,23 @@ class WearMainActivity : ComponentActivity() {
 private fun WatchScreen(content: GlanceContent, onOpenPhone: () -> Unit) {
     val listState = rememberScalingLazyListState()
     val context = LocalContext.current
+    val showBrand = content !is GlanceContent.Counter || content.showBrand
     ScalingLazyColumn(
         state = listState,
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        item {
-            Text(
-                text = stringResource(R.string.app_name),
-                color = InkMuted,
-                fontFamily = FontFamily.Serif,
-                fontSize = 13.sp,
-                modifier = Modifier.semantics { heading() },
-            )
+        if (showBrand) {
+            item {
+                Text(
+                    text = stringResource(R.string.app_name),
+                    color = InkMuted,
+                    fontFamily = FontFamily.Serif,
+                    fontSize = 13.sp,
+                    modifier = Modifier.semantics { heading() },
+                )
+            }
         }
         when (content) {
             GlanceContent.Placeholder -> item {
@@ -99,17 +103,25 @@ private fun WatchScreen(content: GlanceContent, onOpenPhone: () -> Unit) {
             }
             is GlanceContent.Counter -> {
                 val texts = WatchTexts(context, content)
+                val minimal = content.counterMode == CounterMode.DAYS && !content.showBrand
                 item {
                     Text(
-                        text = texts.duration,
+                        text = if (content.counterMode == CounterMode.DAYS) texts.daysNumber else texts.duration,
                         color = Berry,
                         fontFamily = FontFamily.Serif,
-                        fontSize = 22.sp,
+                        fontSize = if (minimal) 28.sp else 22.sp,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.padding(horizontal = 12.dp),
                     )
                 }
-                item { Text(text = texts.daysTogether, color = Ink, fontSize = 14.sp, textAlign = TextAlign.Center) }
+                item {
+                    Text(
+                        text = if (minimal) texts.daysLabel else texts.daysTogether,
+                        color = Ink,
+                        fontSize = 14.sp,
+                        textAlign = TextAlign.Center,
+                    )
+                }
                 texts.nextLine?.let { line ->
                     item {
                         Text(

@@ -62,14 +62,22 @@ export async function readArchive(
   unzip.register(UnzipInflate);
 
   const reader = stream.getReader();
+  const header = new Uint8Array(4);
+  let headerLen = 0;
   let sawZip = false;
+  let finished = false;
   try {
     for (;;) {
       const { value, done: end } = await reader.read();
-      if (!sawZip && value && value.length >= 4) {
-        // Local file header: "PK\x03\x04".
-        sawZip = value[0] === 0x50 && value[1] === 0x4b && value[2] === 0x03 && value[3] === 0x04;
-        if (!sawZip) throw new ArchiveError('notZip');
+      if (!sawZip && value && value.length > 0) {
+        const take = Math.min(4 - headerLen, value.length);
+        header.set(value.subarray(0, take), headerLen);
+        headerLen += take;
+        if (headerLen === 4) {
+          // Local file header: "PK\x03\x04".
+          sawZip = header[0] === 0x50 && header[1] === 0x4b && header[2] === 0x03 && header[3] === 0x04;
+          if (!sawZip) throw new ArchiveError('notZip');
+        }
       }
       try {
         unzip.push(value ?? new Uint8Array(0), end);
@@ -81,9 +89,13 @@ export async function readArchive(
         const entry = done.shift()!;
         await options.onEntry(entry.name, entry.bytes);
       }
-      if (end) break;
+      if (end) {
+        finished = true;
+        break;
+      }
     }
   } finally {
+    if (!finished) await reader.cancel().catch(() => undefined);
     reader.releaseLock();
   }
   if (!sawZip) throw new ArchiveError('notZip');

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal, type OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import {
   IonButton,
@@ -6,6 +6,8 @@ import {
   IonContent,
   IonHeader,
   IonIcon,
+  IonRefresher,
+  IonRefresherContent,
   IonSegment,
   IonSegmentButton,
   IonTitle,
@@ -16,6 +18,7 @@ import type { Occurrence } from '../../core/domain/milestone-occurrence';
 import { togetherMarkComesFirst, type TogetherMark } from '../../core/domain/together-milestones';
 import { I18nService } from '../../core/services/i18n.service';
 import { ReminderService } from '../../core/services/reminder.service';
+import { SharingService } from '../../core/services/sharing.service';
 import { AppStore } from '../../core/state/app-store';
 import { EmptyStateComponent } from '../../shared/components/empty-state.component';
 import { MilestoneRowComponent } from '../../shared/components/milestone-row.component';
@@ -41,6 +44,8 @@ interface UpcomingItem {
     IonButton,
     IonIcon,
     IonContent,
+    IonRefresher,
+    IonRefresherContent,
     IonSegment,
     IonSegmentButton,
     EmptyStateComponent,
@@ -60,6 +65,11 @@ interface UpcomingItem {
       </ion-toolbar>
     </ion-header>
     <ion-content>
+      @if (sharing.sharingOn()) {
+        <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
+          <ion-refresher-content [pullingText]="'common.pullToRefresh' | t" />
+        </ion-refresher>
+      }
       <div class="hm-page">
         @if (store.milestones().length === 0) {
           @if (store.nextTogether(); as mark) {
@@ -150,11 +160,30 @@ interface UpcomingItem {
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class DatesPage {
+export class DatesPage implements OnInit {
   protected readonly store = inject(AppStore);
   protected readonly t = inject(I18nService).translator;
+  protected readonly sharing = inject(SharingService);
   private readonly reminders = inject(ReminderService);
   private readonly router = inject(Router);
+
+  ngOnInit(): void {
+    this.ionViewWillEnter();
+  }
+
+  ionViewWillEnter(): void {
+    void this.sharing.ensureStatus();
+  }
+
+  protected async refresh(event: CustomEvent): Promise<void> {
+    try {
+      await this.sharing.syncNow();
+    } catch {
+      // Quiet on pull-to-refresh.
+    } finally {
+      await (event.target as HTMLIonRefresherElement).complete();
+    }
+  }
 
   protected readonly filter = signal<Filter>('all');
   protected readonly pastOpen = signal(false);

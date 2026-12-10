@@ -45,5 +45,6 @@ describe('SharingService.forgetSecrets', () => {
     for (const name of names) await secrets.set(name, 'x');
     await sharing.forgetSecrets();
     for (const name of names) expect(await secrets.get(name)).toBeNull();
+    expect(sharing.status()).toBe('off');
   });
 });

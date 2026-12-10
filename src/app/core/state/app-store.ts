@@ -40,6 +40,8 @@ export class AppStore {
   readonly failure = signal<StartupFailure | null>(null);
 
   readonly profile = signal<RelationshipProfile | null>(null);
+  /** Local person ID of this device's owner (used to identify partner-added dates, §6.7). */
+  readonly selfPersonId = signal<string | null>(null);
   /** "Thinking of you" (docs/PARTNER_SYNC.md §22): what was sent and received. */
   readonly nudge = signal<NudgeState>({ lastSent: null, received: null, unseen: false });
   readonly milestones = signal<Milestone[]>([]);
@@ -120,6 +122,12 @@ export class AppStore {
 
   memoryById(id: string): Memory | null {
     return this.memories().find((m) => m.id === id) ?? null;
+  }
+
+  /** True when a record was authored by the partner rather than this device's owner (§6.7). */
+  isPartnerAuthored(authorPersonId: string | null | undefined): boolean {
+    const self = this.selfPersonId();
+    return !!authorPersonId && self !== null && authorPersonId !== self;
   }
 
   tick(): void {

@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal, type OnInit } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { ActionSheetController, IonContent, IonHeader, IonIcon, IonToolbar } from '@ionic/angular';
+import { ActionSheetController, IonContent, IonHeader, IonIcon, IonRefresher, IonRefresherContent, IonToolbar } from '@ionic/angular';
 
 import { originalOccurrence, type Occurrence } from '../../core/domain/milestone-occurrence';
 import { togetherMarkComesFirst } from '../../core/domain/together-milestones';
@@ -37,6 +37,8 @@ const STORY_LIMIT = 2;
     IonToolbar,
     IonContent,
     IonIcon,
+    IonRefresher,
+    IonRefresherContent,
     CounterComponent,
     EmblemComponent,
     EmptyStateComponent,
@@ -49,7 +51,7 @@ const STORY_LIMIT = 2;
   styleUrl: './home.page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class HomePage {
+export class HomePage implements OnInit {
   protected readonly store = inject(AppStore);
   protected readonly t = inject(I18nService).translator;
   private readonly settings = inject(SettingsService);
@@ -59,15 +61,30 @@ export class HomePage {
   private readonly sheets = inject(ActionSheetController);
   protected readonly usage = inject(UsageService);
   protected readonly nudges = inject(NudgeService);
-  private readonly sharing = inject(SharingService);
+  protected readonly sharing = inject(SharingService);
   private readonly notice = inject(NoticeService);
   private readonly exporter = inject(DataExportService);
   protected readonly exporting = signal(false);
+  protected readonly sendingNudge = signal(false);
 
   protected readonly profile = this.store.profile;
 
+  ngOnInit(): void {
+    this.ionViewWillEnter();
+  }
+
   ionViewWillEnter(): void {
     void this.sharing.ensureStatus();
+  }
+
+  protected async refresh(event: CustomEvent): Promise<void> {
+    try {
+      await this.sharing.syncNow();
+    } catch {
+      // Offline or transient failure: quiet on pull-to-refresh.
+    } finally {
+      await (event.target as HTMLIonRefresherElement).complete();
+    }
   }
   protected readonly format = computed(() => this.store.settings().counterFormat);
   /** The sooner of the next date and the next together milestone; a date wins a tie. */
@@ -142,11 +159,17 @@ export class HomePage {
   }
 
   protected async sendNudge(): Promise<void> {
-    const result = await this.nudges.send();
-    await this.notice.show(
-      this.t.t(result === 'sent' ? 'nudge.sent' : result === 'tooSoon' ? 'nudge.tooSoon' : 'nudge.failed'),
-      result === 'sent' ? 'info' : 'warning',
-    );
+    if (this.sendingNudge()) return;
+    this.sendingNudge.set(true);
+    try {
+      const result = await this.nudges.send();
+      await this.notice.show(
+        this.t.t(result === 'sent' ? 'nudge.sent' : result === 'tooSoon' ? 'nudge.tooSoon' : 'nudge.failed'),
+        result === 'sent' ? 'info' : 'warning',
+      );
+    } finally {
+      this.sendingNudge.set(false);
+    }
   }
 
   /** The offer to keep a copy: exports now, or waits 30 days. */
@@ -155,7 +178,13 @@ export class HomePage {
     this.exporting.set(true);
     try {
       const result = await this.exporter.exportAndShare(this.t.t('privacy.exportShareTitle'));
-      if (result.shared) await this.notice.show(this.t.t('backup.done'));
+      if (result.shared) {
+        this.usage.track({ name: 'export_created', props: { complete: result.document.mediaComplete } });
+        await this.notice.show(
+          this.t.t(result.document.mediaComplete ? 'backup.done' : 'privacy.exportIncomplete'),
+          result.document.mediaComplete ? 'info' : 'warning',
+        );
+      }
     } catch {
       await this.notice.show(this.t.t('privacy.exportFailed'), 'warning');
     } finally {

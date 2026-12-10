@@ -64,6 +64,12 @@ export class MilestoneDetailPage {
   protected readonly reminderState = computed(() =>
     reminderStateFor(this.id(), this.store.rulesByMilestone(), this.store.settings(), this.reminders.permission()),
   );
+  protected readonly partnerBadge = computed(() => {
+    const m = this.milestone();
+    if (!m || !this.store.isPartnerAuthored(m.authorPersonId)) return null;
+    const name = this.store.profile()?.displayName;
+    return name ? this.t.t('sharing.partnerDateBadge', { name }) : this.t.t('sharing.partnerDateBadgeNoName');
+  });
 
   protected async togglePin(): Promise<void> {
     const m = this.milestone();

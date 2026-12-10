@@ -69,7 +69,7 @@ object WidgetRenderer {
 
         val primary: String
         val secondary: String
-        if (c.counterMode == CounterMode.CALENDAR && c.totalDays > 0) {
+        if (c.counterMode == CounterMode.CALENDAR && (c.calendar.years > 0 || c.calendar.months > 0)) {
             primary = shortDuration(context, c.calendar)
             secondary = res.getQuantityString(R.plurals.widget_days_together, daysPlural, days)
         } else {
@@ -92,7 +92,8 @@ object WidgetRenderer {
                 val inDays = next.daysUntil.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
                 views.setViewVisibility(R.id.widget_next_group, View.VISIBLE)
                 views.setViewVisibility(R.id.widget_divider, View.VISIBLE)
-                views.setTextViewText(R.id.widget_next_title, next.title ?: context.getString(R.string.widget_next_untitled))
+                val nextTitle = next.title ?: context.getString(R.string.widget_next_untitled)
+                views.setTextViewText(R.id.widget_next_title, nextTitle)
                 views.setTextViewText(R.id.widget_next_date, monthDay(context, next.date, locale))
                 views.setTextViewText(
                     R.id.widget_next_in,
@@ -100,7 +101,7 @@ object WidgetRenderer {
                     else res.getQuantityString(R.plurals.widget_in_days, inDays, NumberFormat.getIntegerInstance(locale).format(inDays)),
                 )
                 views.setOnClickPendingIntent(R.id.widget_next_group, openApp(context, "harmonia://dates", widgetId * 2 + 1))
-                description.append(". ").append(next.title ?: "").append(", ").append(monthDay(context, next.date, locale))
+                description.append(". ").append(nextTitle).append(", ").append(monthDay(context, next.date, locale))
             } else {
                 views.setViewVisibility(R.id.widget_next_group, View.GONE)
                 views.setViewVisibility(R.id.widget_divider, View.GONE)

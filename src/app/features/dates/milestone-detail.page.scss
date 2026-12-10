@@ -33,6 +33,15 @@
   color: var(--hm-ink-muted);
 }
 
+.partner-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: var(--hm-text-sm);
+  color: var(--hm-ink-muted);
+}
+
 .when {
   display: flex;
   flex-wrap: wrap;

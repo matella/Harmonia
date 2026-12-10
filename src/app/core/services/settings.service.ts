@@ -14,7 +14,8 @@ export class SettingsService {
   /** Persists settings, then refreshes reminders and widgets (privacy, policy, theme). */
   async update(changes: Partial<AppSettings>): Promise<void> {
     await this.db.repos.settings.save(changes);
-    await this.sync.afterChange();
+    // Settings are local-only (not synced), so avoid triggering a partner sync on change.
+    await this.sync.afterChange({ remote: true });
     this.usage.trackSettings(changes);
   }
 }

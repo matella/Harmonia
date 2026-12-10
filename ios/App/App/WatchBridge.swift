@@ -7,6 +7,7 @@ import WatchConnectivity
 /// when the watch app next becomes reachable — no polling, no network, no cloud.
 final class WatchBridge: NSObject, WCSessionDelegate {
     static let shared = WatchBridge()
+    private let queue = DispatchQueue(label: "harmonia.watch.bridge")
     private var pendingSnapshot: String?
 
     func activate() {
@@ -20,7 +21,7 @@ final class WatchBridge: NSObject, WCSessionDelegate {
         guard WCSession.isSupported() else { return }
         let session = WCSession.default
         guard session.activationState == .activated else {
-            pendingSnapshot = json
+            queue.sync { pendingSnapshot = json }
             activate()
             return
         }
@@ -29,9 +30,13 @@ final class WatchBridge: NSObject, WCSessionDelegate {
     }
 
     func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?) {
-        guard activationState == .activated, let json = pendingSnapshot else { return }
-        pendingSnapshot = nil
-        send(snapshot: json)
+        guard activationState == .activated else { return }
+        let json: String? = queue.sync {
+            let value = pendingSnapshot
+            pendingSnapshot = nil
+            return value
+        }
+        if let json { send(snapshot: json) }
     }
 
     func sessionDidBecomeInactive(_ session: WCSession) {}

@@ -108,6 +108,7 @@ export const NL: EnCatalog = {
   'common.noTime': 'Geen tijd',
   'common.settings': 'Instellingen',
   'common.more': 'Meer acties',
+  'common.pullToRefresh': 'Trek om te synchroniseren',
 
   // Validation
   'validation.required': 'Dit is verplicht.',
@@ -138,7 +139,7 @@ export const NL: EnCatalog = {
   'restore.action': 'Herstellen vanuit een export',
   'restore.restoring': 'Bezig met herstellen…',
   'restore.done': 'Je gegevens zijn terug.',
-  'restore.error.notExport': 'Dit is geen Harmonia-export (een zip-bestand).',
+  'restore.error.notExport': 'Dit is geen Harmonia-export (een ZIP-bestand).',
   'restore.error.newerVersion': 'Deze export komt van een nieuwere versie van Harmonia. Update de app en probeer opnieuw.',
   'restore.error.damaged': 'Deze export is beschadigd of te groot. Er is niets hersteld.',
   'restore.error.notEmpty': 'Herstellen werkt alleen op een nieuwe installatie, voordat je iets toevoegt.',
@@ -174,7 +175,7 @@ export const NL: EnCatalog = {
   'nudge.card': '{name} denkt aan je',
   'nudge.cardNoName': 'Je partner denkt aan je',
   'nudge.dismiss': 'Begrepen',
-  'nudge.sent': 'Verstuurd. Het verschijnt zodra ze Harmonia weer openen.',
+  'nudge.sent': 'Verstuurd. Het verschijnt zodra je partner Harmonia weer opent.',
   'nudge.tooSoon': 'Je hebt er net een gestuurd. Probeer het over een minuut opnieuw.',
   'nudge.failed': 'Dit kon niet worden verstuurd. Probeer opnieuw.',
   'nudge.received': '{name} denkt aan je',
@@ -226,7 +227,7 @@ export const NL: EnCatalog = {
 
   // Occurrence wording
   'occurrence.everyYear': 'Elk jaar',
-  'occurrence.yearsSince': { one: '{count} jaar samen', other: '{count} jaar samen' },
+  'occurrence.yearsSince': { one: 'Al {count} jaar', other: 'Al {count} jaar' },
   'occurrence.status.today': 'Vandaag',
   'occurrence.status.upcoming': 'Binnenkort',
   'occurrence.status.past': 'Voorbij',
@@ -412,7 +413,7 @@ export const NL: EnCatalog = {
   'settings.sharingOn': 'Gedeeld met {name}',
   'settings.sharingOnNoName': 'Delen staat aan',
   'sharing.title': 'Delen met je partner',
-  'sharing.intro': 'Nodig je partner uit, zodat jullie allebei dezelfde startdatum, namen en datums zien. Wat je deelt is end-to-end versleuteld: de deelserver kan het niet lezen.',
+  'sharing.intro': 'Nodig je partner uit, zodat jullie allebei dezelfde begindatum, namen en datums zien. Wat je deelt is end-to-end versleuteld: de deelserver kan het niet lezen.',
   'sharing.whatShared': 'Je partner ziet je profiel, je datums en je herinneringen met hun foto’s en kan ze bewerken, en jij ziet die van je partner. Als een van jullie vertrekt, houden jullie allebei een volledige kopie.',
   'sharing.invite': 'Je partner uitnodigen',
   'sharing.join': 'Meedoen met een code',
@@ -425,7 +426,10 @@ export const NL: EnCatalog = {
   'sharing.qrLabel': 'QR-code van de uitnodiging',
   'sharing.qrHint': 'Samen? Dan kan de andere telefoon dit scannen met Harmonia. Of stuur de code hieronder.',
   'sharing.scanCode': 'QR-code scannen',
+  'sharing.scanInstructions': 'Richt de camera op de uitnodigings-QR-code.',
   'sharing.scanFailed': 'Die QR-code is geen uitnodiging voor Harmonia.',
+  'sharing.partnerDateBadge': 'Toegevoegd door {name}',
+  'sharing.partnerDateBadgeNoName': 'Toegevoegd door je partner',
   'sharing.copy': 'Code kopiëren',
   'sharing.copied': 'Code gekopieerd',
   'sharing.shareCode': 'Code versturen',
@@ -451,8 +455,8 @@ export const NL: EnCatalog = {
   'sharing.joining': 'Bezig met meedoen…',
   'sharing.waitingForApproval': 'Laat deze code aan je partner zien. Je partner accepteert op de eigen telefoon.',
   'sharing.cancelJoin': 'Annuleren',
-  'sharing.chooseStartTitle': 'Welke startdatum houden jullie?',
-  'sharing.chooseStartBody': 'De startdatum van je partner is anders dan die van jou. Kies de datum die jullie allebei houden.',
+  'sharing.chooseStartTitle': 'Welke begindatum houden jullie?',
+  'sharing.chooseStartBody': 'De begindatum van je partner is anders dan die van jou. Kies de datum die jullie allebei houden.',
   'sharing.startTheirs': 'Die van je partner: {date}',
   'sharing.startMine': 'Die van jou: {date}',
   'sharing.joined': 'Je deelt nu met {name}',
@@ -617,6 +621,8 @@ export const NL: EnCatalog = {
     'Gebruikt je standaardtijd en -meldingen. De tekst blijft discreet, tenzij titels van datums worden getoond.',
   'reminders.memories': 'Herinner me aan herinneringen',
   'reminders.memoriesHint': 'Op de verjaardag van een herinnering, hoogstens één keer per week. Gebruikt je standaardtijd. De tekst blijft discreet tenzij titels getoond worden.',
+  'reminders.partnerDates': 'Herinner me aan datums die mijn partner toevoegt',
+  'reminders.partnerDatesHint': 'Past je standaardmeldingen toe op nieuwe datums die je partner toevoegt in een gedeelde ruimte.',
   'home.onThisDay': 'Op deze dag',
   'notification.memory.discreet': { one: 'Een herinnering van {count} jaar geleden, precies vandaag.', other: 'Een herinnering van {count} jaar geleden, precies vandaag.' },
   'notification.memory.named': { one: '“{title}”, {count} jaar geleden, precies vandaag.', other: '“{title}”, {count} jaar geleden, precies vandaag.' },
@@ -632,7 +638,11 @@ export const NL: EnCatalog = {
   'reminders.scheduled': { one: '{count} melding gepland', other: '{count} meldingen gepland' },
   'reminders.recheck': 'Meldingen controleren',
   'reminders.recheckHint': 'Vergelijkt je meldingen met wat het systeem heeft gepland en herstelt eventuele verschillen.',
-  'reminders.recheckOk': { one: 'Meldingen gecontroleerd. {count} is gepland.', other: 'Meldingen gecontroleerd. {count} zijn gepland.' },
+  'reminders.recheckOk': {
+    zero: 'Meldingen gecontroleerd. Er zijn er geen gepland.',
+    one: 'Meldingen gecontroleerd. {count} is gepland.',
+    other: 'Meldingen gecontroleerd. {count} zijn gepland.',
+  },
   'reminders.recheckRepaired': 'Meldingen hersteld. {scheduled} gepland, {removed} verwijderd.',
   'reminders.recheckDenied':
     'Meldingen staan uit voor Harmonia, dus er kan niets worden gepland. Sta ze toe in de instellingen van je toestel.',
@@ -661,6 +671,7 @@ export const NL: EnCatalog = {
   'widgets.watchNote': 'Complicaties op Apple Watch en Wear OS volgen dezelfde privacykeuze.',
   'widgets.daysLabel': { one: 'dag', other: 'dagen' },
   'widgets.nextIn': { one: 'over {count} dag', other: 'over {count} dagen' },
+  'widgets.nextUntitled': 'Volgende datum',
   'widgets.placeholderTitle': 'Open Harmonia om te beginnen',
 
   // Privacy & data
@@ -716,7 +727,7 @@ export const NL: EnCatalog = {
   'about.licenses': 'Dankwoord',
   'about.fonts': 'Lettertypen Fraunces en DM Sans, gelicentieerd onder de SIL Open Font License 1.1.',
   'about.libraries':
-    'Gebouwd met Angular, Ionic, Ionicons en Capacitor (MIT), @capacitor-community/sqlite (MIT), sql.js (MIT), temporal-polyfill (MIT) en fflate (MIT).',
+    'Gebouwd met Angular, Ionic, Ionicons en Capacitor (MIT), @capacitor-community/sqlite (MIT), @capacitor/barcode-scanner (MIT), @aparajita/capacitor-biometric-auth (MIT), @aparajita/capacitor-secure-storage (MIT), sql.js (MIT), temporal-polyfill (MIT), fflate (MIT), uqr (MIT), @supabase/supabase-js (MIT), libsodium (ISC) en ZXing (Apache-2.0).',
 
   // Sync / startup
   'sync.remindersFailed':

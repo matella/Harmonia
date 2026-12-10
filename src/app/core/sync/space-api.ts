@@ -19,6 +19,8 @@ export type SpaceErrorCode =
   | 'unknownRecoveryKey'
   /** Too many of this call from this device this hour (§19). */
   | 'rateLimited'
+  /** The Supabase session JWT was refused and must be re-established. */
+  | 'sessionExpired'
   | 'network'
   | 'server';
 
@@ -132,6 +134,7 @@ const MESSAGES: [RegExp, SpaceErrorCode][] = [
   [/unknown recipient/, 'staleRecipients'],
   [/unknown recovery key/, 'unknownRecoveryKey'],
   [/rate limited/, 'rateLimited'],
+  [/\bJWT\b/i, 'sessionExpired'],
   [/not allowed|not a member|unknown device/, 'notAllowed'],
 ];
 
@@ -213,11 +216,17 @@ export class SpaceApi {
     };
   }
 
-  async finishJoin(inviteId: string, sealedKey: Uint8Array, signature: Uint8Array): Promise<void> {
+  async finishJoin(
+    inviteId: string,
+    sealedKey: Uint8Array,
+    signature: Uint8Array,
+    targetEpoch?: number,
+  ): Promise<void> {
     await this.call('finishJoin', 'finish_join', {
       invite: inviteId,
       sealed_key: toBytea(sealedKey),
       signature: toBytea(signature),
+      ...(targetEpoch !== undefined ? { target_epoch: targetEpoch } : {}),
     });
   }
 
@@ -378,8 +387,12 @@ export class SpaceApi {
   private async call<T>(operation: string, fn: string, args: Record<string, unknown>): Promise<T> {
     const { data, error } = await this.client.rpc(fn, args);
     if (error) {
+      const jwt = /^PGRST30[1-3]$/.test(error.code ?? '') || /\bJWT\b/i.test(error.message ?? '');
       const known = MESSAGES.find(([pattern]) => pattern.test(error.message ?? ''));
-      throw new SpaceApiError(known?.[1] ?? (error.code ? 'server' : 'network'), operation);
+      throw new SpaceApiError(
+        jwt ? 'sessionExpired' : (known?.[1] ?? (error.code ? 'server' : 'network')),
+        operation,
+      );
     }
     return data as T;
   }

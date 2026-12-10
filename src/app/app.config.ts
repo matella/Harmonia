@@ -27,7 +27,10 @@ export const appConfig: ApplicationConfig = {
       useFactory: () => {
         if (!Capacitor.isNativePlatform()) return new UnavailableNotificationPort();
         const t = inject(I18nService).translator;
-        return new CapacitorNotificationPort(t.t('notification.channelName'), t.t('notification.channelDescription'));
+        return new CapacitorNotificationPort(
+          () => t.t('notification.channelName'),
+          () => t.t('notification.channelDescription'),
+        );
       },
     },
     provideAppInitializer(() => {

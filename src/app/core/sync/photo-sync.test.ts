@@ -354,4 +354,43 @@ describe('photos between two devices', () => {
     for (let i = 0; i < 8; i++) await b.sync();
     expect(downloads).toBe(5);
   });
+
+  it('hides unuploaded blob metadata from milestone payloads and resets blob state on leaveLocally', async () => {
+    const { a } = await pair();
+    const trip: ValidMilestone = {
+      title: 'First trip',
+      category: 'first_trip',
+      eventDate: '2025-05-01',
+      eventTime: null,
+      recurrence: 'none',
+      leapDayPolicy: null,
+      note: null,
+      isPinned: false,
+      remindersEnabled: false,
+      reminders: [],
+    };
+    a.files.local.set('media/d1.jpg', jpeg(60 * 1024, 1));
+    const created = await a.milestones.create(trip, 'media/d1.jpg');
+    // Reserve locally without marking uploaded: SyncStore.read() must null out blob_* fields.
+    await a.store.setPhotoBlob(
+      { owner: 'milestone', id: created.id, filePath: 'media/d1.jpg' },
+      { blobId: 'b1', key: 'k1', header: 'h1', size: 100 },
+    );
+    const read = await a.store.read('milestone', created.id);
+    expect(read?.payload['blob_id']).toBeNull();
+    expect(read?.payload['blob_key']).toBeNull();
+
+    // After leaveLocally(), blob state and blob_releases are cleanly reset for a future space.
+    await a.driver.run(
+      `INSERT INTO blob_releases (blob_id, media_id, waits_for, created_at) VALUES ('b1', ?, 'milestone', '2026-10-22T10:00:00Z')`,
+      [created.id],
+    );
+    await a.store.leaveLocally();
+    expect(await a.store.blobsToRelease()).toEqual([]);
+    const [row] = await a.driver.query<{ blob_id: string | null; blob_state: string }>(
+      `SELECT blob_id, blob_state FROM milestones WHERE id = ?`,
+      [created.id],
+    );
+    expect(row).toEqual({ blob_id: null, blob_state: 'local' });
+  });
 });

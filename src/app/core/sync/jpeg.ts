@@ -20,7 +20,7 @@ export function jpegDimensions(bytes: Uint8Array): { width: number; height: numb
       continue;
     }
     if (marker === 0xda) return frame; // start of scan: the frame header must be known by now
-    if (marker === 0xd9 || marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) return null;
+    if (marker === 0x00 || marker === 0xd8 || marker === 0xd9 || marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) return null;
     const length = (bytes[offset + 2] << 8) | bytes[offset + 3];
     if (length < 2 || offset + 2 + length > bytes.length) return null;
     if (isFrameHeader(marker)) {

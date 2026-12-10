@@ -120,18 +120,19 @@ export class PhotoSync {
     const blobId = photo.blobId ?? newId();
     const encrypted = this.crypto.encryptBlob(bytes);
     // Recorded first, so a retry reuses the reservation instead of making another.
-    await this.store.setPhotoBlob(photo, {
+    const reserved = await this.store.setPhotoBlob(photo, {
       blobId,
       key: toBase64(encrypted.fileKey),
       header: toBase64(encrypted.header),
       size: bytes.length,
     });
+    if (!reserved) return; // photo was replaced or removed locally before upload
     await this.transport.reserve(blobId, bytes.length);
     for (let part = 0; part * CHUNKS_PER_PART < encrypted.chunks.length; part++) {
       const chunks = encrypted.chunks.slice(part * CHUNKS_PER_PART, (part + 1) * CHUNKS_PER_PART);
       await this.transport.upload(spaceId, blobId, part, concat(chunks));
     }
-    await this.store.markPhotoUploaded(photo);
+    await this.store.markPhotoUploaded(photo, blobId);
   }
 }
 

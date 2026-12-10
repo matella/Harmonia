@@ -79,6 +79,7 @@ export class SpaceKeys implements SpaceKeyring {
   async forget(spaceId: string, epoch: number): Promise<void> {
     for (let e = 1; e <= epoch; e++) await this.secrets.remove(name(spaceId, e));
     this.keys.clear();
+    this.epoch = 1;
   }
 
   /**

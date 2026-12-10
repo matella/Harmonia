@@ -74,15 +74,21 @@ export function planRestore(
   const invalid = { ok: false, reason: 'invalidContent' } as const;
   const doc = document;
   if (!doc.profile) return invalid;
-  if (doc.milestones.length + doc.memories.length + doc.reminderRules.length > MAX_RECORDS)
+  const totalMedia = doc.memories.reduce(
+    (sum, m) => sum + (Array.isArray(m.media) ? m.media.length : 0),
+    0,
+  );
+  if (doc.milestones.length + doc.memories.length + doc.reminderRules.length + totalMedia > MAX_RECORDS)
     return invalid;
 
   let photosNotInExport = 0;
   const photoPaths = new Set<string>();
-  /** A valid archive path, null for none; undefined means the file is damaged. */
+  /** A valid unique archive path, null for none; undefined means the file is damaged. */
   const photo = (path: unknown): string | null | undefined => {
     if (path === null || path === undefined) return null;
     if (typeof path !== 'string' || !ARCHIVE_PHOTO.test(path)) return undefined;
+    // Reject cross-record aliasing so deleting one record can never remove another's file.
+    if (photoPaths.has(path)) return undefined;
     photoPaths.add(path);
     return path;
   };
@@ -149,7 +155,18 @@ export function planRestore(
 
   const memories: RestoredMemory[] = [];
   for (const m of doc.memories) {
-    if (!freshId(m.id)) return invalid;
+    if (!freshId(m.id) || !Array.isArray(m.media)) return invalid;
+    for (const item of m.media) {
+      if (
+        typeof item !== 'object' ||
+        item === null ||
+        Array.isArray(item) ||
+        typeof item.sortOrder !== 'number' ||
+        !Number.isFinite(item.sortOrder)
+      ) {
+        return invalid;
+      }
+    }
     const media = [...m.media].sort((a, b) => a.sortOrder - b.sortOrder);
     const photos: string[] = [];
     for (const item of media) {
@@ -202,7 +219,9 @@ function str(value: unknown): string | null {
 
 /** The recorded time when it is one, else the epoch (only used for ordering ties). */
 function instant(value: unknown): IsoInstant {
-  return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/.test(value)
+  return typeof value === 'string' &&
+    /^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/.test(value) &&
+    !Number.isNaN(Date.parse(value))
     ? value
     : '1970-01-01T00:00:00Z';
 }

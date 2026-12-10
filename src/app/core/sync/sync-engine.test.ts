@@ -601,6 +601,9 @@ describe('sync engine (two devices, in-memory server)', () => {
       expect(await a.store.sendNudge()).toBe('sent');
       a.clock.set(iso(a.clock.now().epochMilliseconds + 30_000));
       expect(await a.store.sendNudge()).toBe('tooSoon');
+      // Moving the device clock backward does not lock out nudges indefinitely.
+      a.clock.set(iso(a.clock.now().epochMilliseconds - 3_600_000));
+      expect(await a.store.sendNudge()).toBe('sent');
     });
 
     it('carries only the time, and refuses one without a valid time', async () => {
@@ -633,6 +636,48 @@ describe('sync engine (two devices, in-memory server)', () => {
       const report = await b.engine.sync();
       expect(report.rejected).toBeGreaterThan(0);
       expect((await b.store.nudgeState()).received).toBe((await a.store.nudgeState()).lastSent);
+    });
+  });
+
+  describe('partner-added dates (§6.7)', () => {
+    it('creates local default reminders for partner-added dates only when opted in', async () => {
+      const { server, a, b } = await pair();
+      await b.driver.run(
+        `INSERT INTO persons (id, display_name, is_self, is_placeholder, version, created_at, updated_at)
+         VALUES ('5b5b5b5b-5b5b-4b5b-8b5b-5b5b5b5b5b5b', 'Sam', 1, 0, '0000000000001-000000-0000b00b',
+                 '2026-10-22T10:00:00Z', '2026-10-22T10:00:00Z')`,
+      );
+      // Off by default: partner date arrives with no local reminders.
+      const first = await a.milestones.create(date({ title: 'No auto' }));
+      await a.engine.sync();
+      await b.engine.sync();
+      expect(await b.milestones.rulesFor(first.id)).toEqual([]);
+      expect((await b.milestones.get(first.id))?.authorPersonId).toBeTruthy();
+
+      // Opt in on B via defaults: newly arrived partner date gets local default reminders.
+      const bAuto = new SyncEngine(b.store, server, crypto, keyring, () => ({
+        calendarTimeZoneId: b.clock.timeZoneId(),
+        partnerDateReminders: {
+          enabled: true,
+          offsets: [1, 0],
+          localTime: '09:30',
+          revealTitles: false,
+        },
+      }));
+      const second = await a.milestones.create(date({ title: 'Auto remind' }));
+      await a.engine.sync();
+      await bAuto.sync();
+      const rules = await b.milestones.rulesFor(second.id);
+      expect(rules.map((r) => [r.offsetDays, r.localTime])).toEqual([
+        [1, '09:30'],
+        [0, '09:30'],
+      ]);
+      // Updating the same date later does not duplicate or re-create reminders.
+      a.clock.set('2026-10-22T11:00:00Z');
+      await a.milestones.update(second.id, date({ title: 'Auto remind updated' }));
+      await a.engine.sync();
+      await bAuto.sync();
+      expect(await b.milestones.rulesFor(second.id)).toHaveLength(2);
     });
   });
 });

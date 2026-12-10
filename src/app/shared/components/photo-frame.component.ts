@@ -18,7 +18,7 @@ import { EmblemComponent } from './emblem.component';
       [style.aspect-ratio]="ratio() === 'auto' ? null : ratio()"
     >
       @if (url(); as src) {
-        <img [src]="src" [alt]="alt()" loading="lazy" decoding="async" />
+        <img [src]="src" [alt]="alt()" loading="lazy" decoding="async" (error)="url.set(null)" />
       } @else {
         <div class="placeholder" aria-hidden="true">
           <hm-emblem [size]="emblemSize()" />
@@ -92,7 +92,14 @@ export class PhotoFrameComponent {
         return;
       }
       this.url.set(null);
-      if (path) void this.media.displayUrl(path).then((u) => this.path() === path && this.url.set(u));
+      if (path) {
+        void this.media
+          .displayUrl(path)
+          .then((u) => {
+            if (!this.src() && this.path() === path) this.url.set(u);
+          })
+          .catch(() => undefined);
+      }
     });
   }
 }

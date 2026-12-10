@@ -145,12 +145,22 @@ describe('planRestore', () => {
       (doc) => (doc.memories[0].id = 'trip'), // the same ID twice
       (doc) => (doc.milestones[0].title = 'x'.repeat(500)),
       (doc) => (doc.memories[0].id = 'has spaces'),
+      (doc) => ((doc.memories[0].media as unknown[])[0] = 'not-an-object'),
+      (doc) => (doc.memories[0].media[1].archivePath = doc.memories[0].media[0].archivePath),
     ];
     for (const damage of cases) {
       const doc = exportDocument();
       damage(doc);
       expect(planRestore(doc, today)).toEqual({ ok: false, reason: 'invalidContent' });
     }
+  });
+
+  it('normalizes an unparseable timestamp to the epoch instead of keeping garbage', () => {
+    const doc = exportDocument();
+    doc.milestones[0].createdAt = 'not-a-timestamp';
+    const result = planRestore(doc, today);
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.plan.milestones[0].createdAt).toBe('1970-01-01T00:00:00Z');
   });
 });
 
@@ -199,5 +209,17 @@ describe('readArchive', () => {
       new ArchiveError('notZip'),
     );
     await expect(read(new Uint8Array(0), 1 << 20)).rejects.toEqual(new ArchiveError('notZip'));
+  });
+
+  it('accepts a valid ZIP even when initial chunks are 1 byte each', async () => {
+    const seen: string[] = [];
+    await readArchive(streamOf(zip, 1), {
+      wanted: (name) => name === EXPORT_JSON_NAME,
+      onEntry: (name) => {
+        seen.push(name);
+      },
+      maxEntryBytes: 1 << 20,
+    });
+    expect(seen).toEqual([EXPORT_JSON_NAME]);
   });
 });

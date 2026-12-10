@@ -151,13 +151,18 @@ describe('invites v2 (PGlite + Supabase shim)', () => {
     ).toEqual([{ n: 0 }]);
   });
 
-  it('refuses to decline an approved invite or to claim from a device already in a space', async () => {
+  it('refuses a third person, refuses to decline an approved invite, and refuses claims from members', async () => {
     const invite = await newInvite();
     await expect(
       run(users.sam, `select * from claim_invite($1, gen_random_uuid())`, [invite]),
     ).rejects.toThrow(/already in a space/);
     await run(users.kim, `select * from claim_invite($1, $2)`, [invite, people.kim]);
-    await run(users.alex, `select approve_invite($1)`, [invite]);
+    // A couple space allows at most two persons (§1).
+    await expect(run(users.alex, `select approve_invite($1)`, [invite])).rejects.toThrow(
+      /space full/,
+    );
+    // Approving Kim as another device of Alex succeeds, and an approved invite cannot be declined.
+    await run(users.alex, `select approve_invite($1, $2)`, [invite, people.alex]);
     await expect(run(users.alex, `select decline_invite($1)`, [invite])).rejects.toThrow(
       /already approved/,
     );

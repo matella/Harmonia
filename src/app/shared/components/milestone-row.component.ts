@@ -1,8 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IonIcon } from '@ionic/angular';
 
 import type { Occurrence } from '../../core/domain/milestone-occurrence';
+import { I18nService } from '../../core/services/i18n.service';
+import { AppStore } from '../../core/state/app-store';
 import { CATEGORY_ICONS } from '../icons';
 import { I18N_PIPES } from '../pipes/i18n.pipes';
 
@@ -32,6 +34,9 @@ import { I18N_PIPES } from '../pipes/i18n.pipes';
           @if (o.milestone.isPinned) {
             <span><ion-icon name="bookmark" aria-hidden="true" />{{ 'occurrence.pinned' | t }}</span>
           }
+          @if (partnerBadge(); as badge) {
+            <span><ion-icon name="people-outline" aria-hidden="true" />{{ badge }}</span>
+          }
         </span>
       </span>
       <span class="hm-row__trail">
@@ -57,9 +62,19 @@ import { I18N_PIPES } from '../pipes/i18n.pipes';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MilestoneRowComponent {
+  private readonly store = inject(AppStore);
+  private readonly t = inject(I18nService).translator;
+
   readonly occurrence = input.required<Occurrence>();
   /** Whether the milestone has enabled reminders and whether they can be delivered. */
   readonly reminderState = input<'none' | 'on' | 'blocked'>('none');
 
   protected readonly icon = computed(() => CATEGORY_ICONS[this.occurrence().milestone.category]);
+  protected readonly partnerBadge = computed(() => {
+    if (!this.store.isPartnerAuthored(this.occurrence().milestone.authorPersonId)) return null;
+    const name = this.store.profile()?.displayName;
+    return name
+      ? this.t.t('sharing.partnerDateBadge', { name })
+      : this.t.t('sharing.partnerDateBadgeNoName');
+  });
 }

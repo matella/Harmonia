@@ -31,13 +31,21 @@ const ms = (instant: IsoInstant): number => Date.parse(instant);
 export function backupDue(input: BackupReminderInput): boolean {
   const items = [...input.milestones, ...input.memories];
   if (items.length === 0) return false;
-  if (input.dismissedAt && input.nowMs - ms(input.dismissedAt) < BACKUP_SNOOZE_DAYS * DAY_MS) return false;
+  if (input.dismissedAt) {
+    const dismissedMs = ms(input.dismissedAt);
+    if (!Number.isNaN(dismissedMs) && input.nowMs - dismissedMs < BACKUP_SNOOZE_DAYS * DAY_MS) {
+      return false;
+    }
+  }
 
   if (input.lastBackupAt === null) {
-    const first = Math.min(...items.map((i) => ms(i.createdAt)));
+    const created = items.map((i) => ms(i.createdAt)).filter((t) => !Number.isNaN(t));
+    if (created.length === 0) return false;
+    const first = Math.min(...created);
     return input.nowMs - first >= BACKUP_FIRST_AFTER_DAYS * DAY_MS;
   }
   const last = ms(input.lastBackupAt);
+  if (Number.isNaN(last)) return false;
   const age = input.nowMs - last;
   const changed = items.some((i) => ms(i.updatedAt) > last || ms(i.createdAt) > last);
   if (changed && age >= BACKUP_REPEAT_AFTER_DAYS * DAY_MS) return true;

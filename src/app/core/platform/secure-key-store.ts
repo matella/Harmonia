@@ -26,12 +26,19 @@ class NativeSecureKeyStore implements SecureKeyStore {
   private ready: Promise<typeof import('@aparajita/capacitor-secure-storage')> | null = null;
 
   private plugin() {
-    this.ready ??= import('@aparajita/capacitor-secure-storage').then(async (module) => {
-      await module.SecureStorage.setKeyPrefix(PREFIX);
-      await module.SecureStorage.setSynchronize(false);
-      await module.SecureStorage.setDefaultKeychainAccess(module.KeychainAccess.whenUnlockedThisDeviceOnly);
-      return module;
-    });
+    this.ready ??= import('@aparajita/capacitor-secure-storage')
+      .then(async (module) => {
+        await module.SecureStorage.setKeyPrefix(PREFIX);
+        await module.SecureStorage.setSynchronize(false);
+        await module.SecureStorage.setDefaultKeychainAccess(
+          module.KeychainAccess.whenUnlockedThisDeviceOnly,
+        );
+        return module;
+      })
+      .catch((error: unknown) => {
+        this.ready = null;
+        throw error;
+      });
     return this.ready;
   }
 

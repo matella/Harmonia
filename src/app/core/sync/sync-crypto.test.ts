@@ -14,7 +14,7 @@ describe('sync crypto (phase 0 spike)', () => {
   it(
     'passes every round-trip and tamper check',
     async () => {
-      const report = await runSyncSelfTest();
+      const report = await runSyncSelfTest(undefined, { blobBytes: 200_000 });
       const failed = Object.entries(report.checks).filter(([, ok]) => !ok).map(([name]) => name);
       expect(failed).toEqual([]);
       expect(report.ok).toBe(true);

@@ -23,7 +23,7 @@ import {
 } from './space-keys';
 import { PhotoSync, type PhotoFiles, type PhotoReport } from './photo-sync';
 import { SupabasePhotoTransport } from './photo-transport';
-import { SupabaseTransport } from './supabase-transport';
+import { SupabaseTransport, SyncTransportError } from './supabase-transport';
 import type { DevicePublicKeys, RecoveryKeys, SyncCrypto } from './sync-crypto-port';
 import { SyncEngine, type SyncReport } from './sync-engine';
 import type { LocalDefaults, StartOfRelationship, SyncStore } from './sync-store';
@@ -405,7 +405,8 @@ export class Sharing {
         throw new SharingError('inviteMismatch');
       }
       for (const [epoch, key] of bundle.keys) await this.keys.save(accepted.spaceId, epoch, key);
-      pending.space = { spaceId: accepted.spaceId, epoch: accepted.epoch };
+      const bundleEpoch = Math.max(...bundle.keys.keys());
+      pending.space = { spaceId: accepted.spaceId, epoch: bundleEpoch };
       pending.person = accepted.personId;
       pending.ownDevice = bundle.forPerson !== null;
       await this.write(NAMES.join, pending);
@@ -424,6 +425,7 @@ export class Sharing {
         envelopeMessage(spaceId, epoch, device.deviceId, sealedKey),
         device.keys,
       ),
+      epoch,
     );
     await this.storeOlderEnvelopes(api, device, spaceId, epoch);
 
@@ -434,6 +436,7 @@ export class Sharing {
       if (!(await this.deps.store.state())) {
         await this.deps.store.joinSpace(spaceId, epoch, { queueProfile: false });
       }
+      await this.catchUp(api, device, await this.checkStillMember(api));
       await this.engine(device.client).sync({ pullOnly: true, adoptProfile: true });
       return this.finishJoin(true);
     }
@@ -449,6 +452,7 @@ export class Sharing {
     if (!(await this.deps.store.state())) {
       await this.deps.store.joinSpace(spaceId, epoch, { queueProfile: false });
     }
+    await this.catchUp(api, device, await this.checkStillMember(api));
     await this.engine(device.client).sync({ pullOnly: true, adoptProfile: true });
     const space = await this.deps.store.startOfRelationship();
     if (space && !sameStart(space, mine)) {
@@ -485,6 +489,23 @@ export class Sharing {
       await this.finishLeaving();
       throw new SharingEndedError('dissolved');
     }
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return await this.syncOnce();
+      } catch (error) {
+        const expired =
+          (error instanceof SpaceApiError && error.code === 'sessionExpired') ||
+          (error instanceof SyncTransportError && /^PGRST30[1-3]$/.test(error.code));
+        if (expired && attempt === 0) {
+          this.deps.session.reset();
+          continue;
+        }
+        throw error;
+      }
+    }
+  }
+
+  private async syncOnce(): Promise<SharingSyncReport> {
     const device = await this.deps.session.connect();
     const api = new SpaceApi(device.client);
     // Before anything else (a member without its key must still learn this): after a
@@ -543,10 +564,10 @@ export class Sharing {
   }
 
   /**
-   * Before trusting a newer epoch's key: read everything the keys in hand can (the pull
-   * stops at the new epoch's records). A removal is written under the old key before the
-   * rotation (§7.4), so this device already knows who was removed, and refuses a key
-   * signed by them, before it adopts anything.
+   * Before trusting each newer epoch's key: read everything the keys in hand can (the pull
+   * stops at the next epoch's records). Advancing one epoch at a time ensures device
+   * additions and removals written under epoch N are applied before verifying epoch N+1's
+   * signer (§7.3–7.4).
    */
   private async catchUp(
     api: SpaceApi,
@@ -554,11 +575,30 @@ export class Sharing {
     membership: Membership | null,
   ): Promise<void> {
     const state = await this.deps.store.state();
-    if (state && membership?.epoch && membership.epoch > state.epoch) {
+    if (!state || !membership?.epoch || membership.epoch <= state.epoch) return;
+    const pending = await this.read<PendingRotation>(NAMES.rotation);
+    const startEpoch = state.epoch;
+    let firstAdopted: Uint8Array | null = null;
+    for (let epoch = startEpoch + 1; epoch <= membership.epoch; epoch++) {
       await this.loadKeys(api);
       await this.engine(device.client).sync({ pullOnly: true });
+      const key = await this.ownKey(api, state.spaceId, epoch);
+      if (!key) throw new SharingError('newKeyNotTrusted');
+      await this.keys.save(state.spaceId, epoch, key);
+      await this.deps.store.setEpoch(epoch);
+      if (epoch === startEpoch + 1) firstAdopted = key;
     }
-    await this.adoptNewEpochs(api, membership);
+    if (
+      pending &&
+      pending.from === startEpoch &&
+      firstAdopted &&
+      toBase64(firstAdopted) === pending.key
+    ) {
+      // This device's own removal went through before it could finish locally, but only
+      // if the next epoch's key is the one it created: another device may have rotated
+      // first, and then the target was never removed.
+      await this.settleRotation(pending);
+    }
   }
 
   /** My devices in the space, from the end-to-end device list (§7.7: only mine on screen). */
@@ -633,6 +673,10 @@ export class Sharing {
     const api = new SpaceApi(device.client);
     try {
       await this.catchUp(api, device, await this.checkStillMember(api));
+      // Pull at the current epoch so a newly-joined partner's device record is seen before
+      // deciding whether this device is the last one in the space.
+      await this.loadKeys(api);
+      await this.engine(device.client).sync({ pullOnly: true });
     } catch (error) {
       if (error instanceof SharingEndedError) return; // already out of the space
       throw error;
@@ -713,6 +757,16 @@ export class Sharing {
     const key = fromBase64(pending.key);
     const next = state.epoch + 1;
     const target = pending.target;
+    if (target !== null) {
+      // Ensure the removal record is pushed under the current (old) key before rotating,
+      // including when resuming after an offline/interrupted removeDevice() call (§7.4).
+      await this.deps.store.markDeviceRemoved(target);
+      try {
+        await this.engine(device.client).sync({ pushTypes: ['device'] });
+      } catch {
+        return false;
+      }
+    }
     const removedOnServer = await api.removedDevices(state.spaceId).catch(() => new Set<string>());
     const recipients = (await this.deps.store.devices())
       .filter((d) => !d.revokedAt && d.id !== target && !removedOnServer.has(d.id))
@@ -840,33 +894,6 @@ export class Sharing {
       await this.resumeRotation(api, device);
     } catch {
       // Retried on the next sync.
-    }
-  }
-
-  /**
-   * After a rotation elsewhere (or here, interrupted): take every newer epoch's key from
-   * this device's envelope, trusted as in §7.3. Without a trusted key, nothing is written.
-   */
-  private async adoptNewEpochs(api: SpaceApi, membership: Membership | null): Promise<void> {
-    const state = await this.deps.store.state();
-    if (!state) return;
-    const pending = await this.read<PendingRotation>(NAMES.rotation);
-    if (!membership?.epoch || membership.epoch <= state.epoch) return;
-    const adopted = new Map<number, Uint8Array>();
-    for (let epoch = state.epoch + 1; epoch <= membership.epoch; epoch++) {
-      const key = await this.ownKey(api, state.spaceId, epoch);
-      if (!key) throw new SharingError('newKeyNotTrusted');
-      await this.keys.save(state.spaceId, epoch, key);
-      adopted.set(epoch, key);
-    }
-    await this.deps.store.setEpoch(membership.epoch);
-    if (pending && pending.from === state.epoch) {
-      // This device's own removal went through before it could finish locally, but only
-      // if the next epoch's key is the one it created: another device may have rotated
-      // first, and then the target was never removed.
-      // Otherwise the removal stays pending and is retried from the new epoch.
-      const next = adopted.get(pending.from + 1);
-      if (next && toBase64(next) === pending.key) await this.settleRotation(pending);
     }
   }
 
@@ -1027,18 +1054,23 @@ export class Sharing {
     const self = (await this.deps.profiles.persons()).find((p) => p.isSelf)?.id;
     if (!self) throw new SharingError('noProfile');
     const derived = this.deps.crypto.deriveRecoveryKeys(pendingKey.raw);
-    await this.write<PendingRotation>(NAMES.rotation, {
-      from: state.epoch,
-      target: null,
-      key: toBase64(this.deps.crypto.newSpaceKey()),
-      recovery: {
-        personId: self,
-        publicKey: toBase64(derived.boxPublicKey),
-        lookupHash: toBase64(await sha256(derived.lookup)),
-        publicKeyHash: toBase64(await sha256(derived.boxPublicKey)),
-      },
-    });
-    this.newRecovery = null;
+    try {
+      await this.write<PendingRotation>(NAMES.rotation, {
+        from: state.epoch,
+        target: null,
+        key: toBase64(this.deps.crypto.newSpaceKey()),
+        recovery: {
+          personId: self,
+          publicKey: toBase64(derived.boxPublicKey),
+          lookupHash: toBase64(await sha256(derived.lookup)),
+          publicKeyHash: toBase64(await sha256(derived.boxPublicKey)),
+        },
+      });
+    } finally {
+      derived.boxSecretKey.fill(0);
+      pendingKey.raw.fill(0);
+      this.newRecovery = null;
+    }
     if (!(await this.resumeRotation(api, device))) return false;
     await this.loadKeys(api);
     // The new public key goes up now; if this fails, the next sync sends it.
@@ -1050,6 +1082,7 @@ export class Sharing {
 
   /** Forgets a new recovery key that was not confirmed. */
   discardRecoveryKey(): void {
+    this.newRecovery?.raw.fill(0);
     this.newRecovery = null;
   }
 
@@ -1065,19 +1098,24 @@ export class Sharing {
     const raw = this.deps.crypto.parseRecoveryKey(text);
     if (!raw) throw new SharingError('invalidRecoveryKey');
     const recovery = this.deps.crypto.deriveRecoveryKeys(raw);
-    const device = await this.deps.session.connect({ createKeys: true });
-    const api = new SpaceApi(device.client);
-    const found = await api.recover(recovery.lookup);
-    await this.write(NAMES.recover, { spaceId: found.spaceId, personId: found.personId });
+    raw.fill(0);
     try {
-      await this.checkRecovered(device, found, recovery);
-      await this.storeOlderEnvelopes(api, device, found.spaceId, found.epoch, found.epoch);
-    } catch (error) {
-      await this.stopSharingHere();
-      throw error;
+      const device = await this.deps.session.connect({ createKeys: true });
+      const api = new SpaceApi(device.client);
+      const found = await api.recover(recovery.lookup);
+      await this.write(NAMES.recover, { spaceId: found.spaceId, personId: found.personId });
+      try {
+        await this.checkRecovered(device, found, recovery);
+        await this.storeOlderEnvelopes(api, device, found.spaceId, found.epoch, found.epoch);
+      } catch (error) {
+        await this.stopSharingHere();
+        throw error;
+      }
+      await this.deps.secrets.remove(NAMES.recover);
+      await this.finishJoin(true);
+    } finally {
+      recovery.boxSecretKey.fill(0);
     }
-    await this.deps.secrets.remove(NAMES.recover);
-    await this.finishJoin(true);
   }
 
   /**
@@ -1090,28 +1128,42 @@ export class Sharing {
     found: RecoveredSpace,
     recovery: RecoveryKeys,
   ): Promise<void> {
-    // The server never sees a recovery public key: an envelope that opens was sealed by
-    // someone who read it in the space.
-    const opened = new Map<number, Uint8Array>();
+    // Reject duplicate epoch entries so the envelope whose signature we verify is
+    // guaranteed to be the exact envelope whose decrypted key we install.
+    const seenEpochs = new Set<number>();
     for (const envelope of found.envelopes) {
+      if (seenEpochs.has(envelope.epoch)) throw new SharingError('newKeyNotTrusted');
+      seenEpochs.add(envelope.epoch);
+    }
+    const newest = found.envelopes.find((e) => e.epoch === found.epoch);
+    if (!newest) throw new SharingError('recoveryNotReady');
+    let newestKey: Uint8Array;
+    try {
+      newestKey = this.deps.crypto.openSealedSpaceKey(newest.sealed, recovery);
+    } catch {
+      throw new SharingError('recoveryNotReady');
+    }
+    if (newestKey.length !== 32) throw new SharingError('newKeyNotTrusted');
+
+    const older = new Map<number, Uint8Array>();
+    for (const envelope of found.envelopes) {
+      if (envelope.epoch >= found.epoch) continue;
       try {
-        opened.set(envelope.epoch, this.deps.crypto.openSealedSpaceKey(envelope.sealed, recovery));
+        const key = this.deps.crypto.openSealedSpaceKey(envelope.sealed, recovery);
+        if (key.length === 32) older.set(envelope.epoch, key);
       } catch {
         // Not for this key.
       }
     }
-    const newest = found.envelopes.find((e) => e.epoch === found.epoch);
-    const newestKey = opened.get(found.epoch);
-    if (!newest || !newestKey) throw new SharingError('recoveryNotReady');
 
     this.keys.reset();
     await this.deps.store.becomePerson(found.personId);
     await this.deps.store.joinSpace(found.spaceId, found.epoch, { queueProfile: false });
     // Older keys first: what they read includes the device list and every removal (§7.4).
-    for (const [epoch, key] of opened) {
-      if (epoch < found.epoch) await this.keys.save(found.spaceId, epoch, key);
+    for (const [epoch, key] of older) {
+      await this.keys.save(found.spaceId, epoch, key);
     }
-    await this.engine(device.client).sync({ pullOnly: true, adoptProfile: true });
+    await this.engine(device.client).sync({ pullOnly: true, adoptProfile: false });
     const signer = (await this.deps.store.devices()).find(
       (d) => d.id === newest.signerDeviceId && !d.revokedAt,
     );
@@ -1226,7 +1278,8 @@ export class Sharing {
       const message = envelopeMessage(spaceId, epoch, device.deviceId, envelope.sealed);
       if (!this.deps.crypto.verify(message, envelope.signature, signer)) continue;
       try {
-        return this.deps.crypto.openSealedSpaceKey(envelope.sealed, device.keys);
+        const opened = this.deps.crypto.openSealedSpaceKey(envelope.sealed, device.keys);
+        if (opened.length === 32) return opened;
       } catch {
         // Signed by this device but not openable with its keys: ignore.
       }

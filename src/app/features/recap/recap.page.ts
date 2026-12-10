@@ -1,11 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal, type OnInit } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { Capacitor } from '@capacitor/core';
 import { Directory, Filesystem } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 import { IonBackButton, IonButtons, IonContent, IonHeader, IonIcon, IonTitle, IonToolbar } from '@ionic/angular';
 
-import { buildYearRecap, recapHasContent, recapYears } from '../../core/domain/year-recap';
+import { buildYearRecap, recapHasContent, recapSeason, recapYears } from '../../core/domain/year-recap';
 import { MediaStorageService } from '../../core/platform/media-storage.service';
+import { AppLockService } from '../../core/services/app-lock.service';
 import { I18nService } from '../../core/services/i18n.service';
 import { NoticeService } from '../../core/services/notice.service';
 import { AppStore } from '../../core/state/app-store';
@@ -105,7 +107,7 @@ import { renderRecapImage } from './recap-image';
       margin: 0;
       padding: 0;
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr));
       gap: var(--hm-space-3);
     }
     .stats li {
@@ -114,6 +116,8 @@ import { renderRecapImage } from './recap-image';
       flex-direction: column;
       color: var(--hm-ink-muted);
       font-size: var(--hm-text-sm);
+      min-width: 0;
+      overflow-wrap: anywhere;
     }
     .stats__value {
       font-family: var(--hm-font-display);
@@ -134,21 +138,35 @@ import { renderRecapImage } from './recap-image';
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class RecapPage {
+export class RecapPage implements OnInit {
   private readonly store = inject(AppStore);
   private readonly media = inject(MediaStorageService);
   private readonly notice = inject(NoticeService);
+  private readonly lock = inject(AppLockService);
+  private readonly route = inject(ActivatedRoute);
   private readonly t = inject(I18nService).translator;
 
   protected readonly busy = signal(false);
-  /** The year shown; null means the newest one that has something to show. */
+  /** The year shown; null falls back to the seasonal year (e.g. last year in January) or newest year. */
   private readonly chosen = signal<number | null>(null);
 
   private readonly years = computed(() => {
     const profile = this.store.profile();
     return profile ? recapYears(profile.startDate, this.store.today()) : [];
   });
-  private readonly year = computed(() => this.chosen() ?? this.years()[0] ?? null);
+  private readonly year = computed(() => {
+    const years = this.years();
+    const chosen = this.chosen();
+    if (chosen !== null && years.includes(chosen)) return chosen;
+    const season = recapSeason(this.store.today());
+    if (season !== null && years.includes(season)) return season;
+    return years[0] ?? null;
+  });
+
+  ngOnInit(): void {
+    const param = Number(this.route.snapshot.queryParamMap.get('year'));
+    if (Number.isInteger(param) && param > 0) this.chosen.set(param);
+  }
 
   protected readonly recap = computed(() => {
     const profile = this.store.profile();
@@ -174,7 +192,11 @@ export class RecapPage {
   protected async makePicture(): Promise<Blob> {
     const r = this.recap();
     if (!r) throw new Error('Nothing to draw');
-    const urls = (await Promise.all(r.highlights.map((h) => this.media.displayUrl(h.path)))).filter((u): u is string => !!u);
+    const urls = (
+      await Promise.all(
+        r.highlights.map(async (h) => (await this.media.displayUrl(h.fullPath)) ?? (await this.media.displayUrl(h.path))),
+      )
+    ).filter((u): u is string => !!u);
     return renderRecapImage(
       {
         brand: this.t.t('app.name'),
@@ -216,7 +238,13 @@ export class RecapPage {
         directory: Directory.Cache,
         recursive: true,
       });
-      await Share.share({ title: this.t.t('recap.imageHeading'), files: [written.uri], dialogTitle: this.t.t('recap.imageHeading') });
+      await this.lock.runIgnoringPause(() =>
+        Share.share({
+          title: this.t.t('recap.imageHeading'),
+          files: [written.uri],
+          dialogTitle: this.t.t('recap.imageHeading'),
+        }),
+      );
     } catch (error) {
       if (!/cancel/i.test(error instanceof Error ? error.message : String(error))) {
         await this.notice.show(this.t.t('recap.failed'), 'warning');

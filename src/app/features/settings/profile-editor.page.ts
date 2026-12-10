@@ -3,6 +3,7 @@ import { IonButton, IonButtons, IonContent, IonIcon, IonToggle, NavController } 
 
 import { validateProfile } from '../../core/domain/validation';
 import { MediaStorageService } from '../../core/platform/media-storage.service';
+import { AppLockService } from '../../core/services/app-lock.service';
 import { I18nService } from '../../core/services/i18n.service';
 import { NoticeService } from '../../core/services/notice.service';
 import { ProfileService, type PhotoChange } from '../../core/services/profile.service';
@@ -161,6 +162,7 @@ export class ProfileEditorPage implements OnInit, OnDestroy {
   protected readonly store = inject(AppStore);
   private readonly profiles = inject(ProfileService);
   private readonly media = inject(MediaStorageService);
+  private readonly lock = inject(AppLockService);
   private readonly notice = inject(NoticeService);
   private readonly nav = inject(NavController);
   private readonly clock = inject(CLOCK);
@@ -229,10 +231,14 @@ export class ProfileEditorPage implements OnInit, OnDestroy {
   }
 
   protected async choosePhoto(): Promise<void> {
-    const [image] = await this.media.pickImages(false);
-    if (image) {
-      this.photo.set(image);
-      this.photoRemoved.set(false);
+    try {
+      const [image] = await this.lock.runIgnoringPause(() => this.media.pickImages(false));
+      if (image) {
+        this.photo.set(image);
+        this.photoRemoved.set(false);
+      }
+    } catch {
+      await this.notice.show(this.t.t('memory.photoFailed'), 'warning');
     }
   }
 

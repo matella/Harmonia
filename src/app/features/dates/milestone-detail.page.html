@@ -21,6 +21,12 @@
           <span class="category">{{ m.category | categoryLabel }}</span>
         }
         <h1>{{ m.title }}</h1>
+        @if (partnerBadge(); as badge) {
+          <p class="partner-badge">
+            <ion-icon name="people-outline" aria-hidden="true" />
+            <span>{{ badge }}</span>
+          </p>
+        }
         @if (next(); as n) {
           <p class="when">
             @if (n.status === 'today') {

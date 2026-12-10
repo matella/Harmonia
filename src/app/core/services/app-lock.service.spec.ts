@@ -143,4 +143,38 @@ describe('AppLockService', () => {
     expect(port.prompts).toBe(prompts); // nothing to unlock with: not even asked
     expect(store.settings().appLock).toBe(false);
   });
+
+  it('ignores pauses caused by native sheets inside runIgnoringPause, even with delay 0', async () => {
+    const { lock, clock } = configure({ appLock: true, appLockAfter: 0 });
+    lock.init();
+    await lock.unlock();
+    expect(lock.locked()).toBe(false);
+
+    const out = await lock.runIgnoringPause(async () => {
+      lock.onPause();
+      clock.set('2026-10-24T08:01:00Z');
+      lock.onResume();
+      return 'picked';
+    });
+    expect(out).toBe('picked');
+    expect(lock.locked()).toBe(false);
+    expect(lock.covered()).toBe(false);
+  });
+
+  it('ignores a second concurrent enable() call while an unlock prompt is already open', async () => {
+    const { lock, port, store } = configure();
+    let release!: () => void;
+    port.unlock = () =>
+      new Promise<UnlockResult>((resolve) => {
+        port.prompts++;
+        release = () => resolve('unlocked');
+      });
+    const first = lock.enable();
+    const second = lock.enable();
+    await Promise.resolve();
+    release();
+    expect(await Promise.all([first, second])).toEqual(['unlocked', 'cancelled']);
+    expect(port.prompts).toBe(1);
+    expect(store.settings().appLock).toBe(true);
+  });
 });

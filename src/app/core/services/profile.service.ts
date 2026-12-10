@@ -24,7 +24,12 @@ export class ProfileService {
     let photoPath: string | null | undefined;
     if (photo.kind === 'set') photoPath = (await this.media.store(photo.image)).filePath;
     else if (photo.kind === 'remove') photoPath = null;
-    await this.db.repos.profile.save(profile, photoPath);
+    try {
+      await this.db.repos.profile.save(profile, photoPath);
+    } catch (error) {
+      if (photo.kind === 'set' && photoPath) await this.media.remove(thumbnailSiblings(photoPath));
+      throw error;
+    }
     if (photoPath !== undefined && previous && previous !== photoPath) {
       await this.media.remove(thumbnailSiblings(previous));
     }
@@ -34,5 +39,6 @@ export class ProfileService {
 
 /** A stored image path and its generated thumbnail. */
 export function thumbnailSiblings(filePath: string): string[] {
+  if (filePath.startsWith('media/thumbs/')) return [filePath];
   return [filePath, filePath.replace(/^media\//, 'media/thumbs/')];
 }

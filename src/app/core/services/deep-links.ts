@@ -1,4 +1,4 @@
-const ID = /^[0-9a-zA-Z-]{1,64}$/;
+const ID = /^[0-9a-zA-Z_-]{1,64}$/;
 
 /**
  * Maps external links (widget taps, notification taps) to in-app routes. Only known

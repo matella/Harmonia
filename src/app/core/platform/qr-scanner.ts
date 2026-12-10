@@ -8,7 +8,7 @@ import { Capacitor } from '@capacitor/core';
 export interface QrScannerPort {
   readonly available: boolean;
   /** The scanned text, or null when cancelled or nothing was read. */
-  scan(): Promise<string | null>;
+  scan(instructions?: string): Promise<string | null>;
 }
 
 export class NoQrScanner implements QrScannerPort {
@@ -21,7 +21,7 @@ export class NoQrScanner implements QrScannerPort {
 export class CapacitorQrScanner implements QrScannerPort {
   readonly available = true;
 
-  async scan(): Promise<string | null> {
+  async scan(instructions?: string): Promise<string | null> {
     const {
       CapacitorBarcodeScanner,
       CapacitorBarcodeScannerTypeHint,
@@ -30,6 +30,7 @@ export class CapacitorQrScanner implements QrScannerPort {
     try {
       const result = await CapacitorBarcodeScanner.scanBarcode({
         hint: CapacitorBarcodeScannerTypeHint.QR_CODE,
+        ...(instructions ? { scanInstructions: instructions } : {}),
         android: { scanningLibrary: CapacitorBarcodeScannerAndroidScanningLibrary.ZXING },
       });
       return result.ScanResult || null;

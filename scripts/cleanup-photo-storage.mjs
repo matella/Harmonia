@@ -21,21 +21,25 @@ const reservationsOlderThan = process.env.CLEANUP_RESERVATIONS_OLDER_THAN ?? '1 
 
 const client = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 
-const orphans = await client.rpc('orphan_photo_parts', { older_than: olderThan });
-if (orphans.error) {
-  console.error(`Listing orphan parts failed: ${orphans.error.message}`);
-  process.exit(1);
-}
-const names = (orphans.data ?? []).map((row) => row.name);
 let removed = 0;
-for (let i = 0; i < names.length; i += 100) {
-  const batch = names.slice(i, i + 100);
-  const { error } = await client.storage.from('photos').remove(batch);
-  if (error) {
-    console.error(`Removing parts failed: ${error.message}`);
+for (let page = 0; page < 100; page++) {
+  const orphans = await client.rpc('orphan_photo_parts', { older_than: olderThan });
+  if (orphans.error) {
+    console.error(`Listing orphan parts failed: ${orphans.error.message}`);
     process.exit(1);
   }
-  removed += batch.length;
+  const names = (orphans.data ?? []).map((row) => row.name);
+  if (names.length === 0) break;
+  for (let i = 0; i < names.length; i += 100) {
+    const batch = names.slice(i, i + 100);
+    const { error } = await client.storage.from('photos').remove(batch);
+    if (error) {
+      console.error(`Removing parts failed: ${error.message}`);
+      process.exit(1);
+    }
+    removed += batch.length;
+  }
+  if (names.length < 1000) break;
 }
 
 const stale = await client.rpc('release_stale_reservations', { older_than: reservationsOlderThan });
@@ -43,4 +47,12 @@ if (stale.error) {
   console.error(`Releasing reservations failed: ${stale.error.message}`);
   process.exit(1);
 }
-console.log(`Removed ${removed} orphan photo part(s); released ${stale.data} unused reservation(s).`);
+const meta = await client.rpc('cleanup_expired_metadata');
+if (meta.error) {
+  console.error(`Cleaning expired metadata failed: ${meta.error.message}`);
+  process.exit(1);
+}
+const metaRow = Array.isArray(meta.data) ? meta.data[0] : meta.data;
+console.log(
+  `Removed ${removed} orphan photo part(s); released ${stale.data} stale reservation(s); pruned ${metaRow?.expired_invites ?? 0} invite(s) and ${metaRow?.old_rate_counters ?? 0} rate counter(s).`,
+);

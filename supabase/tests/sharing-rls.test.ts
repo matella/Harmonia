@@ -1,14 +1,11 @@
-import { readFileSync, readdirSync } from 'node:fs';
-import { resolve } from 'node:path';
-
-import { PGlite } from '@electric-sql/pglite';
 import { beforeAll, describe, expect, it } from 'vitest';
+
+import { openServer } from './pglite-server';
 
 /**
  * Phase 0 spike: the sharing schema and its row-level security, run against real
  * Postgres (PGlite/WASM) with a Supabase auth shim. docs/PARTNER_SYNC.md §4, §15.
  */
-const root = resolve(__dirname, '..');
 const users = {
   matthieuPhone: '00000000-0000-4000-8000-0000000000a1',
   matthieuTablet: '00000000-0000-4000-8000-0000000000a2',
@@ -20,19 +17,11 @@ type User = keyof typeof users;
 const bytes = (seed: number, length = 32) => new Uint8Array(length).fill(seed);
 const version = (ms: number) => `${String(ms).padStart(13, '0')}-000000-0000abcd`;
 
-let db: PGlite;
+let server: Awaited<ReturnType<typeof openServer>>;
 
 /** Runs `fn` as the given device's Supabase user, like a request with its JWT. */
-async function as<T>(user: User, fn: () => Promise<T>): Promise<T> {
-  await db.exec(`set role authenticated; set request.jwt.claim.sub = '${users[user]}';`);
-  try {
-    return await fn();
-  } finally {
-    await db.exec(`reset role; reset request.jwt.claim.sub;`);
-  }
-}
-
-const q = <R = Record<string, unknown>>(sql: string, params: unknown[] = []) => db.query<R>(sql, params).then((r) => r.rows);
+const as = <T>(user: User, fn: () => Promise<T>): Promise<T> => server.as(users[user], fn);
+const q = <R = Record<string, unknown>>(sql: string, params: unknown[] = []) => server.q<R>(sql, params);
 
 async function register(user: User, seed: number) {
   await as(user, () =>
@@ -52,11 +41,7 @@ let firstRecordId: string;
 
 describe('sharing schema (PGlite + Supabase shim)', () => {
   beforeAll(async () => {
-    db = new PGlite();
-    await db.exec(readFileSync(resolve(root, 'tests/supabase-shim.sql'), 'utf-8'));
-    for (const file of readdirSync(resolve(root, 'migrations')).sort()) {
-      await db.exec(readFileSync(resolve(root, 'migrations', file), 'utf-8'));
-    }
+    server = await openServer();
     await register('matthieuPhone', 1);
     await register('matthieuTablet', 2);
     await register('samPhone', 3);
@@ -184,13 +169,13 @@ describe('sharing schema (PGlite + Supabase shim)', () => {
   });
 
   it('gives the anonymous role nothing', async () => {
-    await db.exec(`set role anon;`);
+    await server.db.exec(`set role anon;`);
     try {
       // Not even an empty answer: no privileges at all (§19).
       await expect(q(`select * from devices`)).rejects.toThrow(/permission denied/);
       await expect(q(`select * from records`)).rejects.toThrow(/permission denied/);
     } finally {
-      await db.exec(`reset role;`);
+      await server.db.exec(`reset role;`);
     }
   });
 });
