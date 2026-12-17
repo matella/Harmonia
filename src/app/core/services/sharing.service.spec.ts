@@ -74,4 +74,65 @@ describe('SharingService background sync', () => {
     await tick(10);
     expect(db.stateChecks).toBe(0);
   });
+
+  it('serializes createInvite, currentInvite, and checkInvite with syncNow on the queue', async () => {
+    const { sharing } = setUp({ url: 'http://127.0.0.1:54321', publishableKey: 'k' });
+    const events: string[] = [];
+    let releaseSync!: () => void;
+    const syncGate = new Promise<void>((resolve) => {
+      releaseSync = resolve;
+    });
+
+    const fakeSharing = {
+      status: async () => 'member' as const,
+      sync: async () => {
+        events.push('sync:start');
+        await syncGate;
+        events.push('sync:end');
+        return {
+          applied: 0,
+          pushed: 0,
+          superseded: 0,
+          rejected: 0,
+          unsendable: 0,
+          deferred: false,
+          awaitingKey: false,
+          changedTypes: [],
+          photos: null,
+        };
+      },
+      createInvite: async () => {
+        events.push('createInvite');
+        return 'H1.code';
+      },
+      currentInvite: async () => {
+        events.push('currentInvite');
+        return null;
+      },
+      checkInvite: async () => {
+        events.push('checkInvite');
+        return { state: 'waiting' as const };
+      },
+    };
+    (sharing as unknown as { loading: Promise<unknown> }).loading = Promise.resolve(fakeSharing);
+
+    const syncing = sharing.syncNow();
+    const inviting = sharing.createInvite();
+    const current = sharing.currentInvite();
+    const checking = sharing.checkInvite();
+    await tick(10);
+
+    // None of the invite operations start while syncNow holds the SerialQueue.
+    expect(events).toEqual(['sync:start']);
+
+    releaseSync();
+    await Promise.all([syncing, inviting, current, checking]);
+    expect(events).toEqual([
+      'sync:start',
+      'sync:end',
+      'createInvite',
+      'currentInvite',
+      'checkInvite',
+    ]);
+  });
 });

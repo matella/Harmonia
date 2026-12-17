@@ -24,8 +24,8 @@ export const AUTH_STORAGE_KEY = 'session';
 
 export const spaceKeyName = (spaceId: string, epoch: number) => `space.${spaceId}.${epoch}`;
 
-/** Every fixed name; space keys come on top. */
-export function allSharingSecretNames(): string[] {
+/** Every device identity and session secret name in the secure key store. */
+export function deviceSecretNames(): string[] {
   return [
     DEVICE_SECRETS.keys,
     DEVICE_SECRETS.id,
@@ -34,6 +34,10 @@ export function allSharingSecretNames(): string[] {
     DEVICE_SECRETS.authPrefix + AUTH_STORAGE_KEY,
     `${DEVICE_SECRETS.authPrefix}${AUTH_STORAGE_KEY}-user`,
     `${DEVICE_SECRETS.authPrefix}${AUTH_STORAGE_KEY}-code-verifier`,
-    ...Object.values(SHARING_SECRETS),
   ];
+}
+
+/** Every fixed name; space keys come on top. */
+export function allSharingSecretNames(): string[] {
+  return [...deviceSecretNames(), ...Object.values(SHARING_SECRETS)];
 }

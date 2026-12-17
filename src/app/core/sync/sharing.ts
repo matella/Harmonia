@@ -6,7 +6,7 @@ import type { SecureKeyStore } from '../platform/secure-key-store';
 import type { ConnectedDevice, DeviceSession } from './device-session';
 import { fromBase64, sha256, toBase64 } from './encoding';
 import { decodeInviteBundle, encodeInviteBundle } from './invite-bundle';
-import { SHARING_SECRETS } from './secret-names';
+import { deviceSecretNames, SHARING_SECRETS } from './secret-names';
 import { formatInviteCode, parseInviteCode } from './invite-code';
 import {
   SpaceApi,
@@ -209,6 +209,7 @@ export class Sharing {
 
   /** Creates the space with this device's data and uploads it (§6.1 steps 1–2). */
   async startSharing(selfName: string): Promise<void> {
+    await this.abandonInterruptedRecovery();
     if (await this.deps.store.state()) throw new SharingError('alreadySharing');
     const selfId = await this.ensureSelfName(selfName);
     const device = await this.deps.session.connect({ createKeys: true });
@@ -344,6 +345,7 @@ export class Sharing {
 
   /** Claims the invite in `text` for this device; returns the safety code to compare. */
   async claim(text: string, selfName: string): Promise<string> {
+    await this.abandonInterruptedRecovery();
     if (await this.deps.store.state()) throw new SharingError('alreadySharing');
     const code = parseInviteCode(text);
     if (!code) throw new SharingError('invalidCode');
@@ -668,7 +670,7 @@ export class Sharing {
     const state = await this.deps.store.state();
     if (!state) return;
     // A recovery that never finished: this device holds nothing of the space worth a key change.
-    if (await this.read(NAMES.recover)) return this.stopSharingHere();
+    if (await this.read(NAMES.recover)) return this.abandonInterruptedRecovery();
     const device = await this.deps.session.connect();
     const api = new SpaceApi(device.client);
     try {
@@ -1092,7 +1094,7 @@ export class Sharing {
    * read. Interrupted, it is simply started again.
    */
   async recover(text: string): Promise<void> {
-    if (await this.read(NAMES.recover)) await this.stopSharingHere();
+    await this.abandonInterruptedRecovery();
     if (await this.deps.store.state()) throw new SharingError('alreadySharing');
     if (await this.read<PendingJoin>(NAMES.join)) throw new SharingError('joinInProgress');
     const raw = this.deps.crypto.parseRecoveryKey(text);
@@ -1109,6 +1111,7 @@ export class Sharing {
         await this.storeOlderEnvelopes(api, device, found.spaceId, found.epoch, found.epoch);
       } catch (error) {
         await this.stopSharingHere();
+        await this.forgetDeviceIdentity();
         throw error;
       }
       await this.deps.secrets.remove(NAMES.recover);
@@ -1229,6 +1232,7 @@ export class Sharing {
     if (!membership) return null;
     if (membership.revoked || membership.spaceId !== state.spaceId) {
       await this.stopSharingHere();
+      if (membership.revoked) await this.forgetDeviceIdentity();
       throw new SharingEndedError(membership.revoked ? 'removed' : 'dissolved');
     }
     return membership;
@@ -1243,6 +1247,25 @@ export class Sharing {
     await this.deps.store.leaveLocally();
     if (state) await this.keys.forget(state.spaceId, state.epoch);
     for (const name of Object.values(NAMES)) await this.deps.secrets.remove(name);
+  }
+
+  /**
+   * Clears this device's server registration and keys after revocation or a failed
+   * server-side recovery attachment so the device can register cleanly next time.
+   */
+  private async forgetDeviceIdentity(): Promise<void> {
+    if (typeof this.deps.session.forget === 'function') {
+      await this.deps.session.forget();
+      return;
+    }
+    this.deps.session.reset?.();
+    for (const name of deviceSecretNames()) await this.deps.secrets.remove(name);
+  }
+
+  private async abandonInterruptedRecovery(): Promise<void> {
+    if (!(await this.read(NAMES.recover))) return;
+    await this.stopSharingHere();
+    await this.forgetDeviceIdentity();
   }
 
   private async finishJoin(ownDevice = false): Promise<JoinProgress> {

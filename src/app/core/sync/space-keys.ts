@@ -50,20 +50,21 @@ export function recoveryEnvelopeMessage(
 }
 
 export class SpaceKeys implements SpaceKeyring {
-  private readonly keys = new Map<number, Uint8Array>();
+  private keys = new Map<number, Uint8Array>();
   private epoch = 1;
 
   constructor(private readonly secrets: SecureKeyStore) {}
 
   /** Loads every epoch up to `epoch`; throws if the current one is missing. */
   async load(spaceId: string, epoch: number): Promise<void> {
-    this.keys.clear();
-    this.epoch = epoch;
+    const loaded = new Map<number, Uint8Array>();
     for (let e = 1; e <= epoch; e++) {
       const stored = await this.secrets.get(name(spaceId, e));
-      if (stored) this.keys.set(e, fromBase64(stored));
+      if (stored) loaded.set(e, fromBase64(stored));
     }
-    if (!this.keys.has(epoch)) throw new MissingSpaceKeyError();
+    if (!loaded.has(epoch)) throw new MissingSpaceKeyError();
+    this.keys = loaded;
+    this.epoch = epoch;
   }
 
   async save(spaceId: string, epoch: number, key: Uint8Array): Promise<void> {

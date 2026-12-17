@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 
 import type { SecureKeyStore } from '../platform/secure-key-store';
 import { fromBase64, randomBytes, sha256, toBase64, toBytea } from './encoding';
-import { DEVICE_SECRETS } from './secret-names';
+import { DEVICE_SECRETS, deviceSecretNames } from './secret-names';
 import type { DeviceKeys, SyncCrypto } from './sync-crypto-port';
 
 /**
@@ -120,6 +120,21 @@ export class DeviceSession {
     this.connectingWithCreateKeys = false;
   }
 
+  /**
+   * Forgets this device's identity and auth session so the next `connect({ createKeys: true })`
+   * rotates to fresh device keys and registers a new device row.
+   */
+  async forget(): Promise<void> {
+    this.reset();
+    await this.clearIdentity();
+  }
+
+  private async clearIdentity(): Promise<void> {
+    await this.client?.auth.signOut({ scope: 'local' }).catch(() => undefined);
+    this.client = null;
+    for (const name of deviceSecretNames()) await this.secrets.remove(name);
+  }
+
   /** The Supabase auth session, kept in the secure store instead of localStorage. */
   authStorage(): AuthStorage {
     const prefix = NAMES.authPrefix;
@@ -130,7 +145,7 @@ export class DeviceSession {
     };
   }
 
-  private async establish(createKeys: boolean): Promise<ConnectedDevice> {
+  private async establish(createKeys: boolean, allowReset = createKeys): Promise<ConnectedDevice> {
     const { keys, created } = await this.loadOrCreateKeys(createKeys);
     const client = (this.client ??= this.createClient(this.authStorage()));
     // New keys are a new device: never reuse a session that belonged to an older one.
@@ -147,7 +162,15 @@ export class DeviceSession {
       await client.auth.signOut({ scope: 'local' });
       await this.ensureSignedIn(client);
     }
-    await this.rebind(client, deviceId);
+    try {
+      await this.rebind(client, deviceId);
+    } catch (error) {
+      if (!(error instanceof DeviceLostError) || !allowReset) throw error;
+      // Starting, joining, or recovering with a revoked/lost device identity: clear the
+      // stale registration and rotate to fresh device keys instead of failing permanently.
+      await this.clearIdentity();
+      return this.establish(true, false);
+    }
     return { client, keys, deviceId };
   }
 

@@ -175,16 +175,16 @@ export class SharingService {
   }
 
   /** `forMe`: an invite for one of my own devices (§7.6). */
-  async createInvite(forMe = false): Promise<string> {
-    return (await this.sharing()).createInvite({ forMe });
+  createInvite(forMe = false): Promise<string> {
+    return this.queue.run(async () => (await this.sharing()).createInvite({ forMe }));
   }
 
-  async currentInvite(): Promise<CurrentInvite | null> {
-    return (await this.sharing()).currentInvite();
+  currentInvite(): Promise<CurrentInvite | null> {
+    return this.queue.run(async () => (await this.sharing()).currentInvite());
   }
 
-  async checkInvite(): Promise<InviteProgress> {
-    return (await this.sharing()).checkInvite();
+  checkInvite(): Promise<InviteProgress> {
+    return this.queue.run(async () => (await this.sharing()).checkInvite());
   }
 
   approveInvite(): Promise<void> {

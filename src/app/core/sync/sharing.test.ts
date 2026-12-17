@@ -6,10 +6,15 @@ import { newId } from '../persistence/ids';
 import { migrate } from '../persistence/migrations';
 import { RelationshipRepository } from '../persistence/relationship.repository';
 import { SqlJsDriver } from '../persistence/sqljs-driver';
-import { MemorySecureKeyStore } from '../platform/secure-key-store';
-import { DeviceKeysUnavailableError, DeviceSession } from './device-session';
+import {
+  MemorySecureKeyStore,
+  type SecureKeyStore,
+} from '../platform/secure-key-store';
+import { DeviceKeysUnavailableError, DeviceLostError, DeviceSession } from './device-session';
 import { sha256, toBase64, toBytea } from './encoding';
+import { DEVICE_SECRETS, SHARING_SECRETS, spaceKeyName } from './secret-names';
 import { Sharing, SharingEndedError } from './sharing';
+import { MissingSpaceKeyError, SpaceKeys } from './space-keys';
 import { loadSyncCrypto, type SyncCrypto } from './sync-crypto-port';
 import { SyncStore } from './sync-store';
 
@@ -243,5 +248,180 @@ describe('the recovery key, before the server', () => {
     expect(await sharing.status()).toBe('off');
     await expect(sharing.sync()).rejects.toMatchObject({ code: 'joinInProgress' });
     expect(calls).toEqual([]);
+  });
+});
+
+describe('SpaceKeys.load', () => {
+  it('keeps existing keys visible while loading asynchronously and on missing-key failure', async () => {
+    const backing = new MemorySecureKeyStore();
+    const key1 = new Uint8Array(32).fill(1);
+    await backing.set(spaceKeyName(SPACE_ID, 1), toBase64(key1));
+
+    let releaseRead!: () => void;
+    let blockRead = false;
+    const store: SecureKeyStore = {
+      persistent: backing.persistent,
+      get: async (key) => {
+        if (blockRead) {
+          await new Promise<void>((resolve) => {
+            releaseRead = resolve;
+          });
+        }
+        return backing.get(key);
+      },
+      set: (key, value) => backing.set(key, value),
+      remove: (key) => backing.remove(key),
+    };
+
+    const keys = new SpaceKeys(store);
+    await keys.load(SPACE_ID, 1);
+    expect(keys.currentEpoch()).toBe(1);
+    expect(keys.key(1)).toEqual(key1);
+
+    // While a reload for epoch 2 is awaiting SecureKeyStore, epoch 1 remains intact.
+    blockRead = true;
+    const reloading = keys.load(SPACE_ID, 2);
+    expect(keys.currentEpoch()).toBe(1);
+    expect(keys.key(1)).toEqual(key1);
+    releaseRead();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    releaseRead();
+    await expect(reloading).rejects.toBeInstanceOf(MissingSpaceKeyError);
+    expect(keys.currentEpoch()).toBe(1);
+    expect(keys.key(1)).toEqual(key1);
+  });
+});
+
+describe('revoked and failed-recovery device identity cleanup', () => {
+  it('clears device identity when revoked, but keeps it on dissolve or local stopSharingHere', async () => {
+    const { sharing: revokedSharing, secrets: revokedSecrets } = await member({
+      membership: membershipRow(SPACE_ID, true),
+    });
+    await revokedSecrets.set(DEVICE_SECRETS.id, 'old-device');
+    await revokedSecrets.set(DEVICE_SECRETS.keys, '{}');
+    await revokedSecrets.set(DEVICE_SECRETS.secret, 'c2VjcmV0');
+    await revokedSecrets.set(`${DEVICE_SECRETS.authPrefix}session`, 'tok');
+    await expect(revokedSharing.sync()).rejects.toBeInstanceOf(SharingEndedError);
+    expect(await revokedSecrets.get(DEVICE_SECRETS.id)).toBeNull();
+    expect(await revokedSecrets.get(DEVICE_SECRETS.keys)).toBeNull();
+    expect(await revokedSecrets.get(DEVICE_SECRETS.secret)).toBeNull();
+    expect(await revokedSecrets.get(`${DEVICE_SECRETS.authPrefix}session`)).toBeNull();
+
+    const { sharing: dissolvedSharing, secrets: dissolvedSecrets } = await member({
+      membership: membershipRow(null, false),
+    });
+    await dissolvedSecrets.set(DEVICE_SECRETS.id, 'kept-device');
+    await expect(dissolvedSharing.sync()).rejects.toBeInstanceOf(SharingEndedError);
+    expect(await dissolvedSecrets.get(DEVICE_SECRETS.id)).toBe('kept-device');
+
+    const { sharing: localSharing, secrets: localSecrets } = await member({});
+    await localSecrets.set(DEVICE_SECRETS.id, 'solo-device');
+    await localSharing.stopSharingHere();
+    expect(await localSecrets.get(DEVICE_SECRETS.id)).toBe('solo-device');
+  });
+
+  it('rotates to a fresh device identity on connect({ createKeys: true }) after DeviceLostError', async () => {
+    const crypto = await loadSyncCrypto();
+    const secrets = new MemorySecureKeyStore();
+    const oldKeys = crypto.generateDeviceKeys();
+    await secrets.set(
+      DEVICE_SECRETS.keys,
+      JSON.stringify({
+        signPublicKey: toBase64(oldKeys.signPublicKey),
+        signSecretKey: toBase64(oldKeys.signSecretKey),
+        boxPublicKey: toBase64(oldKeys.boxPublicKey),
+        boxSecretKey: toBase64(oldKeys.boxSecretKey),
+      }),
+    );
+    await secrets.set(DEVICE_SECRETS.id, 'revoked-device-id');
+    await secrets.set(DEVICE_SECRETS.secret, toBase64(new Uint8Array(32).fill(5)));
+
+    let signedIn = true;
+    const registered: string[] = [];
+    const session = new DeviceSession(secrets, crypto, 'android', () => {
+      return {
+        auth: {
+          getSession: async () => ({ data: { session: signedIn ? { access_token: 't' } : null } }),
+          signInAnonymously: async () => {
+            signedIn = true;
+            return { error: null };
+          },
+          signOut: async () => {
+            signedIn = false;
+            return { error: null };
+          },
+        },
+        rpc: async (fn: string) => {
+          if (fn === 'current_device_id') return { data: null, error: null };
+          if (fn === 'rebind_device') return { data: null, error: { message: 'not allowed' } };
+          if (fn === 'register_device') {
+            registered.push('new-device-id');
+            return { data: 'new-device-id', error: null };
+          }
+          return { data: null, error: { message: `unexpected ${fn}` } };
+        },
+      } as never;
+    });
+
+    await expect(session.connect()).rejects.toBeInstanceOf(DeviceLostError);
+    expect(await secrets.get(DEVICE_SECRETS.id)).toBe('revoked-device-id');
+
+    const fresh = await session.connect({ createKeys: true });
+    expect(fresh.deviceId).toBe('new-device-id');
+    expect(registered).toEqual(['new-device-id']);
+    expect(await secrets.get(DEVICE_SECRETS.id)).toBe('new-device-id');
+    expect(fresh.keys.signPublicKey).not.toEqual(oldKeys.signPublicKey);
+  });
+
+  it('clears device identity when recover() fails after server-side attachment', async () => {
+    const crypto = await loadSyncCrypto();
+    const driver = await SqlJsDriver.open();
+    await migrate(driver);
+    const clock = new MutableClock('2026-10-23T10:00:00Z', 'Europe/Brussels');
+    const journal = new ChangeJournal(clock);
+    const store = new SyncStore(driver, clock, journal);
+    const profiles = new RelationshipRepository(driver, clock, newId, journal);
+    const secrets = new MemorySecureKeyStore();
+    await secrets.set(DEVICE_SECRETS.id, 'attached-device');
+    await secrets.set(DEVICE_SECRETS.keys, '{}');
+    await secrets.set(DEVICE_SECRETS.secret, 'c2VjcmV0');
+
+    let forgot = 0;
+    const client = {
+      rpc: async (fn: string) => {
+        if (fn === 'recover') {
+          return {
+            data: [{ space_id: SPACE_ID, person_id: newId(), epoch: 1, envelopes: [] }],
+            error: null,
+          };
+        }
+        return { data: null, error: { message: `unexpected ${fn}` } };
+      },
+    };
+    const session = {
+      connect: async () => ({ client, keys: crypto.generateDeviceKeys(), deviceId: 'attached-device' }),
+      forget: async () => {
+        forgot++;
+        await secrets.remove(DEVICE_SECRETS.id);
+        await secrets.remove(DEVICE_SECRETS.keys);
+        await secrets.remove(DEVICE_SECRETS.secret);
+      },
+    } as unknown as DeviceSession;
+
+    const sharing = new Sharing({
+      store,
+      profiles,
+      session,
+      crypto,
+      secrets,
+      defaults: () => ({ calendarTimeZoneId: 'Europe/Brussels' }),
+    });
+
+    const key = crypto.generateRecoveryKey().display;
+    await expect(sharing.recover(key)).rejects.toMatchObject({ code: 'recoveryNotReady' });
+    expect(forgot).toBe(1);
+    expect(await secrets.get(DEVICE_SECRETS.id)).toBeNull();
+    expect(await secrets.get(SHARING_SECRETS.recover)).toBeNull();
+    expect(await store.state()).toBeNull();
   });
 });
