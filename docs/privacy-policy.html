@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Harmonia — Privacy Policy</title>
+    <style>
+      :root {
+        --canvas: #f8f3ed;
+        --surface: #fffcf8;
+        --ink: #2b2024;
+        --muted: #66585e;
+        --berry: #6d243b;
+        --line: #e4d9d1;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --canvas: #171315;
+          --surface: #242023;
+          --ink: #f5eeec;
+          --muted: #b8aab0;
+          --berry: #d88d9c;
+          --line: #393035;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 2rem 1.25rem 4rem;
+        background: var(--canvas);
+        color: var(--ink);
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        line-height: 1.65;
+      }
+      main {
+        max-width: 44rem;
+        margin: 0 auto;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 2.25rem 2rem;
+      }
+      nav {
+        display: flex;
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+        font-size: 0.9rem;
+      }
+      nav a {
+        color: var(--berry);
+        text-decoration: none;
+        font-weight: 600;
+      }
+      nav a:hover {
+        text-decoration: underline;
+      }
+      h1 {
+        margin: 0 0 0.25rem;
+        font-family: Georgia, 'Times New Roman', serif;
+        font-weight: 500;
+        color: var(--berry);
+        font-size: 2rem;
+      }
+      h2 {
+        margin-top: 2rem;
+        font-family: Georgia, 'Times New Roman', serif;
+        font-weight: 500;
+        font-size: 1.3rem;
+        color: var(--berry);
+      }
+      h3 {
+        margin-top: 1.25rem;
+        font-size: 1.02rem;
+      }
+      .meta {
+        margin: 0 0 1.5rem;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      hr {
+        border: 0;
+        border-top: 1px solid var(--line);
+        margin: 2.25rem 0;
+      }
+      ul {
+        padding-left: 1.25rem;
+      }
+      li {
+        margin-bottom: 0.4rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav aria-label="Language">
+        <a href="#en">English</a>
+        <span aria-hidden="true">·</span>
+        <a href="#fr">Français</a>
+        <span aria-hidden="true">·</span>
+        <a href="#nl">Nederlands</a>
+      </nav>
+
+      <section id="en" lang="en">
+        <h1>Harmonia Privacy Policy</h1>
+        <p class="meta">Last updated: December 25, 2026</p>
+
+        <p>
+          Harmonia is a private, offline-first relationship companion app. Your dates, names,
+          notes, memories, and photos are stored exclusively on your device.
+        </p>
+
+        <h3>1. Data We Collect</h3>
+        <p>
+          <strong>None.</strong> Harmonia does not require an account, does not collect or transmit
+          personal data, does not include third-party advertising SDKs, and does not track you
+          across apps or websites.
+        </p>
+
+        <h3>2. On-Device Storage &amp; Backups</h3>
+        <ul>
+          <li>All app data is stored locally in an app-private SQLite database and app-private media folder.</li>
+          <li>Cloud auto-backup is disabled for Harmonia's private data.</li>
+          <li>
+            You can export a local ZIP archive of your data at any time, or permanently erase all
+            app data from <em>Settings › Privacy and data › Delete all data</em>.
+          </li>
+        </ul>
+
+        <h3>3. Widgets &amp; Companion Watch</h3>
+        <p>
+          If you add a home-screen widget or use the Wear OS companion app, Harmonia shares only a
+          minimal snapshot (start date, privacy setting, accent color, and upcoming date info when
+          allowed by your widget privacy setting) locally between the app, its widgets, and your
+          paired watch. No data is sent to any external server.
+        </p>
+
+        <h3>4. Permissions</h3>
+        <ul>
+          <li>
+            <strong>Notifications (optional):</strong> Requested only if you enable date or memory
+            reminders. Notifications are scheduled locally on your device and keep titles hidden by
+            default.
+          </li>
+          <li>
+            <strong>Photos (optional):</strong> Accessed only when you explicitly choose a photo
+            from your system photo picker to attach to your profile, a date, or a memory.
+          </li>
+          <li>
+            <strong>Run at startup (RECEIVE_BOOT_COMPLETED):</strong> Used locally to re-arm
+            scheduled reminders and refresh widgets after your phone restarts.
+          </li>
+        </ul>
+
+        <h3>5. Children's Privacy</h3>
+        <p>Harmonia is not directed at children under 13 and does not collect personal information from anyone.</p>
+
+        <h3>6. Contact</h3>
+        <p>
+          If you have questions about this privacy policy, contact:
+          <strong>[support@yourdomain.com]</strong>.
+        </p>
+      </section>
+
+      <hr />
+
+      <section id="fr" lang="fr">
+        <h2>Politique de confidentialité — Harmonia</h2>
+        <p class="meta">Dernière mise à jour : 25 décembre 2026</p>
+
+        <p>
+          Harmonia est une application privée fonctionnant hors ligne. Vos dates, prénoms, notes,
+          souvenirs et photos sont stockés exclusivement sur votre appareil.
+        </p>
+        <ul>
+          <li>
+            <strong>Données collectées :</strong> aucune. Pas de compte, pas de publicité, pas de
+            suivi, pas d'envoi vers un serveur externe.
+          </li>
+          <li>
+            <strong>Stockage local :</strong> vos données restent dans le stockage privé de
+            l'application (la sauvegarde cloud automatique est désactivée). Vous pouvez exporter
+            toutes vos données en ZIP ou tout supprimer depuis
+            <em>Réglages › Confidentialité et données › Supprimer toutes les données</em>.
+          </li>
+          <li>
+            <strong>Widgets et montre :</strong> seul un instantané minimal est partagé localement
+            avec vos widgets et votre montre associée, selon votre réglage de confidentialité.
+          </li>
+          <li>
+            <strong>Autorisations :</strong> les notifications (facultatives) servent uniquement aux
+            rappels locaux ; les photos sont accédées uniquement lorsque vous en sélectionnez une ;
+            le démarrage système sert à reprogrammer vos rappels et rafraîchir les widgets après un
+            redémarrage.
+          </li>
+          <li><strong>Contact :</strong> [support@yourdomain.com]</li>
+        </ul>
+      </section>
+
+      <hr />
+
+      <section id="nl" lang="nl">
+        <h2>Privacybeleid — Harmonia</h2>
+        <p class="meta">Laatst bijgewerkt: 25 december 2026</p>
+
+        <p>
+          Harmonia is een privé-app die offline werkt. Je datums, namen, notities, herinneringen en
+          foto's worden uitsluitend op je eigen toestel opgeslagen.
+        </p>
+        <ul>
+          <li>
+            <strong>Verzamelde gegevens:</strong> geen. Geen account, geen advertenties, geen
+            tracking en geen verzending naar externe servers.
+          </li>
+          <li>
+            <strong>Lokale opslag:</strong> alle gegevens blijven in de privéopslag van de app
+            (automatische cloudback-up staat uit). Je kunt op elk moment alles exporteren als ZIP of
+            definitief wissen via
+            <em>Instellingen › Privacy en gegevens › Alle gegevens verwijderen</em>.
+          </li>
+          <li>
+            <strong>Widgets en horloge:</strong> alleen een minimale momentopname wordt lokaal
+            gedeeld met je widgets en gekoppelde horloge, volgens je privacy-instelling.
+          </li>
+          <li>
+            <strong>Machtigingen:</strong> meldingen (optioneel) worden alleen gebruikt voor lokale
+            herinneringen; foto's worden alleen gelezen wanneer je ze zelf kiest; opstarten na
+            herstart herstelt lokale herinneringen en widgets.
+          </li>
+          <li><strong>Contact:</strong> [support@yourdomain.com]</li>
+        </ul>
+      </section>
+    </main>
+  </body>
+</html>
