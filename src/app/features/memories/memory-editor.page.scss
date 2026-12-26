@@ -18,7 +18,7 @@
 .remove {
   position: absolute;
   top: 0;
-  right: 0;
+  inset-inline-end: 0;
   display: grid;
   place-items: center;
   width: var(--hm-tap);
@@ -26,7 +26,7 @@
   padding: 6px;
   border: 0;
   background: transparent;
-  color: var(--hm-canvas);
+  color: var(--hm-overlay-ink);
   font-size: 18px;
   cursor: pointer;
 
@@ -35,7 +35,7 @@
     height: 30px;
     padding: 6px;
     border-radius: 50%;
-    background: color-mix(in srgb, var(--hm-ink) 72%, transparent);
+    background: var(--hm-overlay-bg);
   }
 }
 

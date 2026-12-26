@@ -31,19 +31,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Harmonia never saves to your photo library without your action."
+            "value": "Harmonia only saves to your photo library when you choose to."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Harmonia n’enregistre jamais rien dans votre photothèque sans votre action."
+            "value": "Harmonia n’enregistre dans votre photothèque que lorsque vous le choisissez."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Harmonia bewaart nooit iets in je fotobibliotheek zonder dat je dat zelf doet."
+            "value": "Harmonia bewaart alleen foto’s in je fotobibliotheek wanneer jij daarvoor kiest."
           }
         }
       }
@@ -54,19 +54,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Harmonia only opens the camera when you choose to: to take a photo for a memory, or to scan an invite code."
+            "value": "Harmonia only opens the camera when you choose to take a photo for a memory."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Harmonia n’ouvre l’appareil photo que si vous le choisissez : pour prendre une photo pour un souvenir, ou scanner un code d’invitation."
+            "value": "Harmonia n’ouvre l’appareil photo que lorsque vous choisissez de prendre une photo pour un souvenir."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Harmonia opent de camera alleen als je daarvoor kiest: om een foto te maken voor een herinnering, of om een uitnodigingscode te scannen."
+            "value": "Harmonia opent de camera alleen wanneer je kiest om een foto te maken voor een herinnering."
           }
         }
       }

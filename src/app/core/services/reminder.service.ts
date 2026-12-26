@@ -1,4 +1,4 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 
 import { planReminders, type PlannedNotification } from '../domain/reminder-planner';
 import { reconcileReminders, type ReconcileReport } from '../domain/reminder-reconciler';
@@ -25,8 +25,6 @@ export class ReminderService {
 
   readonly permission = signal<NotificationPermission>('prompt');
   readonly lastReport = signal<ReconcileReport | null>(null);
-  readonly available = computed(() => this.permission() !== 'unavailable');
-  readonly hasEnabledRules = computed(() => this.store.rules().some((r) => r.isEnabled));
 
   async refreshPermission(): Promise<NotificationPermission> {
     const permission = await this.port.checkPermission();

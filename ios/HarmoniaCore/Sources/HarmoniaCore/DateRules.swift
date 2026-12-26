@@ -133,9 +133,16 @@ public enum DateRules {
     }
 
     /// The next local midnight in `zone` after `now` — when the day count changes.
+    /// Computes tomorrow's calendar date explicitly so spring-forward midnight DST transitions
+    /// (e.g. America/Santiago 00:00 -> 01:00) do not drift subsequent days by +1 hour.
     public static func nextDayBoundary(after now: Date, in zone: TimeZone) -> Date {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = zone
+        let tomorrow = LocalDate.today(in: zone, at: now).addingDays(1)
+        let noonComponents = DateComponents(year: tomorrow.year, month: tomorrow.month, day: tomorrow.day, hour: 12)
+        if let noon = calendar.date(from: noonComponents) {
+            return calendar.startOfDay(for: noon)
+        }
         let start = calendar.startOfDay(for: now)
         return calendar.date(byAdding: .day, value: 1, to: start)!
     }

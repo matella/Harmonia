@@ -23,14 +23,16 @@
         @if (p.photoPath) {
           <hm-photo-frame class="hero__photo" shape="arch" ratio="5 / 4" [path]="p.photoPath" [alt]="'home.photoAlt' | t" />
         }
-        <div class="hero__top">
-          @if (!p.photoPath) {
-            <hm-emblem [size]="30" />
-          }
-          @if (p.displayName) {
-            <p class="greeting">{{ 'home.greeting' | t: { name: p.displayName } }}</p>
-          }
-        </div>
+        @if (!p.photoPath || p.displayName) {
+          <div class="hero__top">
+            @if (!p.photoPath) {
+              <hm-emblem [size]="30" />
+            }
+            @if (p.displayName) {
+              <p class="greeting">{{ 'home.greeting' | t: { name: p.displayName } }}</p>
+            }
+          </div>
+        }
 
         <hm-counter [counter]="store.counter()" [format]="format()" (cycle)="cycleFormat()" />
 

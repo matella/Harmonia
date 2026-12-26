@@ -49,18 +49,9 @@ export function toPlainTime(value: LocalTime): Temporal.PlainTime {
   return Temporal.PlainTime.from(value, { overflow: 'reject' });
 }
 
-export function toIsoDate(date: Temporal.PlainDate): IsoDate {
-  return date.toString();
-}
-
 /** The current calendar date in the given zone. */
 export function todayIn(clock: Clock, timeZoneId: string): Temporal.PlainDate {
   return clock.now().toZonedDateTimeISO(timeZoneId).toPlainDate();
-}
-
-export function compareIsoDates(a: IsoDate, b: IsoDate): number {
-  // ISO dates with 4-digit years sort lexicographically.
-  return a < b ? -1 : a > b ? 1 : 0;
 }
 
 export function daysBetween(from: Temporal.PlainDate, to: Temporal.PlainDate): number {

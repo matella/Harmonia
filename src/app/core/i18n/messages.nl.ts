@@ -16,9 +16,6 @@ export const NL: EnCatalog = {
   'unit.month': { one: 'maand', other: 'maanden' },
   'unit.week': { one: 'week', other: 'weken' },
   'unit.day': { one: 'dag', other: 'dagen' },
-  'unit.hour': { one: 'uur', other: 'uur' },
-  'unit.minute': { one: 'minuut', other: 'minuten' },
-  'unit.second': { one: 'seconde', other: 'seconden' },
 
   // Quantity phrases
   'phrase.years': { one: '{count} jaar', other: '{count} jaar' },
@@ -33,12 +30,8 @@ export const NL: EnCatalog = {
   'counter.togetherFor': 'Al zo lang samen',
   'counter.daysTogether': { one: '{count} dag samen', other: '{count} dagen samen' },
   'counter.firstDay': 'Jullie eerste dag samen',
-  'counter.firstDayHint': 'Elk verhaal begint ergens.',
   'counter.togetherSince': 'Samen sinds {date}',
-  'counter.notStarted': { one: 'Begint morgen', other: 'Begint over {count} dagen' },
-  'counter.preciseLabel': 'Precies',
   'counter.preciseUnavailable': 'Voeg een begintijd toe aan je profiel om de exacte tijd samen te zien.',
-  'counter.openDetail': 'Details van de teller openen',
   'counter.accessible': 'Al {duration} samen. {days}.',
 
   // Relative day phrases
@@ -47,8 +40,6 @@ export const NL: EnCatalog = {
   'relative.yesterday': 'Gisteren',
   'relative.inDays': { one: 'over {count} dag', other: 'over {count} dagen' },
   'relative.daysAgo': { one: '{count} dag geleden', other: '{count} dagen geleden' },
-  'relative.yearsAgo': { one: '{count} jaar geleden', other: '{count} jaar geleden' },
-  'relative.countdownShort': { other: '{count} d' },
 
   // Notifications
   'notification.title': 'Harmonia',
@@ -98,16 +89,9 @@ export const NL: EnCatalog = {
   'common.skip': 'Overslaan',
   'common.continue': 'Doorgaan',
   'common.optional': '(optioneel)',
-  'common.change': 'Wijzigen',
-  'common.remove': 'Verwijderen',
   'common.clear': 'Wissen',
-  'common.add': 'Toevoegen',
-  'common.close': 'Sluiten',
   'common.chooseDate': 'Kies een datum',
   'common.chooseTime': 'Kies een tijd',
-  'common.noTime': 'Geen tijd',
-  'common.settings': 'Instellingen',
-  'common.more': 'Meer acties',
   'common.pullToRefresh': 'Trek om te synchroniseren',
 
   // Validation
@@ -183,8 +167,8 @@ export const NL: EnCatalog = {
   'home.nextMoment': 'Jullie volgende moment',
   'home.story': 'Jullie verhaal',
   'home.viewAll': 'Alles bekijken',
-  'home.noUpcomingTitle': 'Nog niets in het vooruitzicht',
-  'home.noUpcomingBody': 'Voeg een jubileum, een reis of een andere datum toe die voor jullie telt.',
+  'home.noUpcomingTitle': 'Geen komende datums',
+  'home.noUpcomingBody': 'Voeg een jubileum, een reis of een andere datum toe.',
   'home.addDate': 'Een belangrijke datum toevoegen',
   'home.add': 'Toevoegen aan jullie verhaal',
   'home.addMilestone': 'Een belangrijke datum',
@@ -248,9 +232,9 @@ export const NL: EnCatalog = {
   'dates.annual': 'Elk jaar',
   'dates.showPast': { one: '{count} voorbije datum tonen', other: '{count} voorbije datums tonen' },
   'dates.hidePast': 'Voorbije datums verbergen',
-  'dates.emptyTitle': 'Hier komen jullie datums',
-  'dates.emptyBody': 'Jubilea, eerste keren, plannen om naar uit te kijken — voeg toe wat voor jullie telt.',
-  'dates.emptyFilter': 'Geen datums voor deze filter.',
+  'dates.emptyTitle': 'Nog geen datums',
+  'dates.emptyBody': 'Voeg jubilea, eerste keren of plannen toe.',
+  'dates.emptyFilter': 'Geen datums voor dit filter.',
 
   // Timeline tab
   'timeline.title': 'Tijdlijn',
@@ -258,11 +242,10 @@ export const NL: EnCatalog = {
   'timeline.newestFirst': 'Nieuwste eerst',
   'timeline.order': 'Volgorde',
   'timeline.jumpLatest': 'Naar het nieuwste',
-  'timeline.jumpStart': 'Terug naar het begin',
   'timeline.beginning': 'Het begin',
   'timeline.beginningBody': 'Hier begon jullie verhaal.',
   'timeline.today': 'Vandaag',
-  'timeline.emptyTitle': 'Jullie tijdlijn wacht',
+  'timeline.emptyTitle': 'Nog niets op jullie tijdlijn',
   'timeline.emptyBody': 'Belangrijke datums en herinneringen verschijnen hier in de volgorde waarin ze gebeurden.',
   'timeline.memory': 'Herinnering',
   'timeline.photos': { one: '{count} foto', other: '{count} foto’s' },
@@ -291,7 +274,7 @@ export const NL: EnCatalog = {
   'milestone.remindersHint': 'Uit tot je ze aanzet. Meldingen blijven op dit toestel.',
   'milestone.reminderTime': 'Tijd van de melding',
   'milestone.revealTitle': 'Titel tonen in meldingen',
-  'milestone.revealTitleHint': 'Staat dit uit, dan zeggen meldingen alleen ‘Er komt een bijzondere datum aan’.',
+  'milestone.revealTitleHint': 'Staat dit uit, dan zeggen meldingen ‘Morgen is een bijzondere datum’ zonder de titel.',
   'milestone.saved': 'Datum opgeslagen',
   'milestone.saveFailed': 'Deze datum kon niet worden opgeslagen. Probeer het opnieuw.',
   'milestone.deleted': 'Datum verplaatst naar Recent verwijderd',
@@ -300,7 +283,6 @@ export const NL: EnCatalog = {
   'milestone.unpin': 'Losmaken van Start',
   'milestone.addMemory': 'Herinnering toevoegen',
   'milestone.memories': 'Herinneringen',
-  'milestone.nextOccurrence': 'Volgende',
   'milestone.originalDate': 'Oorspronkelijke datum',
   'milestone.reminders': 'Meldingen',
   'milestone.noReminders': 'Geen meldingen',
@@ -319,14 +301,13 @@ export const NL: EnCatalog = {
   'reminder.custom': 'Anders',
   'reminder.customLabel': 'Dagen ervoor',
   'reminder.addCustom': 'Toevoegen',
-  'reminder.removeOffset': 'Melding verwijderen: {label}',
 
   // Memories
   'memories.title': 'Herinneringen',
   'memories.add': 'Herinnering toevoegen',
-  'memories.emptyTitle': 'Bewaar de kleine dingen',
-  'memories.emptyBody': 'Een notitie, een foto, een moment dat je nooit wilt vergeten. Herinneringen blijven privé op dit toestel.',
-  'memories.emptyBodyShared': 'Een notitie, een foto, een moment dat je nooit wilt vergeten. Herinneringen worden alleen met je partner gedeeld, end-to-end versleuteld.',
+  'memories.emptyTitle': 'Nog geen herinneringen',
+  'memories.emptyBody': 'Bewaar een notitie of foto van een moment dat je wilt onthouden. Herinneringen blijven privé op dit toestel.',
+  'memories.emptyBodyShared': 'Bewaar een notitie of foto van een moment dat je wilt onthouden. Herinneringen worden alleen met je partner gedeeld, end-to-end versleuteld.',
   'memory.newTitle': 'Nieuwe herinnering',
   'memory.editTitle': 'Herinnering bewerken',
   'memory.titleLabel': 'Titel',
@@ -345,7 +326,7 @@ export const NL: EnCatalog = {
   'memory.deleted': 'Herinnering verplaatst naar Recent verwijderd',
   'memory.notFound': 'Deze herinnering bestaat niet meer.',
   'memory.deleteTitle': 'Deze herinnering verwijderen?',
-  'memory.deleteBody': 'Ze gaat 30 dagen naar Recent verwijderd, met de foto’s.',
+  'memory.deleteBody': 'Die gaat 30 dagen naar Recent verwijderd, met de foto’s.',
   'memory.untitled': 'Een herinnering',
   'memory.processing': 'Foto’s voorbereiden…',
   'memory.photoFailed': 'Een foto kon niet worden toegevoegd. Probeer een andere.',
@@ -378,7 +359,6 @@ export const NL: EnCatalog = {
   // Settings
   'settings.title': 'Instellingen',
   'settings.profile': 'Relatieprofiel',
-  'settings.profileHint': 'Begindatum, naam en foto',
   'settings.appearance': 'Weergave',
   'settings.appearanceHint': 'Thema, taal, teller en mijlpalen',
   'settings.reminders': 'Meldingen',
@@ -410,8 +390,6 @@ export const NL: EnCatalog = {
   // Partner sharing
   'settings.sharing': 'Delen met je partner',
   'settings.sharingHint': 'Jullie zien allebei dezelfde datums',
-  'settings.sharingOn': 'Gedeeld met {name}',
-  'settings.sharingOnNoName': 'Delen staat aan',
   'sharing.title': 'Delen met je partner',
   'sharing.intro': 'Nodig je partner uit, zodat jullie allebei dezelfde begindatum, namen en datums zien. Wat je deelt is end-to-end versleuteld: de deelserver kan het niet lezen.',
   'sharing.whatShared': 'Je partner ziet je profiel, je datums en je herinneringen met hun foto’s en kan ze bewerken, en jij ziet die van je partner. Als een van jullie vertrekt, houden jullie allebei een volledige kopie.',
@@ -447,7 +425,6 @@ export const NL: EnCatalog = {
   'sharing.declined': 'Uitnodiging geweigerd',
   'sharing.approved': 'Geaccepteerd. De datums van je partner komen binnen zodra de telefoon van je partner klaar is met meedoen.',
   'sharing.inviteGone': 'Deze uitnodiging is niet meer geldig. Maak een nieuwe.',
-  'sharing.newInvite': 'Nieuwe uitnodiging maken',
   'sharing.joinTitle': 'Meedoen met je partner',
   'sharing.codeField': 'Uitnodigingscode',
   'sharing.codeFieldHint': 'Plak de code die je partner je heeft gestuurd, of die op je andere toestel staat.',
@@ -512,7 +489,7 @@ export const NL: EnCatalog = {
   'sharing.error.nameRequired': 'Vul je naam in (maximaal 60 tekens).',
   'sharing.error.invalidCode': 'Dit lijkt geen uitnodigingscode. Plak de hele code, die met H1. begint.',
   'sharing.error.inviteUnavailable': 'Deze uitnodiging kan niet worden gebruikt: hij is al gebruikt, geweigerd of verlopen. Vraag je partner om een nieuwe.',
-  'sharing.error.alreadyInSpace': 'Dit toestel hoort nog bij een eerdere gedeelde ruimte en kan daarom nog niet bij een andere.',
+  'sharing.error.alreadyInSpace': 'Dit toestel hoort nog bij een eerdere gedeelde ruimte en kan nog niet meedoen met een andere.',
   'sharing.error.network': 'Harmonia kon de deelserver niet bereiken. Controleer je verbinding en probeer het opnieuw.',
   'sharing.error.generic': 'Er ging iets mis. Probeer het opnieuw.',
   'sharing.recover': 'Herstellen met je herstelsleutel',
@@ -553,13 +530,12 @@ export const NL: EnCatalog = {
   'sharing.error.noRecoveryKey': 'Die sleutel staat niet meer op het scherm. Maak een nieuwe.',
   'sharing.error.recoveryNotReady': 'Je gedeelde ruimte is nog niet klaar om te herstellen. Probeer het opnieuw nadat je partner Harmonia heeft geopend.',
   'sharing.error.olderKeysMissing': 'Een deel van de gedeelde geschiedenis ontbreekt op dit toestel, dus het kan geen herstelsleutel maken. Probeer het vanaf een ander toestel van jou.',
-  'settings.saved': 'Opgeslagen',
   'settings.saveFailed': 'Deze instelling kon niet worden opgeslagen. Probeer het opnieuw.',
 
   // Profile editor
   'profile.title': 'Relatieprofiel',
   'profile.startDateHint':
-    'Als je de begindatum wijzigt, worden alle duren opnieuw berekend. Je andere datums blijven zoals ze zijn.',
+    'Als je de begindatum wijzigt, wordt elke telling opnieuw berekend. Je andere datums blijven zoals ze zijn.',
   'profile.labelLabel': 'Hoe je het noemt',
   'profile.labelPlaceholder': 'Bijvoorbeeld Samen, Getrouwd, Wij',
   'profile.timeZoneLabel': 'Tijdzone voor het tellen',
@@ -620,7 +596,7 @@ export const NL: EnCatalog = {
   'reminders.togetherHint':
     'Gebruikt je standaardtijd en -meldingen. De tekst blijft discreet, tenzij titels van datums worden getoond.',
   'reminders.memories': 'Herinner me aan herinneringen',
-  'reminders.memoriesHint': 'Op de verjaardag van een herinnering, hoogstens één keer per week. Gebruikt je standaardtijd. De tekst blijft discreet tenzij titels getoond worden.',
+  'reminders.memoriesHint': 'Op de datum van een herinnering, hoogstens één keer per week. Gebruikt je standaardtijd. De tekst blijft discreet tenzij titels getoond worden.',
   'reminders.partnerDates': 'Herinner me aan datums die mijn partner toevoegt',
   'reminders.partnerDatesHint': 'Past je standaardmeldingen toe op nieuwe datums die je partner toevoegt in een gedeelde ruimte.',
   'home.onThisDay': 'Op deze dag',
@@ -640,8 +616,8 @@ export const NL: EnCatalog = {
   'reminders.recheckHint': 'Vergelijkt je meldingen met wat het systeem heeft gepland en herstelt eventuele verschillen.',
   'reminders.recheckOk': {
     zero: 'Meldingen gecontroleerd. Er zijn er geen gepland.',
-    one: 'Meldingen gecontroleerd. {count} is gepland.',
-    other: 'Meldingen gecontroleerd. {count} zijn gepland.',
+    one: 'Meldingen gecontroleerd. {count} melding gepland.',
+    other: 'Meldingen gecontroleerd. {count} meldingen gepland.',
   },
   'reminders.recheckRepaired': 'Meldingen hersteld. {scheduled} gepland, {removed} verwijderd.',
   'reminders.recheckDenied':
@@ -666,8 +642,14 @@ export const NL: EnCatalog = {
   'widgets.preview': 'Voorbeeld',
   'widgets.previewSmall': 'Voorbeeld van de kleine widget',
   'widgets.previewMedium': 'Voorbeeld van de middelgrote widget',
+  'widgets.previewCountdown': 'Voorbeeld van de aftelwidget',
+  'widgets.countdownTitle': 'Volgende datum',
+  'widgets.noUpcoming': 'Geen komende datums',
+  'widgets.addToHome': 'Toevoegen aan startscherm',
+  'widgets.pinSent': 'Widget klaar om op je startscherm te zetten.',
+  'widgets.pinUnsupported': 'Houd je startscherm ingedrukt om deze widget toe te voegen.',
   'widgets.howTo':
-    'Houd een lege plek op je beginscherm ingedrukt en kies Harmonia om een widget toe te voegen. Widgets worden bijgewerkt als je hier iets wijzigt en minstens één keer per dag; het systeem bepaalt het exacte moment.',
+    'Houd een lege plek op je startscherm ingedrukt en kies Harmonia om een widget toe te voegen. Widgets worden bijgewerkt als je hier iets wijzigt en minstens één keer per dag; het systeem bepaalt het exacte moment.',
   'widgets.watchNote': 'Complicaties op Apple Watch en Wear OS volgen dezelfde privacykeuze.',
   'widgets.daysLabel': { one: 'dag', other: 'dagen' },
   'widgets.nextIn': { one: 'over {count} dag', other: 'over {count} dagen' },
@@ -677,11 +659,11 @@ export const NL: EnCatalog = {
   // Privacy & data
   'privacy.title': 'Privacy en gegevens',
   'privacy.statement':
-    'Alles wat je aan Harmonia toevoegt — datums, notities en foto’s — wordt alleen op dit toestel bewaard. Geen account, geen synchronisatie en geen tracking. Niets verlaat je toestel, tenzij je het zelf exporteert.',
+    'Je datums, notities en foto’s blijven op dit toestel. Geen account en geen tracking. Niets verlaat je telefoon, tenzij je het zelf exporteert.',
   'privacy.statementWithUsage':
-    'Alles wat je aan Harmonia toevoegt — datums, notities en foto’s — wordt alleen op dit toestel bewaard. Geen account en geen synchronisatie. Anoniem gebruik delen staat uit tot je het hieronder aanzet, en het bevat nooit iets wat je schrijft of bewaart.',
-  'privacy.statementSharing': 'Alles wat je aan Harmonia toevoegt — datums, notities en foto’s — wordt op dit toestel bewaard. Zolang je met je partner deelt, gaan je profiel, datums en herinneringen, met foto’s, ook via de deelserver naar diens toestellen, end-to-end versleuteld: de server kan ze niet lezen. Er is geen tracking.',
-  'privacy.statementSharingWithUsage': 'Alles wat je aan Harmonia toevoegt — datums, notities en foto’s — wordt op dit toestel bewaard. Zolang je met je partner deelt, gaan je profiel, datums en herinneringen, met foto’s, ook via de deelserver naar diens toestellen, end-to-end versleuteld: de server kan ze niet lezen. Anoniem gebruik delen staat uit tenzij je het hieronder aanzet, en bevat nooit iets wat je schrijft of bewaart.',
+    'Je datums, notities en foto’s blijven op dit toestel. Geen account. Anoniem gebruik delen staat uit tot je het hieronder aanzet, en bevat nooit iets wat je schrijft of bewaart.',
+  'privacy.statementSharing': 'Je datums, notities en foto’s worden op dit toestel bewaard. Zolang je met je partner deelt, gaan je profiel, datums en herinneringen (met foto’s) ook via de deelserver naar diens toestellen, end-to-end versleuteld: de server kan ze niet lezen. Geen tracking.',
+  'privacy.statementSharingWithUsage': 'Je datums, notities en foto’s worden op dit toestel bewaard. Zolang je met je partner deelt, gaan je profiel, datums en herinneringen (met foto’s) ook via de deelserver naar diens toestellen, end-to-end versleuteld: de server kan ze niet lezen. Anoniem gebruik delen staat uit tenzij je het hieronder aanzet, en bevat nooit iets wat je schrijft of bewaart.',
   'privacy.export': 'Je gegevens exporteren',
   'privacy.exportHint': 'Maakt een ZIP-bestand met je datums, herinneringen, instellingen en foto’s dat je kunt bewaren of delen.',
   'backup.title': 'Bewaar een kopie van je herinneringen',
@@ -706,7 +688,7 @@ export const NL: EnCatalog = {
   'privacy.deleteConfirm': 'Alles verwijderen',
   'privacy.deleteDone': 'Alle gegevens zijn verwijderd.',
   'privacy.deletePartial': 'Je gegevens zijn verwijderd. Sommige meldingen of widgets hebben misschien even nodig om te verdwijnen.',
-  'privacy.deleteSharingOffline': 'Je gegevens zijn van dit toestel verwijderd. Het kon niet uit de gedeelde ruimte worden gehaald omdat de deelserver niet bereikbaar was; de deelsleutels zijn verwijderd, dus het kan niets meer lezen.',
+  'privacy.deleteSharingOffline': 'Je gegevens zijn van dit toestel verwijderd. Dit toestel kon niet uit de gedeelde ruimte worden gehaald omdat de deelserver niet bereikbaar was; de deelsleutels zijn gewist, dus het kan niets meer lezen.',
   'privacy.deleteFailed': 'Je gegevens konden niet worden verwijderd. Probeer het opnieuw.',
 
   // Anonymous usage (opt-in; shown only when a destination is configured)
@@ -723,7 +705,7 @@ export const NL: EnCatalog = {
   // About
   'about.title': 'Over Harmonia',
   'about.version': 'Versie {version}',
-  'about.body': 'Harmonia is een privé-metgezel voor de tijd die jullie delen. Het werkt offline en vraagt nooit om een account.',
+  'about.body': 'Harmonia is een privé-app voor jullie tijd samen. Alles werkt offline en zonder account.',
   'about.licenses': 'Dankwoord',
   'about.fonts': 'Lettertypen Fraunces en DM Sans, gelicentieerd onder de SIL Open Font License 1.1.',
   'about.libraries':

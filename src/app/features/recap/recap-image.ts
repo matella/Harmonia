@@ -7,8 +7,8 @@ import { photoCells, type GridRect as Rect } from '../../core/domain/photo-grid'
  * or dates are drawn.
  */
 
-export const RECAP_IMAGE_WIDTH = 1080;
-export const RECAP_IMAGE_HEIGHT = 1350;
+const RECAP_IMAGE_WIDTH = 1080;
+const RECAP_IMAGE_HEIGHT = 1350;
 
 const PAD = 80;
 
@@ -24,8 +24,8 @@ export interface RecapImageText {
 export async function renderRecapImage(text: RecapImageText, photoUrls: readonly string[]): Promise<Blob> {
   const css = getComputedStyle(document.documentElement);
   const color = (name: string) => css.getPropertyValue(name).trim();
-  const display = '"Fraunces Variable", "Fraunces", Georgia, serif';
-  const ui = '"DM Sans", system-ui, sans-serif';
+  const display = color('--hm-font-display') || '"Fraunces Variable", "Fraunces", Georgia, serif';
+  const ui = color('--hm-font-ui') || '"DM Sans", system-ui, sans-serif';
   await Promise.all([
     document.fonts.load(`600 100px ${display}`),
     document.fonts.load(`italic 500 76px ${display}`),

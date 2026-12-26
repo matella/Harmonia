@@ -16,7 +16,6 @@ import { compareMilestonesSameDay, type OccurrenceStatus } from '../../core/doma
 import { daysBetween, toPlainDate } from '../../core/domain/local-date';
 import type { Memory, Milestone } from '../../core/domain/models';
 import { Temporal } from '../../core/domain/temporal';
-import { I18nService } from '../../core/services/i18n.service';
 import { SettingsService } from '../../core/services/settings.service';
 import { SharingService } from '../../core/services/sharing.service';
 import { AppStore } from '../../core/state/app-store';
@@ -61,7 +60,6 @@ const KIND_ORDER: Record<Entry['kind'], number> = { start: 0, milestone: 1, memo
 })
 export class TimelinePage implements OnInit {
   protected readonly store = inject(AppStore);
-  protected readonly t = inject(I18nService).translator;
   protected readonly sharing = inject(SharingService);
   private readonly settings = inject(SettingsService);
   private readonly router = inject(Router);

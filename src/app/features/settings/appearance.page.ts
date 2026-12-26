@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { IonContent, IonToggle } from '@ionic/angular';
 
 import type {
@@ -25,14 +25,14 @@ import { SettingsHeaderComponent } from './settings-header.component';
     <hm-settings-header [title]="'appearance.title' | t" />
     <ion-content>
       <div class="hm-page">
-        <section class="hm-section first">
+        <section class="hm-section hm-section--first">
           <h2 class="hm-section__title">{{ 'appearance.theme' | t }}</h2>
-          <hm-choice-list [label]="'appearance.theme' | t" [choices]="themes()" [value]="settings().theme" (changed)="save({ theme: $event })" />
+          <hm-choice-list [label]="'appearance.theme' | t" [choices]="themes" [value]="settings().theme" (changed)="save({ theme: $event })" />
         </section>
         <section class="hm-section">
           <h2 class="hm-section__title">{{ 'appearance.accent' | t }}</h2>
           <div class="swatches" role="radiogroup" [attr.aria-label]="'appearance.accent' | t">
-            @for (a of accents(); track a.value) {
+            @for (a of accents; track a.value) {
               <button
                 type="button"
                 role="radio"
@@ -50,7 +50,7 @@ import { SettingsHeaderComponent } from './settings-header.component';
           <h2 class="hm-section__title">{{ 'appearance.counter' | t }}</h2>
           <hm-choice-list
             [label]="'appearance.counter' | t"
-            [choices]="formats()"
+            [choices]="formats"
             [value]="settings().counterFormat"
             (changed)="save({ counterFormat: $event })"
           />
@@ -60,7 +60,7 @@ import { SettingsHeaderComponent } from './settings-header.component';
           <p class="hm-section__hint">{{ 'appearance.togetherHint' | t }}</p>
           <hm-choice-list
             [label]="'appearance.together' | t"
-            [choices]="togetherMonths()"
+            [choices]="togetherMonths"
             [value]="settings().togetherMonths"
             (changed)="save({ togetherMonths: $event })"
           />
@@ -75,20 +75,17 @@ import { SettingsHeaderComponent } from './settings-header.component';
         <section class="hm-section">
           <h2 class="hm-section__title">{{ 'appearance.language' | t }}</h2>
           <p class="hm-section__hint">{{ 'appearance.languageHint' | t }}</p>
-          <hm-choice-list [label]="'appearance.language' | t" [choices]="languages()" [value]="settings().language" (changed)="setLanguage($event)" />
+          <hm-choice-list [label]="'appearance.language' | t" [choices]="languages" [value]="settings().language" (changed)="setLanguage($event)" />
         </section>
         <section class="hm-section">
           <h2 class="hm-section__title">{{ 'appearance.leap' | t }}</h2>
           <p class="hm-section__hint">{{ 'appearance.leapHint' | t }}</p>
-          <hm-choice-list [label]="'appearance.leap' | t" [choices]="leap()" [value]="settings().leapDayPolicy" (changed)="save({ leapDayPolicy: $event })" />
+          <hm-choice-list [label]="'appearance.leap' | t" [choices]="leap" [value]="settings().leapDayPolicy" (changed)="save({ leapDayPolicy: $event })" />
         </section>
       </div>
     </ion-content>
   `,
   styles: `
-    .first {
-      margin-top: var(--hm-space-4);
-    }
     .swatches {
       display: flex;
       gap: var(--hm-space-3);
@@ -131,36 +128,36 @@ export class AppearancePage {
 
   protected readonly settings = this.store.settings;
 
-  protected readonly themes = computed<Choice<ThemePreference>[]>(() => [
+  protected readonly themes: Choice<ThemePreference>[] = [
     { value: 'system', label: this.t.t('appearance.theme.system') },
     { value: 'light', label: this.t.t('appearance.theme.light') },
     { value: 'dark', label: this.t.t('appearance.theme.dark') },
-  ]);
-  protected readonly accents = computed<Choice<AccentPreset>[]>(() => [
+  ];
+  protected readonly accents: Choice<AccentPreset>[] = [
     { value: 'berry', label: this.t.t('appearance.accent.berry') },
     { value: 'sage', label: this.t.t('appearance.accent.sage') },
-  ]);
-  protected readonly formats = computed<Choice<CounterFormat>[]>(() => [
+  ];
+  protected readonly formats: Choice<CounterFormat>[] = [
     { value: 'calendar', label: this.t.t('appearance.counter.calendar') },
     { value: 'days', label: this.t.t('appearance.counter.days') },
     { value: 'weeks', label: this.t.t('appearance.counter.weeks') },
-  ]);
-  protected readonly leap = computed<Choice<LeapDayPolicy>[]>(() => [
+  ];
+  protected readonly leap: Choice<LeapDayPolicy>[] = [
     { value: 'feb28', label: this.t.t('appearance.leap.feb28') },
     { value: 'mar1', label: this.t.t('appearance.leap.mar1') },
-  ]);
+  ];
 
-  protected readonly togetherMonths = computed<Choice<TogetherMonthsMode>[]>(() => [
+  protected readonly togetherMonths: Choice<TogetherMonthsMode>[] = [
     { value: 'key', label: this.t.t('appearance.together.key'), hint: this.t.t('appearance.together.keyHint') },
     { value: 'every', label: this.t.t('appearance.together.every'), hint: this.t.t('appearance.together.everyHint') },
     { value: 'off', label: this.t.t('appearance.together.off') },
-  ]);
-  protected readonly languages = computed<Choice<LanguagePreference>[]>(() => [
+  ];
+  protected readonly languages: Choice<LanguagePreference>[] = [
     { value: 'system', label: this.t.t('appearance.language.system') },
     { value: 'en', label: this.t.t('language.en') },
     { value: 'fr', label: this.t.t('language.fr') },
     { value: 'nl', label: this.t.t('language.nl') },
-  ]);
+  ];
 
   /** Saves, then restarts the web layer so every screen, reminder and widget uses the new copy. */
   protected async setLanguage(language: LanguagePreference): Promise<void> {

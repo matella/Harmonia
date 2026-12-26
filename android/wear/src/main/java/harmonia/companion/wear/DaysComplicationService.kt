@@ -21,17 +21,19 @@ import harmonia.core.CounterMode
 import harmonia.core.Glance
 import harmonia.core.GlanceContent
 import harmonia.core.WidgetSnapshot
+import java.text.NumberFormat
 import java.time.Instant
 import java.time.ZoneId
+import java.util.Locale
 
 /**
- * Day-count complication. Instead of polling, it hands the watch face a timeline with
- * one entry per upcoming day (computed from the cached start date), so the count rolls
- * over at midnight even when the phone is out of reach.
+ * Day-count complication. Hands the watch face a timeline with one entry per upcoming
+ * day (computed from the cached start date), so the count rolls over at midnight even
+ * when the phone is out of reach.
  */
 class DaysComplicationService : SuspendingTimelineComplicationDataSourceService() {
 
-    override suspend fun onComplicationRequest(request: ComplicationRequest): ComplicationDataTimeline? {
+    override suspend fun onComplicationRequest(request: ComplicationRequest): ComplicationDataTimeline {
         val snapshot = WearSnapshotStore.read(this)
         val zone = snapshot?.calendarZone ?: ZoneId.systemDefault()
         val now = Instant.now()
@@ -56,25 +58,25 @@ class DaysComplicationService : SuspendingTimelineComplicationDataSourceService(
     private fun build(type: ComplicationType, snapshot: WidgetSnapshot?, at: Instant): ComplicationData {
         val content = Glance.resolve(snapshot, at, ZoneId.systemDefault())
         if (content !is GlanceContent.Counter) {
-            // Degrade to the brand mark (or no data) rather than showing stale personal data.
-            return if (type == ComplicationType.MONOCHROMATIC_IMAGE || type == ComplicationType.SHORT_TEXT) {
-                if (type == ComplicationType.SHORT_TEXT) shortText("—", getString(R.string.app_name)) else image()
-            } else {
-                longText(getString(R.string.watch_placeholder), getString(R.string.app_name))
+            return when (type) {
+                ComplicationType.SHORT_TEXT -> shortText("—", getString(R.string.app_name))
+                ComplicationType.LONG_TEXT -> longText(getString(R.string.watch_placeholder), getString(R.string.app_name))
+                ComplicationType.MONOCHROMATIC_IMAGE -> image()
+                else -> NoDataComplicationData()
             }
         }
         val texts = WatchTexts(this, content)
+        val hasCalendarUnits = content.calendar.years > 0 || content.calendar.months > 0
         return when (type) {
             ComplicationType.SHORT_TEXT -> shortText(texts.daysNumber, texts.daysLabel, showBrand = content.showBrand)
             ComplicationType.LONG_TEXT -> {
                 val next = texts.nextLine
                 when {
                     next != null -> longText(next, texts.daysTogether, showBrand = content.showBrand)
-                    content.counterMode == CounterMode.DAYS && !content.showBrand ->
-                        longText(texts.daysNumber, texts.daysLabel, showBrand = false)
-                    content.counterMode == CounterMode.DAYS ->
-                        longText(texts.daysTogether, texts.daysNumber, showBrand = content.showBrand)
-                    else -> longText(texts.duration, texts.daysTogether, showBrand = content.showBrand)
+                    !content.showBrand -> longText(texts.daysNumber, texts.daysLabel, showBrand = false)
+                    content.counterMode == CounterMode.CALENDAR && hasCalendarUnits ->
+                        longText(texts.duration, texts.daysTogether, showBrand = true)
+                    else -> longText(texts.daysTogether, getString(R.string.app_name), showBrand = true)
                 }
             }
             ComplicationType.MONOCHROMATIC_IMAGE -> image()
@@ -122,8 +124,10 @@ class DaysComplicationService : SuspendingTimelineComplicationDataSourceService(
 /** Localized strings shared by the complication and the watch screen. */
 class WatchTexts(context: Context, content: GlanceContent.Counter) {
     private val res = context.resources
+    private val locale = res.configuration.locales[0] ?: Locale.getDefault()
+    private val numberFormat = NumberFormat.getIntegerInstance(locale)
     private val days = content.totalDays.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
-    val daysNumber: String = java.text.NumberFormat.getIntegerInstance().format(content.totalDays)
+    val daysNumber: String = numberFormat.format(content.totalDays)
     val daysLabel: String = res.getQuantityString(R.plurals.days_label, days)
     val daysTogether: String = res.getQuantityString(R.plurals.days_together, days, daysNumber)
     val duration: String = run {

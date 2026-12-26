@@ -9,13 +9,13 @@ export const CLOCK = new InjectionToken<Clock>('CLOCK', { providedIn: 'root', fa
 
 export const NOTIFICATION_PORT = new InjectionToken<NotificationPort>('NOTIFICATION_PORT');
 
-/** The phone's own unlock (docs/APP_LOCK.md); nothing to offer in the browser preview. */
 /** Scanning an invite's QR code; not offered in the browser preview. */
 export const QR_SCANNER = new InjectionToken<QrScannerPort>('QR_SCANNER', {
   providedIn: 'root',
   factory: createQrScanner,
 });
 
+/** The phone's own unlock (docs/APP_LOCK.md); nothing to offer in the browser preview. */
 export const APP_LOCK_PORT = new InjectionToken<AppLockPort>('APP_LOCK_PORT', {
   providedIn: 'root',
   factory: createAppLockPort,

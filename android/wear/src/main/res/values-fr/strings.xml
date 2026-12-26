@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- French (draft — review by a native speaker before release). -->
 <resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="with_name">Vous et %1$s</string>
     <string name="complication_label">Jours ensemble</string>
     <string name="complication_days_label">jours</string>
     <string name="watch_placeholder">Ouvrez Harmonia sur votre téléphone pour commencer.</string>

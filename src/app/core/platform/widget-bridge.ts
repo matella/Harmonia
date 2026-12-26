@@ -1,9 +1,12 @@
 import { registerPlugin } from '@capacitor/core';
 
+export type WidgetKind = 'small' | 'medium' | 'countdown';
+
 /**
  * Native bridge implemented by the app (not a third-party plugin):
  *  - Android: `HarmoniaWidgetsPlugin.kt` writes SharedPreferences "harmonia_widget",
- *    updates every AppWidget and forwards the snapshot to Wear OS via the Data Layer.
+ *    updates every AppWidget, forwards the snapshot to Wear OS via the Data Layer,
+ *    and supports one-tap widget pinning on supported launchers.
  *  - iOS: `HarmoniaWidgetsPlugin.swift` writes the App Group UserDefaults, calls
  *    WidgetCenter.reloadAllTimelines() and sends the snapshot to the watch with
  *    WatchConnectivity.
@@ -14,6 +17,10 @@ export interface HarmoniaWidgetsPlugin {
   writeSnapshot(options: { json: string }): Promise<void>;
   /** Re-requests a refresh without changing data (e.g. after a day boundary). */
   reloadAll(): Promise<void>;
+  /** Whether the launcher supports pinning widgets directly from the app (Android 8+). */
+  canPinWidgets(): Promise<{ supported: boolean }>;
+  /** Requests the launcher to pin the chosen widget kind on the home screen. */
+  pinWidget(options: { kind: WidgetKind }): Promise<{ pinned: boolean }>;
   /** Native build flavour; used only to flag usage events from test builds. */
   buildInfo(): Promise<{ debuggable: boolean }>;
 }
@@ -21,6 +28,8 @@ export interface HarmoniaWidgetsPlugin {
 const noop: HarmoniaWidgetsPlugin = {
   writeSnapshot: async () => undefined,
   reloadAll: async () => undefined,
+  canPinWidgets: async () => ({ supported: false }),
+  pinWidget: async () => ({ pinned: false }),
   buildInfo: async () => ({ debuggable: true }),
 };
 

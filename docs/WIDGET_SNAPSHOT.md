@@ -6,7 +6,7 @@ The app writes one JSON document after every relevant change. Native widgets, co
 |---|---|
 | Android widgets | SharedPreferences `harmonia_widget`, key `snapshot` (app-private) |
 | Wear OS | Data Layer DataItem path `/harmonia/snapshot`, key `json` → watch SharedPreferences `harmonia_watch` |
-| iOS widgets | `UserDefaults(suiteName: "group.harmonia.companion")`, key `snapshot` |
+| iOS widgets | `UserDefaults(suiteName: "group.com.matella.harmonia")`, key `snapshot` |
 | watchOS | `WCSession.updateApplicationContext(["snapshot": json])` → watch App Group defaults, key `snapshot` |
 
 Producer: `buildWidgetSnapshot()` in `src/app/core/domain/widget-snapshot.ts`. Consumers: `harmonia.core.WidgetSnapshot` (Kotlin) and `HarmoniaCore.WidgetSnapshot` (Swift).
@@ -26,7 +26,8 @@ Producer: `buildWidgetSnapshot()` in `src/app/core/domain/widget-snapshot.ts`. C
     { "title": "Our anniversary", "date": "2027-06-14" }
   ],
   "appearance": "system",
-  "accent": "berry"
+  "accent": "berry",
+  "language": null
 }
 ```
 
@@ -38,17 +39,19 @@ Producer: `buildWidgetSnapshot()` in `src/app/core/domain/widget-snapshot.ts`. C
 | `counterMode` | `days` or `calendar` (years + months). Forced to `days` in `minimal`. |
 | `startDate`, `calendarTimeZoneId` | Used to **recompute** the day count at render time, so widgets stay correct without the app. |
 | `displayName` | Only present in `normal`. |
-| `upcoming` | Next occurrences (≤ 6, ≤ ~13 months ahead, includes the following year's occurrence of yearly dates). Up to 2 entries may be derived milestones together ("6 months together"), titled in the app's language at write time. Empty unless `normal`. Readers pick the first date ≥ today. |
-| `appearance`, `accent` | Hints only; native widgets follow the system light/dark appearance. |
+| `upcoming` | Next occurrences (≤ 6, ≤ ~13 months ahead, includes the following year's occurrence of yearly dates). Up to 2 entries may be derived "milestones together" entries ("6 months together"), titled in the app's language at write time. Empty unless `normal`. Readers pick the first date ≥ today. |
+| `appearance` | Hint only; native widgets follow the system light/dark appearance. |
+| `accent` | `berry` or `sage`; applied across Android, iOS, Wear OS and watchOS widgets/screens. |
+| `language` | Explicit in-app language override (`en`, `fr`, `nl`), or `null` to follow the device locale. Used by Android widgets to keep labels and dates aligned with the app. |
 
 **Never included:** notes, memories, photos or photo paths, record IDs, reminder settings.
 
 Per-widget options (counter style, "show name and next date") are stored natively per widget instance and can only make output more discreet than `privacy`.
 
-## Refresh behaviour (honest limits)
+## Refresh limits
 
-- The app writes the snapshot only when its content changes (fingerprint without `generatedAt`), then requests a reload (Android `updateAppWidget`, iOS `WidgetCenter.reloadAllTimelines()`), and pushes it to the watch.
-- Android also re-renders after the counter's local midnight (inexact alarm — may arrive late), every 6 h (`updatePeriodMillis`), and on time/zone/locale changes and boot.
+- The app writes the snapshot only when its content changes (fingerprint without `generatedAt` or `appearance`), and native bridges skip OS reloads when stored content is unchanged.
+- Android also re-renders after the counter's local midnight (inexact `setAndAllowWhileIdle` alarm — no exact-alarm permission required), every 6 h (`updatePeriodMillis`), on widget resize, and on time/zone/locale changes and boot.
 - iOS/watchOS timelines contain an entry for each of the next 7 local midnights; WidgetKit decides when to render and may delay reloads under its budget.
-- Wear OS complications receive a 7-day timeline, so the watch face advances at midnight even when the phone is out of range.
+- Wear OS complications receive a 7-day timeline with a 12 h refresh fallback so the watch face advances at midnight even when the phone is out of range for over a week.
 - Nothing ticks per second outside the foreground app.

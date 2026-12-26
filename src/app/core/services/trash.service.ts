@@ -1,9 +1,8 @@
 import { Injectable, inject, signal } from '@angular/core';
 
 import type { TrashItem } from '../domain/models';
-import { MediaStorageService } from '../platform/media-storage.service';
+import { MediaStorageService, thumbnailSiblings } from '../platform/media-storage.service';
 import { DatabaseService } from './database.service';
-import { thumbnailSiblings } from './profile.service';
 import { SyncService } from './sync.service';
 
 /**
@@ -33,7 +32,7 @@ export class TrashService {
 
   async deleteForever(item: TrashItem): Promise<void> {
     const files = await this.db.repos.trash.deleteForever(item.kind, item.id);
-    await this.media.remove(withThumbnails(files));
+    await this.media.remove([...new Set(files.flatMap(thumbnailSiblings))]);
     await this.refresh();
     await this.sync.afterChange({ quiet: true });
   }
@@ -41,11 +40,6 @@ export class TrashService {
   /** Called at startup, before orphan cleanup. Best-effort: retried on the next launch. */
   async purgeExpired(): Promise<void> {
     const files = await this.db.repos.trash.purgeExpired();
-    if (files.length > 0) await this.media.remove(withThumbnails(files));
+    if (files.length > 0) await this.media.remove([...new Set(files.flatMap(thumbnailSiblings))]);
   }
-}
-
-/** Milestone cover photos are stored with a generated thumbnail next to them. */
-function withThumbnails(files: readonly string[]): string[] {
-  return [...new Set(files.flatMap((f) => (f.startsWith('media/thumbs/') ? [f] : thumbnailSiblings(f))))];
 }

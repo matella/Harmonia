@@ -4,7 +4,7 @@ Nothing here is complete until checked on real builds. Items marked ✅ were ver
 
 ## Identity and naming
 - [ ] Naming/trademark review for "Harmonia" (spec §2.2) — store, domain and trademark searches. A first web search (2026-10-24, BRANDING.md) found no exact match; the register searches and the decision remain.
-- [ ] Replace the placeholder id `harmonia.companion` with an id you control (see BRANDING.md); keep phone and Wear OS ids identical.
+- [ ] Replace the placeholder id `com.matella.harmonia` with an id you control (see BRANDING.md); keep phone and Wear OS ids identical.
 - [x] ✅ Original icon + splash generated (`scripts/generate-brand-assets.py`); adaptive + monochrome Android icons.
 
 ## Android (Google Play)
@@ -17,7 +17,7 @@ Nothing here is complete until checked on real builds. Items marked ✅ were ver
 
 ## iOS (App Store)
 - [ ] Complete docs/IOS_SETUP.md on macOS; `swift test` in `ios/HarmoniaCore`.
-- [ ] App Group `group.harmonia.companion` registered for app, widget, watch app and watch widget ids.
+- [ ] App Group `group.com.matella.harmonia` registered for app, widget, watch app and watch widget ids.
 - [ ] Privacy nutrition label: Data Not Collected. ✅ `PrivacyInfo.xcprivacy` included in the App target (add equivalents to extensions if Xcode flags required-reason APIs).
 - [ ] Usage strings reviewed (photos/camera). Export compliance: `ITSAppUsesNonExemptEncryption = NO` set.
 - [ ] TestFlight on iPhone + Apple Watch; Lock Screen and Smart Stack placement.

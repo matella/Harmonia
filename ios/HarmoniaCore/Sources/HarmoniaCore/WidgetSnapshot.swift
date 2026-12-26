@@ -2,6 +2,7 @@ import Foundation
 
 public enum PrivacyMode: String, Sendable { case normal, discreet, minimal }
 public enum CounterMode: String, Sendable { case days, calendar }
+public enum Accent: String, Sendable { case berry, sage }
 
 public struct UpcomingEntry: Equatable, Sendable {
     public let title: String?
@@ -14,7 +15,7 @@ public struct WidgetSnapshot: Equatable, Sendable {
     public static let supportedSchemaVersion = 1
     /// App Group shared by the app and its widget extension (and, on the watch, by the
     /// watch app and its complications).
-    public static let appGroup = "group.harmonia.companion"
+    public static let appGroup = "group.com.matella.harmonia"
     public static let defaultsKey = "snapshot"
 
     public let ready: Bool
@@ -25,6 +26,20 @@ public struct WidgetSnapshot: Equatable, Sendable {
     public let displayName: String?
     public let upcoming: [UpcomingEntry]
     public let generatedAt: String?
+    public let accent: Accent
+
+    /// Content equality ignoring `generatedAt`, so unchanged writes skip redundant OS reloads.
+    public func hasSameContent(as other: WidgetSnapshot?) -> Bool {
+        guard let other else { return false }
+        return ready == other.ready &&
+            privacy == other.privacy &&
+            counterMode == other.counterMode &&
+            startDate == other.startDate &&
+            calendarZone?.identifier == other.calendarZone?.identifier &&
+            displayName == other.displayName &&
+            upcoming == other.upcoming &&
+            accent == other.accent
+    }
 
     private struct Wire: Decodable {
         let schemaVersion: Int
@@ -35,31 +50,47 @@ public struct WidgetSnapshot: Equatable, Sendable {
         let startDate: String?
         let calendarTimeZoneId: String?
         let displayName: String?
-        let upcoming: [WireUpcoming]?
+        let upcoming: [LossyUpcoming]?
+        let accent: String?
     }
 
-    private struct WireUpcoming: Decodable {
+    /// Tolerates individual malformed upcoming entries so one bad element never drops the snapshot.
+    private struct LossyUpcoming: Decodable {
         let title: String?
-        let date: String
+        let date: String?
+
+        init(from decoder: Decoder) {
+            let container = try? decoder.container(keyedBy: CodingKeys.self)
+            title = try? container?.decodeIfPresent(String.self, forKey: .title)
+            date = try? container?.decodeIfPresent(String.self, forKey: .date)
+        }
+
+        private enum CodingKeys: String, CodingKey { case title, date }
     }
 
     public static func parse(_ json: String?) -> WidgetSnapshot? {
         guard let data = json?.data(using: .utf8),
               let wire = try? JSONDecoder().decode(Wire.self, from: data),
               wire.schemaVersion == supportedSchemaVersion else { return nil }
-        let start = wire.startDate.flatMap(LocalDate.init(iso:))
+        let start = nonEmpty(wire.startDate).flatMap(LocalDate.init(iso:))
         return WidgetSnapshot(
             ready: wire.state == "ready" && start != nil,
             privacy: PrivacyMode(rawValue: wire.privacy ?? "") ?? .minimal,
             counterMode: CounterMode(rawValue: wire.counterMode ?? "") ?? .days,
             startDate: start,
-            calendarZone: wire.calendarTimeZoneId.flatMap(TimeZone.init(identifier:)),
-            displayName: wire.displayName,
+            calendarZone: nonEmpty(wire.calendarTimeZoneId).flatMap(TimeZone.init(identifier:)),
+            displayName: nonEmpty(wire.displayName),
             upcoming: (wire.upcoming ?? [])
-                .compactMap { u in LocalDate(iso: u.date).map { UpcomingEntry(title: u.title, date: $0) } }
+                .compactMap { u in nonEmpty(u.date).flatMap(LocalDate.init(iso:)).map { UpcomingEntry(title: nonEmpty(u.title), date: $0) } }
                 .sorted { $0.date < $1.date },
-            generatedAt: wire.generatedAt
+            generatedAt: nonEmpty(wire.generatedAt),
+            accent: Accent(rawValue: wire.accent ?? "") ?? .berry
         )
+    }
+
+    private static func nonEmpty(_ value: String?) -> String? {
+        guard let trimmed = value?.trimmingCharacters(in: .whitespacesAndNewlines), !trimmed.isEmpty else { return nil }
+        return trimmed
     }
 
     /// Reads the snapshot stored in the shared App Group container.

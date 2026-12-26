@@ -52,10 +52,10 @@
             <meta-data
                 android:name="android.support.wearable.complications.SUPPORTED_TYPES"
                 android:value="SHORT_TEXT,LONG_TEXT,MONOCHROMATIC_IMAGE" />
-            <!-- Push-based: updated when a snapshot arrives; day changes come from the timeline. -->
+            <!-- Push-based on snapshot changes, plus a 12 h safety refresh so the 7-day timeline never expires offline. -->
             <meta-data
                 android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS"
-                android:value="0" />
+                android:value="43200" />
         </service>
     </application>
 </manifest>

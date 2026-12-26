@@ -9,12 +9,24 @@
     <string name="widget_small_name">Days together</string>
     <string name="widget_small_description">Your day count and the Harmonia mark.</string>
     <string name="widget_medium_name">Together and next date</string>
-    <string name="widget_medium_description">Your counter and the next date that matters.</string>
+    <string name="widget_medium_description">Your counter and next upcoming date.</string>
+    <string name="widget_countdown_name">Next date countdown</string>
+    <string name="widget_countdown_description">Countdown to your next upcoming date.</string>
     <string name="widget_placeholder">Open Harmonia to begin</string>
+    <string name="widget_no_upcoming">No upcoming dates</string>
+    <string name="widget_open_dates">Tap to add a date</string>
     <string name="widget_with_name">You and %1$s</string>
     <string name="widget_today">Today</string>
     <string name="widget_next_untitled">Next date</string>
     <string name="widget_years_months">%1$s, %2$s</string>
+    <string name="widget_days_count">%1$s %2$s</string>
+    <!-- Neutral sample strings for the Android widget picker preview (never user data). -->
+    <string name="widget_preview_days" translatable="false">856</string>
+    <string name="widget_preview_days_label">days</string>
+    <string name="widget_preview_next_title">Anniversary</string>
+    <string name="widget_preview_next_date">June 14</string>
+    <string name="widget_preview_next_in">in 14 days</string>
+    <string name="widget_preview_countdown_days" translatable="false">14</string>
     <plurals name="widget_days_label">
         <item quantity="one">day</item>
         <item quantity="other">days</item>
@@ -43,6 +55,9 @@
     <string name="config_counter_days">Total days</string>
     <string name="config_counter_calendar">Years and months</string>
     <string name="config_details">Show name and next date</string>
+    <string name="config_details_countdown">Show date title and countdown</string>
     <string name="config_details_hint">Only shown when Harmonia’s widget privacy is set to Everything.</string>
+    <string name="config_privacy_minimal_note">Widget privacy in Harmonia is set to Minimal, so only the day count is shown. Change this in Settings › Widgets and watch.</string>
+    <string name="config_privacy_discreet_note">Widget privacy in Harmonia is set to Discreet, so names and dates stay hidden. Change this in Settings › Widgets and watch.</string>
     <string name="config_save">Save</string>
 </resources>

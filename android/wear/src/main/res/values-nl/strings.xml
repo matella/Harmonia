@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Dutch (draft — review by a native speaker before release). -->
 <resources>
+    <string name="with_name">Jij en %1$s</string>
     <string name="complication_label">Dagen samen</string>
     <string name="complication_days_label">dagen</string>
     <string name="watch_placeholder">Open Harmonia op je telefoon om te beginnen.</string>

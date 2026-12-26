@@ -22,13 +22,13 @@ Runs the shared date vectors (`shared/test-vectors/date-vectors.json`) and snaps
 
 | Target | Bundle id | Sources | Min OS | Embedded in |
 |---|---|---|---|---|
-| App | `harmonia.companion` | `App/App/` | iOS 15.0 | — |
-| HarmoniaWidget | `harmonia.companion.widget` | `ios/HarmoniaWidget/` | iOS 17.0 | App › PlugIns |
-| HarmoniaWatch | `harmonia.companion.watchkitapp` | `ios/HarmoniaWatch/` (generated Info.plist, `WKCompanionAppBundleIdentifier`) | watchOS 10.0 | App › Watch |
-| HarmoniaWatchWidget | `harmonia.companion.watchkitapp.widget` | `ios/HarmoniaWatchWidget/` | watchOS 10.0 | HarmoniaWatch › PlugIns |
+| App | `com.matella.harmonia` | `App/App/` | iOS 15.0 | — |
+| HarmoniaWidget | `com.matella.harmonia.widget` | `ios/HarmoniaWidget/` | iOS 17.0 | App › PlugIns |
+| HarmoniaWatch | `com.matella.harmonia.watchkitapp` | `ios/HarmoniaWatch/` (generated Info.plist, `WKCompanionAppBundleIdentifier`) | watchOS 10.0 | App › Watch |
+| HarmoniaWatchWidget | `com.matella.harmonia.watchkitapp.widget` | `ios/HarmoniaWatchWidget/` | watchOS 10.0 | HarmoniaWatch › PlugIns |
 
 - The three extension/watch targets link the local package `ios/HarmoniaCore`; the App target does not.
-- Every target declares the App Group `group.harmonia.companion` (`*.entitlements`). The watch has its own container; the iPhone sends the snapshot with WatchConnectivity.
+- Every target declares the App Group `group.com.matella.harmonia` (`*.entitlements`). The watch has its own container; the iPhone sends the snapshot with WatchConnectivity.
 - Automatic signing, no `DEVELOPMENT_TEAM` committed: choose your team in Signing & Capabilities for each of the four targets before running on a device.
 
 ## 3. Build and run in the simulators

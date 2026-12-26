@@ -1,6 +1,7 @@
 package harmonia.companion.wear
 
 import android.content.Intent
+import android.content.SharedPreferences
 import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -23,9 +24,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
 import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.material3.Button
@@ -33,17 +31,18 @@ import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.Text
 import androidx.wear.remote.interactions.RemoteActivityHelper
+import harmonia.core.Accent
 import harmonia.core.CounterMode
 import harmonia.core.Glance
 import harmonia.core.GlanceContent
-import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.ZoneId
 
 private val Berry = Color(0xFFD18A9A)
+private val Sage = Color(0xFFA7B49F)
 private val Ink = Color(0xFFF5EEEC)
 private val InkMuted = Color(0xFFC0B0B3)
-private val OnBerry = Color(0xFF1D1518)
+private val OnAccent = Color(0xFF1D1518)
 
 /**
  * Glanceable watch screen: duration, total days and the next date (privacy permitting).
@@ -51,21 +50,32 @@ private val OnBerry = Color(0xFF1D1518)
  */
 class WearMainActivity : ComponentActivity() {
     private var content by mutableStateOf<GlanceContent>(GlanceContent.Placeholder)
+    private val snapshotListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
+        reload()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent { MaterialTheme { WatchScreen(content, onOpenPhone = ::openOnPhone) } }
-        lifecycleScope.launch {
-            // Recompute whenever the screen is visible; nothing runs in the background.
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                content = Glance.resolve(WearSnapshotStore.read(this@WearMainActivity), Instant.now(), ZoneId.systemDefault())
-            }
-        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        reload()
+        WearSnapshotStore.registerListener(this, snapshotListener)
+    }
+
+    override fun onStop() {
+        WearSnapshotStore.unregisterListener(this, snapshotListener)
+        super.onStop()
+    }
+
+    private fun reload() {
+        content = Glance.resolve(WearSnapshotStore.read(this), Instant.now(), ZoneId.systemDefault())
     }
 
     private fun openOnPhone() {
         val intent = Intent(Intent.ACTION_VIEW, Uri.parse("harmonia://home")).addCategory(Intent.CATEGORY_BROWSABLE)
-        // Fire-and-forget: the phone shows Harmonia if it is reachable.
         runCatching { RemoteActivityHelper(this).startRemoteActivity(intent) }
     }
 }
@@ -75,6 +85,12 @@ private fun WatchScreen(content: GlanceContent, onOpenPhone: () -> Unit) {
     val listState = rememberScalingLazyListState()
     val context = LocalContext.current
     val showBrand = content !is GlanceContent.Counter || content.showBrand
+    val accent = if (content is GlanceContent.Counter && content.accent == Accent.SAGE) Sage else Berry
+    val headerText = when {
+        content is GlanceContent.Counter && content.name != null -> stringResource(R.string.with_name, content.name!!)
+        else -> stringResource(R.string.app_name)
+    }
+
     ScalingLazyColumn(
         state = listState,
         modifier = Modifier.fillMaxWidth(),
@@ -84,10 +100,11 @@ private fun WatchScreen(content: GlanceContent, onOpenPhone: () -> Unit) {
         if (showBrand) {
             item {
                 Text(
-                    text = stringResource(R.string.app_name),
+                    text = headerText,
                     color = InkMuted,
                     fontFamily = FontFamily.Serif,
                     fontSize = 13.sp,
+                    textAlign = TextAlign.Center,
                     modifier = Modifier.semantics { heading() },
                 )
             }
@@ -103,20 +120,21 @@ private fun WatchScreen(content: GlanceContent, onOpenPhone: () -> Unit) {
             }
             is GlanceContent.Counter -> {
                 val texts = WatchTexts(context, content)
-                val minimal = content.counterMode == CounterMode.DAYS && !content.showBrand
+                val showCalendar = content.counterMode == CounterMode.CALENDAR &&
+                    (content.calendar.years > 0 || content.calendar.months > 0)
                 item {
                     Text(
-                        text = if (content.counterMode == CounterMode.DAYS) texts.daysNumber else texts.duration,
-                        color = Berry,
+                        text = if (showCalendar) texts.duration else texts.daysNumber,
+                        color = accent,
                         fontFamily = FontFamily.Serif,
-                        fontSize = if (minimal) 28.sp else 22.sp,
+                        fontSize = if (showCalendar) 20.sp else 28.sp,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.padding(horizontal = 12.dp),
                     )
                 }
                 item {
                     Text(
-                        text = if (minimal) texts.daysLabel else texts.daysTogether,
+                        text = if (showCalendar) texts.daysTogether else texts.daysLabel,
                         color = Ink,
                         fontSize = 14.sp,
                         textAlign = TextAlign.Center,
@@ -138,10 +156,13 @@ private fun WatchScreen(content: GlanceContent, onOpenPhone: () -> Unit) {
         item {
             Button(
                 onClick = onOpenPhone,
-                colors = ButtonDefaults.buttonColors(containerColor = Berry, contentColor = OnBerry),
+                colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = OnAccent),
                 modifier = Modifier.padding(top = 8.dp),
             ) {
-                Text(stringResource(R.string.open_on_phone))
+                Text(
+                    text = stringResource(R.string.open_on_phone),
+                    textAlign = TextAlign.Center,
+                )
             }
         }
     }

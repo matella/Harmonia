@@ -173,7 +173,7 @@ export const DEFAULT_SETTINGS: Readonly<AppSettings> = Object.freeze({
   defaultReminderTime: '09:00',
   defaultReminderOffsets: [1, 0],
   notificationsRevealTitles: false,
-  widgetPrivacy: 'discreet',
+  widgetPrivacy: 'normal',
   widgetCounterMode: 'days',
   leapDayPolicy: 'feb28',
   timelineOrder: 'oldest',

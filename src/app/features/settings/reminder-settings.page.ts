@@ -21,7 +21,7 @@ import { SettingsHeaderComponent } from './settings-header.component';
     <hm-settings-header [title]="'reminders.title' | t" />
     <ion-content>
       <div class="hm-page">
-        <section class="hm-section first" aria-labelledby="perm-heading">
+        <section class="hm-section hm-section--first" aria-labelledby="perm-heading">
           <h2 id="perm-heading" class="hm-section__title">{{ 'reminders.permission' | t }}</h2>
           <p class="hm-callout" [class.hm-callout--warning]="permission() === 'denied'">
             <ion-icon [name]="permission() === 'granted' ? 'notifications-outline' : 'notifications-off-outline'" aria-hidden="true" />
@@ -56,14 +56,14 @@ import { SettingsHeaderComponent } from './settings-header.component';
               {{ 'reminders.together' | t }}
               <span class="hm-switch-row__hint">{{ 'reminders.togetherHint' | t }}</span>
             </label>
-            <ion-toggle id="r-together" [attr.aria-label]="'reminders.together' | t" [checked]="settings().togetherReminders" (ionChange)="setTogether($event.detail.checked, $event.target)" />
+            <ion-toggle id="r-together" [attr.aria-label]="'reminders.together' | t" [checked]="settings().togetherReminders" (ionChange)="toggleWithPermission('togetherReminders', $event.detail.checked, $event.target)" />
           </div>
           <div class="hm-switch-row">
             <label class="hm-switch-row__text" for="r-memories">
               {{ 'reminders.memories' | t }}
               <span class="hm-switch-row__hint">{{ 'reminders.memoriesHint' | t }}</span>
             </label>
-            <ion-toggle id="r-memories" [attr.aria-label]="'reminders.memories' | t" [checked]="settings().memoryReminders" (ionChange)="setMemories($event.detail.checked, $event.target)" />
+            <ion-toggle id="r-memories" [attr.aria-label]="'reminders.memories' | t" [checked]="settings().memoryReminders" (ionChange)="toggleWithPermission('memoryReminders', $event.detail.checked, $event.target)" />
           </div>
           @if (sharing.sharingOn()) {
             <div class="hm-switch-row">
@@ -75,7 +75,7 @@ import { SettingsHeaderComponent } from './settings-header.component';
                 id="r-partner-dates"
                 [attr.aria-label]="'reminders.partnerDates' | t"
                 [checked]="settings().partnerDateReminders"
-                (ionChange)="setPartnerDates($event.detail.checked, $event.target)"
+                (ionChange)="toggleWithPermission('partnerDateReminders', $event.detail.checked, $event.target)"
               />
             </div>
           }
@@ -92,7 +92,7 @@ import { SettingsHeaderComponent } from './settings-header.component';
         </section>
 
         <section class="hm-section" aria-labelledby="offsets-heading">
-          <h2 id="offsets-heading" class="hm-field__label">{{ 'reminders.defaultOffsets' | t }}</h2>
+          <h2 id="offsets-heading" class="hm-section__title">{{ 'reminders.defaultOffsets' | t }}</h2>
           <p class="hm-section__hint offsets-hint">{{ 'reminders.defaultOffsetsHint' | t }}</p>
           <hm-reminder-offsets
             [label]="'reminders.defaultOffsets' | t"
@@ -119,9 +119,6 @@ import { SettingsHeaderComponent } from './settings-header.component';
     </ion-content>
   `,
   styles: `
-    .first {
-      margin-top: var(--hm-space-4);
-    }
     .offsets-hint {
       margin-bottom: var(--hm-space-3);
     }
@@ -165,22 +162,14 @@ export class ReminderSettingsPage implements OnInit {
   }
 
   /** Asks for notification permission in context, the first time one is turned on. */
-  protected async setMemories(enabled: boolean, toggle?: EventTarget | null): Promise<void> {
-    const previous = this.settings().memoryReminders;
+  protected async toggleWithPermission(
+    key: 'memoryReminders' | 'partnerDateReminders' | 'togetherReminders',
+    enabled: boolean,
+    toggle?: EventTarget | null,
+  ): Promise<void> {
+    const previous = this.settings()[key];
     if (enabled) await this.reminders.requestIfNeeded().catch(() => undefined);
-    await this.saveToggle({ memoryReminders: enabled }, toggle, previous);
-  }
-
-  protected async setPartnerDates(enabled: boolean, toggle?: EventTarget | null): Promise<void> {
-    const previous = this.settings().partnerDateReminders;
-    if (enabled) await this.reminders.requestIfNeeded().catch(() => undefined);
-    await this.saveToggle({ partnerDateReminders: enabled }, toggle, previous);
-  }
-
-  protected async setTogether(enabled: boolean, toggle?: EventTarget | null): Promise<void> {
-    const previous = this.settings().togetherReminders;
-    if (enabled) await this.reminders.requestIfNeeded().catch(() => undefined);
-    await this.saveToggle({ togetherReminders: enabled }, toggle, previous);
+    await this.saveToggle({ [key]: enabled }, toggle, previous);
   }
 
   protected async saveToggle(

@@ -1,13 +1,12 @@
 import { Injectable, inject, isDevMode } from '@angular/core';
 
-import { MediaStorageService } from '../platform/media-storage.service';
+import { MediaStorageService, thumbnailSiblings } from '../platform/media-storage.service';
 import { DatabaseTooNewError, MigrationError } from '../persistence/migrations';
 import { AppStore } from '../state/app-store';
 import { DatabaseService } from './database.service';
 import { I18nService } from './i18n.service';
 import { AppLockService } from './app-lock.service';
 import { LifecycleService } from './lifecycle.service';
-import { thumbnailSiblings } from './profile.service';
 import { SharingService } from './sharing.service';
 import { SyncService } from './sync.service';
 import { ThemeService } from './theme.service';

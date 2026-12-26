@@ -456,7 +456,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un compte des jours discret pour l’écran verrouillé."
+            "value": "Un compteur de jours discret pour l’écran verrouillé."
           }
         },
         "nl": {
@@ -621,24 +621,156 @@
         }
       }
     },
-    "Your time together and the next date that matters.": {
+    "Your time together and next upcoming date.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your time together and the next date that matters."
+            "value": "Your time together and next upcoming date."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Votre temps ensemble et la prochaine date qui compte."
+            "value": "Votre temps ensemble et la prochaine date à venir."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jullie tijd samen en de volgende datum die telt."
+            "value": "Jullie tijd samen en de volgende datum."
+          }
+        }
+      }
+    },
+    "Next date countdown": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next date countdown"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compte à rebours"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aftellen naar volgende datum"
+          }
+        }
+      }
+    },
+    "Countdown to your next upcoming date.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Countdown to your next upcoming date."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le décompte jusqu’à votre prochaine date."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aftellen tot jullie volgende datum."
+          }
+        }
+      }
+    },
+    "Show date title and countdown": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show date title and countdown"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher le titre et le décompte"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Titel en aftelling tonen"
+          }
+        }
+      }
+    },
+    "Choose whether the date title and countdown are shown.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose whether the date title and countdown are shown."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez d’afficher le titre de la date et le décompte."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kies of de titel van de datum en de aftelling worden getoond."
+          }
+        }
+      }
+    },
+    "No upcoming dates": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No upcoming dates"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune date à venir"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geen komende datums"
+          }
+        }
+      }
+    },
+    "Anniversary": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anniversary"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anniversaire"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jubileum"
           }
         }
       }

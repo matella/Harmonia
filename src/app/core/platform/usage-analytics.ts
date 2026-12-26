@@ -2,7 +2,7 @@ import { isSafeUsageEvent, type UsageEvent } from '../domain/usage-events';
 
 /**
  * Opt-in anonymous usage events, sent to Aptabase (https://aptabase.com — open source,
- * EU or US cloud, or self-hosted). The only network code in Harmonia.
+ * EU or US cloud, or self-hosted). Disabled by default (`USAGE_CONFIG` is null).
  *
  * What leaves the device, per event: the event name and its whitelisted properties
  * (see core/domain/usage-events.ts), a timestamp, an in-memory session ID that is new

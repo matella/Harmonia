@@ -1,10 +1,11 @@
 import { compareHlc, HLC_PATTERN, isTooFarAhead } from '../domain/hlc';
 import { SYNC_SCHEMA, type SyncedRecordType } from '../domain/sync-schema';
 import type { SqlValue } from '../persistence/sql-driver';
+import { UUID_PATTERN } from './encoding';
 import type { SyncCrypto } from './sync-crypto-port';
 import { isAcceptablePayload } from './sync-payload-rules';
 import {
-  PHASE2_TYPES,
+  SYNCED_TYPES,
   PROFILE_RECORD_ID,
   type LocalDefaults,
   type LocalRecord,
@@ -62,7 +63,7 @@ export interface SyncEngineOptions {
 const PAYLOAD_FORMAT = 1;
 
 /** The server's `records.record_id` is a uuid. */
-const SERVER_RECORD_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const SERVER_RECORD_ID = UUID_PATTERN;
 
 /**
  * Raise this whenever a build starts accepting records an older one refused: a new record
@@ -70,8 +71,7 @@ const SERVER_RECORD_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a
  * capability is lower pull everything once more, so refused records arrive after the
  * update instead of staying behind the cursor for good.
  */
-// 2: device records (phase 3); 3: recovery records (phase 4); 4: memories and photos (phase 5);
-// 5: purges (phase 5, slice 3); 6: date and profile photos; 7: nudges
+// 2: devices; 3: recovery; 4: memories & photos; 5: purges; 6: date & profile photos; 7: nudges
 export const SYNC_CAPABILITY = 7;
 
 /** The server's cap on one encrypted record (§19). */
@@ -100,7 +100,7 @@ export class SyncEngine {
   ) {
     this.pageSize = options.pageSize ?? 200;
     this.overlap = options.cursorOverlap ?? 50;
-    this.acceptedTypes = options.acceptedTypes ?? PHASE2_TYPES;
+    this.acceptedTypes = options.acceptedTypes ?? SYNCED_TYPES;
     this.capability = options.capability ?? SYNC_CAPABILITY;
   }
 
@@ -137,7 +137,7 @@ export class SyncEngine {
       await this.pull(state.spaceId, report, changed, false);
     }
 
-    report.changedTypes = PHASE2_TYPES.filter((t) => changed.has(t));
+    report.changedTypes = SYNCED_TYPES.filter((t) => changed.has(t));
     return report;
   }
 

@@ -467,6 +467,28 @@
         }
       }
     },
+    "today": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "today"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "aujourd’hui"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vandaag"
+          }
+        }
+      }
+    },
     "Your day count, quietly.": {
       "localizations": {
         "en": {
@@ -478,13 +500,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Votre compte des jours, en toute discrétion."
+            "value": "Votre compteur de jours, discrètement."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jullie aantal dagen, in alle rust."
+            "value": "Jullie dagenteller, discreet."
           }
         }
       }

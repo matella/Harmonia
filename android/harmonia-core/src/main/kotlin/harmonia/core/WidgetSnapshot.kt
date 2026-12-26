@@ -6,6 +6,7 @@ import java.time.ZoneId
 
 enum class PrivacyMode { NORMAL, DISCREET, MINIMAL }
 enum class CounterMode { DAYS, CALENDAR }
+enum class Accent { BERRY, SAGE }
 
 data class UpcomingEntry(val title: String?, val date: LocalDate)
 
@@ -24,9 +25,27 @@ data class WidgetSnapshot(
     val displayName: String?,
     val upcoming: List<UpcomingEntry>,
     val generatedAt: String?,
+    val accent: Accent = Accent.BERRY,
+    val language: String? = null,
 ) {
+    /** Content equality ignoring `generatedAt`, so unchanged writes skip redundant OS reloads. */
+    fun hasSameContent(other: WidgetSnapshot?): Boolean {
+        if (other == null) return false
+        return schemaVersion == other.schemaVersion &&
+            ready == other.ready &&
+            privacy == other.privacy &&
+            counterMode == other.counterMode &&
+            startDate == other.startDate &&
+            calendarZone == other.calendarZone &&
+            displayName == other.displayName &&
+            upcoming == other.upcoming &&
+            accent == other.accent &&
+            language == other.language
+    }
+
     companion object {
         const val SUPPORTED_SCHEMA_VERSION = 1
+        private val SUPPORTED_LANGUAGES = setOf("en", "fr", "nl")
 
         fun parse(json: String?): WidgetSnapshot? {
             if (json.isNullOrBlank()) return null
@@ -58,6 +77,8 @@ data class WidgetSnapshot(
                     displayName = o.optStringOrNull("displayName"),
                     upcoming = upcoming.sortedBy { it.date },
                     generatedAt = o.optStringOrNull("generatedAt"),
+                    accent = if (o.optString("accent") == "sage") Accent.SAGE else Accent.BERRY,
+                    language = o.optStringOrNull("language")?.takeIf { it in SUPPORTED_LANGUAGES },
                 )
             } catch (_: Exception) {
                 null
@@ -67,6 +88,6 @@ data class WidgetSnapshot(
         private fun parseDate(value: String?): LocalDate? = value?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
 
         private fun JSONObject.optStringOrNull(key: String): String? =
-            if (isNull(key) || !has(key)) null else optString(key).takeIf { it.isNotEmpty() }
+            if (isNull(key) || !has(key)) null else optString(key).trim().takeIf { it.isNotEmpty() }
     }
 }

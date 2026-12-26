@@ -77,9 +77,11 @@ export class LifecycleService {
     const dayChanged = this.store.today().toString() !== this.lastDay;
     const zoneChanged = this.store.deviceTimeZone() !== this.lastZone;
     this.remember();
-    await this.sync.runSideEffects(true);
+    const outcome = await this.sync.runSideEffects(true);
     this.sharing.requestSync();
-    if (dayChanged || zoneChanged) await this.widgets.reload().catch(() => undefined);
+    if ((dayChanged || zoneChanged) && !outcome.widgetsWritten) {
+      await this.widgets.reload().catch(() => undefined);
+    }
   }
 
   private onPause(): void {
@@ -99,7 +101,10 @@ export class LifecycleService {
       this.store.tick();
       if (this.store.today().toString() !== beforeDay || this.store.deviceTimeZone() !== beforeZone) {
         this.remember();
-        void this.sync.runSideEffects(true).then(() => this.widgets.reload().catch(() => undefined));
+        void this.sync.runSideEffects(true).then((outcome) => {
+          if (!outcome.widgetsWritten) return this.widgets.reload().catch(() => undefined);
+          return undefined;
+        });
       }
       this.scheduleTick();
     }, msToNextMinute);

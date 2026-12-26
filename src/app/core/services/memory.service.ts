@@ -46,8 +46,7 @@ export class MemoryService {
   }
 
   async delete(id: string): Promise<void> {
-    const { orphanedFiles } = await this.db.repos.memories.delete(id);
-    await this.media.remove(orphanedFiles);
+    await this.db.repos.memories.delete(id);
     await this.sync.afterChange({ quiet: true });
     this.usage.track({ name: 'memory_deleted', props: {} });
   }

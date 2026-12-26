@@ -44,6 +44,8 @@ export interface WidgetSnapshot {
   upcoming: WidgetUpcomingEntry[];
   appearance: ThemePreference;
   accent: AccentPreset;
+  /** Explicit in-app language override (`en` | `fr` | `nl`), or null to follow the device. */
+  language: 'en' | 'fr' | 'nl' | null;
 }
 
 export interface WidgetSnapshotInput {
@@ -56,7 +58,10 @@ export interface WidgetSnapshotInput {
 }
 
 /** The privacy-safe placeholder written when there is no profile or after deletion. */
-export function emptyWidgetSnapshot(generatedAt: IsoInstant, settings?: Pick<AppSettings, 'theme' | 'accent'>): WidgetSnapshot {
+export function emptyWidgetSnapshot(
+  generatedAt: IsoInstant,
+  settings?: Pick<AppSettings, 'theme' | 'accent' | 'language'>,
+): WidgetSnapshot {
   return {
     schemaVersion: WIDGET_SNAPSHOT_SCHEMA_VERSION,
     generatedAt,
@@ -69,6 +74,7 @@ export function emptyWidgetSnapshot(generatedAt: IsoInstant, settings?: Pick<App
     upcoming: [],
     appearance: settings?.theme ?? 'system',
     accent: settings?.accent ?? 'berry',
+    language: settings && settings.language !== 'system' ? settings.language : null,
   };
 }
 
@@ -112,14 +118,16 @@ export function buildWidgetSnapshot(input: WidgetSnapshotInput): WidgetSnapshot 
     upcoming,
     appearance: settings.theme,
     accent: settings.accent,
+    language: settings.language === 'system' ? null : settings.language,
   };
 }
 
 /**
- * Content fingerprint excluding the timestamp, used to avoid redundant widget reload
- * requests (which count against OS refresh budgets).
+ * Content fingerprint excluding fields that do not affect native widget output
+ * (`generatedAt`, and `appearance` because native widgets follow system light/dark),
+ * used to avoid burning OS refresh budgets.
  */
 export function snapshotFingerprint(snapshot: WidgetSnapshot): string {
-  const { generatedAt: _ignored, ...content } = snapshot;
+  const { generatedAt: _ignored, appearance: _appearance, ...content } = snapshot;
   return JSON.stringify(content);
 }

@@ -87,8 +87,6 @@ export const SYNC_SCHEMA: Readonly<Record<SyncedRecordType, TableSyncSchema>> = 
     local: ['file_path', 'thumbnail_path', 'blob_state', 'download_attempts', 'created_at'],
     meta: ['version', 'deleted_at'],
   },
-  // Each device's own record of its public keys (PARTNER_SYNC §7.2). Removal is the
-  // shared `revoked_at`, not a tombstone: a removed device stays known as removed.
   // A person's recovery public key (§8), keyed by the person. Written only when the key is
   // set up or replaced, never by name edits.
   recovery: {
@@ -111,6 +109,8 @@ export const SYNC_SCHEMA: Readonly<Record<SyncedRecordType, TableSyncSchema>> = 
     local: ['seen_sent_at', 'created_at', 'updated_at'],
     meta: ['version'],
   },
+  // Each device's own record of its public keys (PARTNER_SYNC §7.2). Removal is the
+  // shared `revoked_at`, not a tombstone: a removed device stays known as removed.
   device: {
     table: 'space_devices',
     shared: ['id', 'person_id', 'sign_public_key', 'box_public_key', 'platform', 'revoked_at'],
@@ -118,15 +118,3 @@ export const SYNC_SCHEMA: Readonly<Record<SyncedRecordType, TableSyncSchema>> = 
     meta: ['version', 'author_person_id'],
   },
 };
-
-/** Never synced at all: reminder rules (notification IDs are device-local), settings, clock and sync state. */
-export const LOCAL_ONLY_TABLES = [
-  'reminder_rules',
-  'app_settings',
-  'id_sequences',
-  'hlc_state',
-  'sync_state',
-  'outbox',
-  'schema_migrations',
-  'blob_releases',
-] as const;

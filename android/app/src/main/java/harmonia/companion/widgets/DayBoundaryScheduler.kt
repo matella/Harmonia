@@ -11,8 +11,8 @@ import java.time.ZoneId
 
 /**
  * Re-renders widgets shortly after the counter's local midnight using an *inexact* alarm
- * (AlarmManager.set — no exact-alarm permission). The OS may deliver it late; widgets
- * recompute from the start date whenever they are drawn, and updatePeriodMillis (6 h)
+ * (`setAndAllowWhileIdle` — no exact-alarm permission required, still fires in Doze).
+ * Widgets also recompute from the start date whenever drawn, and updatePeriodMillis (6 h)
  * plus time/zone-change broadcasts provide further refresh opportunities.
  */
 object DayBoundaryScheduler {
@@ -21,9 +21,14 @@ object DayBoundaryScheduler {
     private const val SLACK_MS = 60_000L
 
     fun schedule(context: Context) {
+        val snapshot = SnapshotStore.read(context)
+        if (snapshot == null || !snapshot.ready) {
+            cancel(context)
+            return
+        }
         val alarms = context.getSystemService(AlarmManager::class.java) ?: return
-        val boundary = Glance.nextDayBoundary(SnapshotStore.read(context), Instant.now(), ZoneId.systemDefault())
-        alarms.set(AlarmManager.RTC, boundary.toEpochMilli() + SLACK_MS, pendingIntent(context))
+        val boundary = Glance.nextDayBoundary(snapshot, Instant.now(), ZoneId.systemDefault())
+        alarms.setAndAllowWhileIdle(AlarmManager.RTC, boundary.toEpochMilli() + SLACK_MS, pendingIntent(context))
     }
 
     fun cancel(context: Context) {

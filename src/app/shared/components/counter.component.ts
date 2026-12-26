@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 
 import type { CounterFormat } from '../../core/domain/models';
@@ -22,9 +23,28 @@ interface Part {
  */
 @Component({
   selector: 'hm-counter',
+  imports: [NgTemplateOutlet],
   template: `
     @let c = counter();
     @if (c) {
+      <ng-template #body>
+        <span class="lede" aria-hidden="true">{{ lede }}</span>
+        @if (parts().length > 0) {
+          <span class="figure" aria-hidden="true" [attr.data-format]="format()">
+            @for (part of parts(); track part.unit) {
+              <span class="part">
+                <span class="value hm-num">{{ part.value }}</span>
+                <span class="unit">{{ part.unit }}</span>
+              </span>
+            }
+          </span>
+        } @else {
+          <span class="figure figure--first" aria-hidden="true">{{ t.t('counter.firstDay') }}</span>
+        }
+        @if (secondary()) {
+          <span class="secondary hm-num" aria-hidden="true">{{ secondary() }}</span>
+        }
+      </ng-template>
       @if (interactive()) {
         <button
           type="button"
@@ -32,41 +52,11 @@ interface Part {
           [attr.aria-label]="accessibleLabel()"
           (click)="cycle.emit()"
         >
-          <span class="lede" aria-hidden="true">{{ lede() }}</span>
-          @if (parts().length > 0) {
-            <span class="figure" aria-hidden="true" [attr.data-format]="format()">
-              @for (part of parts(); track part.unit) {
-                <span class="part">
-                  <span class="value hm-num">{{ part.value }}</span>
-                  <span class="unit">{{ part.unit }}</span>
-                </span>
-              }
-            </span>
-          } @else {
-            <span class="figure figure--first" aria-hidden="true">{{ t.t('counter.firstDay') }}</span>
-          }
-          @if (secondary()) {
-            <span class="secondary hm-num" aria-hidden="true">{{ secondary() }}</span>
-          }
+          <ng-container *ngTemplateOutlet="body" />
         </button>
       } @else {
-        <div class="counter counter--static" [attr.aria-label]="accessibleLabel()">
-          <span class="lede" aria-hidden="true">{{ lede() }}</span>
-          @if (parts().length > 0) {
-            <span class="figure" aria-hidden="true" [attr.data-format]="format()">
-              @for (part of parts(); track part.unit) {
-                <span class="part">
-                  <span class="value hm-num">{{ part.value }}</span>
-                  <span class="unit">{{ part.unit }}</span>
-                </span>
-              }
-            </span>
-          } @else {
-            <span class="figure figure--first" aria-hidden="true">{{ t.t('counter.firstDay') }}</span>
-          }
-          @if (secondary()) {
-            <span class="secondary hm-num" aria-hidden="true">{{ secondary() }}</span>
-          }
+        <div class="counter counter--static" role="group" [attr.aria-label]="accessibleLabel()">
+          <ng-container *ngTemplateOutlet="body" />
         </div>
       }
     }
@@ -93,9 +83,6 @@ interface Part {
     }
     .counter--static {
       cursor: default;
-    }
-    .counter:disabled {
-      opacity: 1;
     }
     .lede {
       font-family: var(--hm-font-display);
@@ -153,7 +140,7 @@ export class CounterComponent {
   readonly interactive = input(true);
   readonly cycle = output<void>();
 
-  protected readonly lede = computed(() => this.t.t('counter.togetherFor'));
+  protected readonly lede = this.t.t('counter.togetherFor');
 
   protected readonly parts = computed<Part[]>(() => {
     const c = this.counter();

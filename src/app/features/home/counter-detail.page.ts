@@ -116,15 +116,16 @@ import { I18N_PIPES } from '../../shared/pipes/i18n.pipes';
       margin: var(--hm-space-10) 0 0;
     }
     .format {
-      display: grid;
-      grid-template-columns: 1fr auto;
+      display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: var(--hm-space-1) var(--hm-space-3);
+      justify-content: space-between;
+      gap: var(--hm-space-2) var(--hm-space-3);
       padding: var(--hm-space-4) 0;
       border-top: var(--hm-hairline);
     }
     dt {
-      grid-column: 1 / -1;
+      flex-basis: 100%;
       font-size: var(--hm-text-sm);
       color: var(--hm-ink-muted);
     }
@@ -135,12 +136,12 @@ import { I18N_PIPES } from '../../shared/pipes/i18n.pipes';
       color: var(--hm-ink);
     }
     dd.unavailable {
-      grid-column: 1 / -1;
+      flex-basis: 100%;
       font-family: var(--hm-font-ui);
       font-size: var(--hm-text-md);
     }
     .precise {
-      grid-column: 1 / -1;
+      flex-basis: 100%;
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

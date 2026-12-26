@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 
 import type { ValidProfile } from '../domain/validation';
-import { MediaStorageService } from '../platform/media-storage.service';
+import { MediaStorageService, thumbnailSiblings } from '../platform/media-storage.service';
 import { AppStore } from '../state/app-store';
 import { DatabaseService } from './database.service';
 import { SyncService } from './sync.service';
@@ -35,10 +35,4 @@ export class ProfileService {
     }
     await this.sync.afterChange();
   }
-}
-
-/** A stored image path and its generated thumbnail. */
-export function thumbnailSiblings(filePath: string): string[] {
-  if (filePath.startsWith('media/thumbs/')) return [filePath];
-  return [filePath, filePath.replace(/^media\//, 'media/thumbs/')];
 }

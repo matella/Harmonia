@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name" translatable="false">Harmonia</string>
+    <string name="with_name">You and %1$s</string>
     <string name="complication_label">Days together</string>
     <string name="complication_days_label">days</string>
     <string name="watch_placeholder">Open Harmonia on your phone to begin.</string>

@@ -37,8 +37,8 @@ const MAX_PHOTO_BYTES = 32 * 1024 * 1024;
 
 /**
  * Restores an export (`DataExportService`) into an empty app, from the welcome screen.
- * Never offered over existing data or while sharing (decided 2026-10-24): it doesn't
- * merge. The archive is read twice as a stream: the JSON first, then only the photos it
+ * Never offered over existing data or while sharing: it replaces an empty install rather
+ * than merging. The archive is read twice as a stream: the JSON first, then only the photos it
  * names. Photos are stored before the one database transaction and removed again if it
  * fails; reminders and widgets follow after the data is saved.
  */

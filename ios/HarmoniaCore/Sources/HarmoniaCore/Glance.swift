@@ -25,6 +25,7 @@ public struct CounterContent: Equatable, Sendable {
     public let name: String?
     public let next: NextDate?
     public let today: LocalDate
+    public let accent: Accent
 }
 
 /// What a widget, complication or watch screen renders — already privacy-filtered.
@@ -57,7 +58,8 @@ public enum Glance {
             showBrand: snapshot.privacy != .minimal,
             name: detailsAllowed ? snapshot.displayName : nil,
             next: next,
-            today: today
+            today: today,
+            accent: snapshot.accent
         ))
     }
 

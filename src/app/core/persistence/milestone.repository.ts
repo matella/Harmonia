@@ -72,14 +72,6 @@ function toRule(row: RuleRow): ReminderRule {
 /** First notification ID handed out; IDs are never reused. */
 const FIRST_NOTIFICATION_ID = 1000;
 
-export interface MilestoneDeletion {
-  /**
-   * App-private media files that can be removed now. Always empty since the trash: files
-   * are kept until the item is restored or purged.
-   */
-  orphanedFiles: string[];
-}
-
 export class MilestoneRepository {
   constructor(
     private readonly db: SqlDriver,
@@ -213,24 +205,16 @@ export class MilestoneRepository {
     });
   }
 
-  async countLinkedMemories(id: string): Promise<number> {
-    const rows = await this.db.query<{ n: number }>(
-      'SELECT COUNT(*) AS n FROM memories WHERE milestone_id = ? AND deleted_at IS NULL',
-      [id],
-    );
-    return rows[0]?.n ?? 0;
-  }
-
   /**
    * Moves a milestone to the trash (30 days). Its reminder rules stay but no longer apply.
    * Linked memories either stay (and show as unlinked until the date is restored) or go
    * to the trash with it, as the user chose. Nothing is removed from disk here.
    */
-  async delete(id: string, options: { deleteLinkedMemories: boolean }): Promise<MilestoneDeletion> {
-    return this.db.transaction(async (tx) => {
+  async delete(id: string, options: { deleteLinkedMemories: boolean }): Promise<void> {
+    await this.db.transaction(async (tx) => {
       const now = this.clock.now().toString();
       const found = await tx.query<{ id: string }>('SELECT id FROM milestones WHERE id = ? AND deleted_at IS NULL', [id]);
-      if (found.length === 0) return { orphanedFiles: [] };
+      if (found.length === 0) return;
       if (options.deleteLinkedMemories) {
         const linked = await tx.query<{ id: string }>(
           'SELECT id FROM memories WHERE milestone_id = ? AND deleted_at IS NULL',
@@ -251,7 +235,6 @@ export class MilestoneRepository {
       const version = await this.journal.stamp(tx);
       await tx.run('UPDATE milestones SET deleted_at = ?, version = ?, updated_at = ? WHERE id = ?', [now, version, now, id]);
       await this.journal.changed(tx, 'milestone', id, version);
-      return { orphanedFiles: [] };
     });
   }
 

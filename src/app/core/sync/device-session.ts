@@ -30,7 +30,6 @@ export interface ConnectedDevice {
   keys: DeviceKeys;
 }
 
-/** The server no longer accepts this device (revoked, or its credential is gone). */
 /**
  * This device's keys could not be read. On iOS a Keychain read while the phone is locked
  * returns nothing rather than an error, so "no keys" is never taken to mean "new device"
@@ -43,6 +42,7 @@ export class DeviceKeysUnavailableError extends Error {
   }
 }
 
+/** The server no longer accepts this device (revoked, or its credential is gone). */
 export class DeviceLostError extends Error {
   constructor() {
     super('This device is no longer registered for sharing.');

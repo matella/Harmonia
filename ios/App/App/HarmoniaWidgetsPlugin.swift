@@ -14,10 +14,12 @@ public class HarmoniaWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "writeSnapshot", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "reloadAll", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "canPinWidgets", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "pinWidget", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "buildInfo", returnType: CAPPluginReturnPromise),
     ]
 
-    static let appGroup = "group.harmonia.companion"
+    static let appGroup = "group.com.matella.harmonia"
     static let snapshotKey = "snapshot"
     static let supportedSchemaVersion = 1
 
@@ -30,15 +32,27 @@ public class HarmoniaWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
             call.reject("App Group \(Self.appGroup) is not configured")
             return
         }
+        let unchanged = Self.contentFingerprint(defaults.string(forKey: Self.snapshotKey)) == Self.contentFingerprint(json)
         defaults.set(json, forKey: Self.snapshotKey)
-        WidgetCenter.shared.reloadAllTimelines()
-        WatchBridge.shared.send(snapshot: json)
+        if !unchanged {
+            WidgetCenter.shared.reloadAllTimelines()
+            WatchBridge.shared.send(snapshot: json)
+        }
         call.resolve()
     }
 
     @objc func reloadAll(_ call: CAPPluginCall) {
         WidgetCenter.shared.reloadAllTimelines()
         call.resolve()
+    }
+
+    /// iOS does not expose programmatic Home Screen widget pinning.
+    @objc func canPinWidgets(_ call: CAPPluginCall) {
+        call.resolve(["supported": false])
+    }
+
+    @objc func pinWidget(_ call: CAPPluginCall) {
+        call.resolve(["pinned": false])
     }
 
     /// Whether this is a debug build, so usage events from test builds are flagged.
@@ -56,5 +70,15 @@ public class HarmoniaWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
               let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let version = object["schemaVersion"] as? Int else { return false }
         return version == supportedSchemaVersion
+    }
+
+    /// Canonicalized JSON excluding `generatedAt` and `appearance` so cold starts with
+    /// unchanged data do not burn WidgetKit reload budgets.
+    static func contentFingerprint(_ json: String?) -> Data? {
+        guard let data = json?.data(using: .utf8),
+              var object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
+        object.removeValue(forKey: "generatedAt")
+        object.removeValue(forKey: "appearance")
+        return try? JSONSerialization.data(withJSONObject: object, options: [.sortedKeys])
     }
 }

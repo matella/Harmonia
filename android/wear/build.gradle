@@ -9,19 +9,34 @@ android {
     compileSdk = rootProject.ext.compileSdkVersion
 
     defaultConfig {
-        applicationId "harmonia.companion"
+        applicationId "com.matella.harmonia"
         minSdkVersion rootProject.ext.wearMinSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
         versionName "1.0.0"
     }
 
+    signingConfigs {
+        release {
+            def storePath = findProperty('HARMONIA_UPLOAD_STORE_FILE') ?: System.getenv('HARMONIA_UPLOAD_STORE_FILE')
+            if (storePath) {
+                storeFile file(storePath)
+                storePassword(findProperty('HARMONIA_UPLOAD_STORE_PASSWORD') ?: System.getenv('HARMONIA_UPLOAD_STORE_PASSWORD'))
+                keyAlias(findProperty('HARMONIA_UPLOAD_KEY_ALIAS') ?: System.getenv('HARMONIA_UPLOAD_KEY_ALIAS'))
+                keyPassword(findProperty('HARMONIA_UPLOAD_KEY_PASSWORD') ?: System.getenv('HARMONIA_UPLOAD_KEY_PASSWORD'))
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // R8: shrinks and optimizes; keep rules in proguard-rules.pro (docs/RELEASE.md).
+            // R8: shrinks and optimizes (docs/GOOGLE_PLAY_SETUP.md).
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            if (signingConfigs.release.storeFile != null) {
+                signingConfig signingConfigs.release
+            }
         }
     }
 
@@ -51,7 +66,6 @@ dependencies {
     implementation "androidx.wear.watchface:watchface-complications-data-source-ktx:$wearComplicationsVersion"
     implementation "androidx.wear:wear-remote-interactions:$wearRemoteInteractionsVersion"
     implementation "com.google.android.gms:play-services-wearable:$playServicesWearableVersion"
-    implementation "org.jetbrains.kotlinx:kotlinx-coroutines-play-services:$coroutinesVersion"
     debugImplementation "androidx.compose.ui:ui-tooling"
     testImplementation "junit:junit:$junitVersion"
 }

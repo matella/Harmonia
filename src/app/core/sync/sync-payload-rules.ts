@@ -4,6 +4,7 @@ import type { SyncedRecordType } from '../domain/sync-schema';
 import { Temporal } from '../domain/temporal';
 import { LIMITS } from '../domain/validation';
 import type { SqlValue } from '../persistence/sql-driver';
+import { UUID_PATTERN } from './encoding';
 
 /**
  * Domain checks for records received from the space: the same rules the editors apply,
@@ -12,7 +13,7 @@ import type { SqlValue } from '../persistence/sql-driver';
  */
 type Payload = Readonly<Record<string, SqlValue>>;
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const UUID = UUID_PATTERN;
 
 const optionalText = (value: SqlValue, max: number) =>
   value === null || (typeof value === 'string' && value.length <= max);

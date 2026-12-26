@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { IonContent, IonIcon } from '@ionic/angular';
 
 import type { AppSettings, WidgetPrivacyMode } from '../../core/domain/models';
+import type { WidgetKind } from '../../core/platform/widget-bridge';
 import { I18nService } from '../../core/services/i18n.service';
 import { NoticeService } from '../../core/services/notice.service';
 import { SettingsService } from '../../core/services/settings.service';
@@ -19,20 +20,30 @@ import { SettingsHeaderComponent } from './settings-header.component';
     <hm-settings-header [title]="'widgets.title' | t" />
     <ion-content>
       <div class="hm-page">
-        <section class="hm-section first" aria-labelledby="preview-heading">
+        <section class="hm-section hm-section--first" aria-labelledby="preview-heading">
           <h2 id="preview-heading" class="hm-section__title">{{ 'widgets.preview' | t }}</h2>
-          <hm-widget-preview [snapshot]="snapshot()" [today]="store.today()" />
+          <hm-widget-preview
+            [snapshot]="snapshot()"
+            [today]="store.today()"
+            [canPin]="canPin()"
+            (pin)="pinWidget($event)"
+          />
         </section>
-        <section class="hm-section">
-          <h2 class="hm-section__title">{{ 'widgets.privacy' | t }}</h2>
-          <hm-choice-list [label]="'widgets.privacy' | t" [choices]="privacy()" [value]="settings().widgetPrivacy" (changed)="save({ widgetPrivacy: $event })" />
+        <section class="hm-section" aria-labelledby="privacy-heading">
+          <h2 id="privacy-heading" class="hm-section__title">{{ 'widgets.privacy' | t }}</h2>
+          <hm-choice-list
+            [label]="'widgets.privacy' | t"
+            [choices]="privacy"
+            [value]="settings().widgetPrivacy"
+            (changed)="save({ widgetPrivacy: $event })"
+          />
         </section>
         @if (settings().widgetPrivacy !== 'minimal') {
-          <section class="hm-section">
-            <h2 class="hm-section__title">{{ 'widgets.counter' | t }}</h2>
+          <section class="hm-section" aria-labelledby="counter-heading">
+            <h2 id="counter-heading" class="hm-section__title">{{ 'widgets.counter' | t }}</h2>
             <hm-choice-list
               [label]="'widgets.counter' | t"
-              [choices]="counters()"
+              [choices]="counters"
               [value]="settings().widgetCounterMode"
               (changed)="save({ widgetCounterMode: $event })"
             />
@@ -46,9 +57,6 @@ import { SettingsHeaderComponent } from './settings-header.component';
     </ion-content>
   `,
   styles: `
-    .first {
-      margin-top: var(--hm-space-4);
-    }
     .notes {
       display: flex;
       flex-direction: column;
@@ -57,7 +65,7 @@ import { SettingsHeaderComponent } from './settings-header.component';
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class WidgetSettingsPage {
+export class WidgetSettingsPage implements OnInit {
   private readonly t = inject(I18nService).translator;
   protected readonly store = inject(AppStore);
   private readonly service = inject(SettingsService);
@@ -65,6 +73,8 @@ export class WidgetSettingsPage {
   private readonly notice = inject(NoticeService);
 
   protected readonly settings = this.store.settings;
+  protected readonly canPin = signal(false);
+
   /** Recomputed whenever profile, milestones or settings change (same builder as native). */
   protected readonly snapshot = computed(() => {
     this.store.profile();
@@ -74,15 +84,20 @@ export class WidgetSettingsPage {
     return this.widgets.current();
   });
 
-  protected readonly privacy = computed<Choice<WidgetPrivacyMode>[]>(() => [
+  protected readonly privacy: Choice<WidgetPrivacyMode>[] = [
     { value: 'normal', label: this.t.t('widgets.privacy.normal'), hint: this.t.t('widgets.privacy.normalHint') },
     { value: 'discreet', label: this.t.t('widgets.privacy.discreet'), hint: this.t.t('widgets.privacy.discreetHint') },
     { value: 'minimal', label: this.t.t('widgets.privacy.minimal'), hint: this.t.t('widgets.privacy.minimalHint') },
-  ]);
-  protected readonly counters = computed<Choice<'days' | 'calendar'>[]>(() => [
+  ];
+
+  protected readonly counters: Choice<'days' | 'calendar'>[] = [
     { value: 'days', label: this.t.t('widgets.counter.days') },
     { value: 'calendar', label: this.t.t('widgets.counter.calendar') },
-  ]);
+  ];
+
+  ngOnInit(): void {
+    void this.widgets.canPin().then((supported) => this.canPin.set(supported));
+  }
 
   protected async save(changes: Partial<AppSettings>): Promise<void> {
     try {
@@ -90,5 +105,10 @@ export class WidgetSettingsPage {
     } catch {
       await this.notice.show(this.t.t('settings.saveFailed'), 'warning');
     }
+  }
+
+  protected async pinWidget(kind: WidgetKind): Promise<void> {
+    const pinned = await this.widgets.pin(kind);
+    await this.notice.show(this.t.t(pinned ? 'widgets.pinSent' : 'widgets.pinUnsupported'));
   }
 }

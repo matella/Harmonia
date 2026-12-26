@@ -7,7 +7,7 @@ import { DataRepository } from '../persistence/data.repository';
 import { newId } from '../persistence/ids';
 import { MemoryRepository } from '../persistence/memory.repository';
 import { MilestoneRepository } from '../persistence/milestone.repository';
-import { migrate, type MigrationResult } from '../persistence/migrations';
+import { migrate } from '../persistence/migrations';
 import { RelationshipRepository } from '../persistence/relationship.repository';
 import { RestoreRepository } from '../persistence/restore.repository';
 import { SettingsRepository } from '../persistence/settings.repository';
@@ -38,8 +38,6 @@ export interface Repositories {
 export class DatabaseService {
   private readonly clock = inject(CLOCK);
   private repositories: Repositories | null = null;
-  private driver: SqlDriver | null = null;
-  migration: MigrationResult | null = null;
 
   get repos(): Repositories {
     if (!this.repositories) throw new Error('Database not opened');
@@ -49,8 +47,7 @@ export class DatabaseService {
   async open(): Promise<void> {
     if (this.repositories) return;
     const driver = Capacitor.isNativePlatform() ? await CapacitorSqliteDriver.open(DATABASE_NAME) : await openWebDriver();
-    this.migration = await migrate(driver, undefined, () => this.clock.now().toString());
-    this.driver = driver;
+    await migrate(driver, undefined, () => this.clock.now().toString());
     // One journal, so every repository issues versions from the same clock state.
     const journal = new ChangeJournal(this.clock);
     this.repositories = {
@@ -63,12 +60,6 @@ export class DatabaseService {
       restore: new RestoreRepository(driver, this.clock, newId, journal),
       sync: new SyncStore(driver, this.clock, journal),
     };
-  }
-
-  async close(): Promise<void> {
-    await this.driver?.close();
-    this.driver = null;
-    this.repositories = null;
   }
 }
 

@@ -7,8 +7,6 @@
   --ion-background-color: var(--hm-canvas);
   --ion-text-color: var(--hm-ink);
   --ion-border-color: var(--hm-line);
-  --ion-item-background: transparent;
-  --ion-item-border-color: var(--hm-line);
   --ion-toolbar-background: var(--hm-canvas);
   --ion-toolbar-border-color: transparent;
   --ion-toolbar-color: var(--hm-ink);
@@ -104,29 +102,16 @@ ion-tab-button {
   }
 }
 
-ion-item {
-  --background: transparent;
-  --border-color: var(--hm-line);
-  --color: var(--hm-ink);
-  --padding-start: 0;
-  --inner-padding-end: 0;
-  --min-height: 52px;
-  --highlight-color-focused: var(--hm-berry);
-  --highlight-color-valid: var(--hm-berry);
-  font-size: var(--hm-text-md);
-}
-
-ion-list {
-  --ion-item-background: transparent;
-  background: transparent !important;
-  padding: 0 !important;
-}
-
 ion-toggle {
-  --track-background: var(--hm-line-strong);
+  --track-background: var(--hm-ink-muted);
   --track-background-checked: var(--hm-berry);
   --handle-background: var(--hm-surface);
-  --handle-background-checked: var(--hm-surface);
+  --handle-background-checked: var(--hm-on-berry);
+}
+
+:root.hm-dark ion-toggle {
+  --track-background: var(--hm-line-strong);
+  --handle-background: var(--hm-ink);
 }
 
 ion-segment {
@@ -143,7 +128,7 @@ ion-segment-button {
   --border-radius: var(--hm-radius-pill);
   --padding-top: 6px;
   --padding-bottom: 6px;
-  min-height: 36px;
+  min-height: var(--hm-tap);
   text-transform: none;
   letter-spacing: 0;
   font-family: var(--hm-font-ui);
@@ -162,11 +147,6 @@ ion-datetime {
 
 :root.hm-dark ion-datetime {
   --background-rgb: 36, 32, 35;
-}
-
-ion-modal.hm-sheet {
-  --border-radius: var(--hm-radius-card);
-  --background: var(--hm-surface);
 }
 
 ion-modal.hm-datetime-modal {

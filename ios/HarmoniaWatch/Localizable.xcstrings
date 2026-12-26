@@ -313,46 +313,24 @@
         }
       }
     },
-    "Open Harmonia to begin": {
+    "today": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open Harmonia to begin"
+            "value": "today"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ouvrez Harmonia pour commencer"
+            "value": "aujourd’hui"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open Harmonia om te beginnen"
-          }
-        }
-      }
-    },
-    "Today": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Today"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aujourd’hui"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vandaag"
+            "value": "vandaag"
           }
         }
       }

@@ -22,8 +22,8 @@ import type { SqlDriver, SqlExecutor, SqlValue } from '../persistence/sql-driver
  * whose tombstone flag is set; trashing and restoring are ordinary versioned writes.
  */
 
-/** Record types synced so far (photo blobs follow in phase 5, slice 2). */
-export const PHASE2_TYPES: readonly SyncedRecordType[] = [
+/** Record types currently synced across the shared space. */
+export const SYNCED_TYPES: readonly SyncedRecordType[] = [
   'profile',
   'person',
   'milestone',
@@ -163,7 +163,7 @@ export class SyncStore {
          ON CONFLICT (id) DO UPDATE SET space_id = excluded.space_id, epoch = excluded.epoch`,
         [spaceId, epoch, this.clock.now().toString()],
       );
-      for (const type of PHASE2_TYPES) {
+      for (const type of SYNCED_TYPES) {
         // A joiner adopts the space's profile first (§6.2), so its own is not queued.
         if (type === 'profile' && !queueProfile) continue;
         // What was deleted here before sharing never reached the space: nothing to purge.
@@ -248,21 +248,21 @@ export class SyncStore {
   }
 
   async outbox(): Promise<OutboxEntry[]> {
-    const placeholders = PHASE2_TYPES.map(() => '?').join(', ');
+    const placeholders = SYNCED_TYPES.map(() => '?').join(', ');
     const rows = await this.db.query<{
       record_type: SyncedRecordType;
       record_id: string;
       version: string;
     }>(
-      // A photo goes up only once its encrypted file is on the server (slice 2): before
-      // that, the partner would get a photo they can never open.
+      // A photo record goes up only once its encrypted blob is on the server: before
+      // that, the partner would receive a photo they cannot open.
       `SELECT record_type, record_id, version FROM outbox o
        WHERE record_type IN (${placeholders})
          AND NOT (record_type = 'memory_media' AND EXISTS (
            SELECT 1 FROM memory_media m WHERE m.id = o.record_id AND m.blob_state <> 'uploaded'
              AND m.deleted_at IS NULL))
        ORDER BY seq`,
-      [...PHASE2_TYPES],
+      [...SYNCED_TYPES],
     );
     return rows.map((r) => ({ type: r.record_type, id: r.record_id, version: r.version }));
   }
@@ -765,7 +765,7 @@ export class SyncStore {
     defaults: LocalDefaults,
     options: { force?: boolean } = {},
   ): Promise<boolean> {
-    if (!PHASE2_TYPES.includes(record.type)) return false;
+    if (!SYNCED_TYPES.includes(record.type)) return false;
     return this.db.transaction(async (tx) => {
       const changed = await this.applyIn(tx, record, defaults, options.force ?? false);
       // Unchanged means the local copy is at least as new: the clock is already past it.

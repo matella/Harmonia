@@ -2,10 +2,10 @@ import { Injectable, inject } from '@angular/core';
 
 import type { Milestone } from '../domain/models';
 import type { ValidMilestone } from '../domain/validation';
-import { MediaStorageService } from '../platform/media-storage.service';
+import { MediaStorageService, thumbnailSiblings } from '../platform/media-storage.service';
 import { AppStore } from '../state/app-store';
 import { DatabaseService } from './database.service';
-import { thumbnailSiblings, type PhotoChange } from './profile.service';
+import type { PhotoChange } from './profile.service';
 import { ReminderService } from './reminder.service';
 import { SyncService } from './sync.service';
 import { UsageService } from './usage.service';
@@ -27,7 +27,13 @@ export class MilestoneService {
 
   async create(input: ValidMilestone, photo: PhotoChange = { kind: 'keep' }): Promise<MilestoneSaveResult> {
     const photoPath = photo.kind === 'set' ? (await this.media.store(photo.image)).filePath : null;
-    const milestone = await this.db.repos.milestones.create(input, photoPath);
+    let milestone: Milestone;
+    try {
+      milestone = await this.db.repos.milestones.create(input, photoPath);
+    } catch (error) {
+      if (photoPath) await this.media.remove(thumbnailSiblings(photoPath));
+      throw error;
+    }
     return this.finish(milestone, input, true);
   }
 
@@ -36,7 +42,13 @@ export class MilestoneService {
     let photoPath: string | null | undefined;
     if (photo.kind === 'set') photoPath = (await this.media.store(photo.image)).filePath;
     else if (photo.kind === 'remove') photoPath = null;
-    const milestone = await this.db.repos.milestones.update(id, input, photoPath);
+    let milestone: Milestone;
+    try {
+      milestone = await this.db.repos.milestones.update(id, input, photoPath);
+    } catch (error) {
+      if (photo.kind === 'set' && photoPath) await this.media.remove(thumbnailSiblings(photoPath));
+      throw error;
+    }
     if (photoPath !== undefined && previous && previous !== photoPath) {
       await this.media.remove(thumbnailSiblings(previous));
     }
@@ -49,8 +61,7 @@ export class MilestoneService {
   }
 
   async delete(id: string, deleteLinkedMemories: boolean): Promise<void> {
-    const { orphanedFiles } = await this.db.repos.milestones.delete(id, { deleteLinkedMemories });
-    await this.media.remove(orphanedFiles.flatMap(thumbnailSiblings));
+    await this.db.repos.milestones.delete(id, { deleteLinkedMemories });
     await this.sync.afterChange();
     this.usage.track({ name: 'date_deleted', props: {} });
   }

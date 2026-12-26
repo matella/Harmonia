@@ -43,16 +43,16 @@ const VALIDATORS: Validators = {
     typeof value === 'number' && (APP_LOCK_DELAYS as readonly number[]).includes(value),
 };
 
-/**
- * Key/value settings store. Each key is JSON-encoded and validated on read, so a
- * missing, unknown or corrupt value falls back to its default instead of breaking the
- * app. New settings only need a default and a validator — no migration.
- */
 /** True for a known setting with a valid value. */
 export function isValidSetting(key: string, value: unknown): key is keyof AppSettings {
   return key in VALIDATORS && VALIDATORS[key as keyof AppSettings](value);
 }
 
+/**
+ * Key/value settings store. Each key is JSON-encoded and validated on read, so a
+ * missing, unknown or corrupt value falls back to its default instead of breaking the
+ * app. New settings only need a default and a validator — no migration.
+ */
 export class SettingsRepository {
   constructor(
     private readonly db: SqlDriver,

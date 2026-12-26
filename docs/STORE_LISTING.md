@@ -11,7 +11,7 @@ Drafts for the product owner to edit. They describe what the release build does 
 
 **Full description**
 
-Harmonia counts the time you've shared and keeps the dates that matter in view.
+Harmonia counts your time together and keeps your important dates close.
 
 - See how long you've been together in years, months and days, or in total days.
 - Keep your anniversary, first date and other moments as dates, once or every year, with discreet reminders the day before.
@@ -19,7 +19,7 @@ Harmonia counts the time you've shared and keeps the dates that matter in view.
 - Put your counter on your home screen with widgets, and on your watch. *(Google Play: "and on your Wear OS watch." App Store: "and on your Apple Watch.")*
 - Use it in English, French or Dutch.
 
-Private by design: there's no account and no tracking. Everything stays on your phone. Lock the app with your phone's own unlock, export everything as a ZIP file, or delete it all at any time.
+No account and no tracking. Everything stays on your phone. Lock the app with your phone's own unlock, export everything as a ZIP file, or delete it all at any time.
 
 ## Français
 
@@ -30,7 +30,7 @@ Private by design: there's no account and no tracking. Everything stays on your 
 
 **Description complète**
 
-Harmonia compte le temps que vous avez partagé et garde en vue les dates qui comptent.
+Harmonia compte le temps que vous avez partagé et garde vos dates importantes à portée de main.
 
 - Voyez depuis combien de temps vous êtes ensemble, en années, mois et jours, ou en jours au total.
 - Gardez votre anniversaire, votre premier rendez-vous et d'autres moments, une fois ou chaque année, avec des rappels discrets la veille.
@@ -38,7 +38,7 @@ Harmonia compte le temps que vous avez partagé et garde en vue les dates qui co
 - Affichez votre compteur sur l'écran d'accueil avec des widgets, et sur votre montre. *(Google Play : « et sur votre montre Wear OS. » App Store : « et sur votre Apple Watch. »)*
 - En français, en anglais ou en néerlandais.
 
-Privé par conception : pas de compte, aucun suivi. Tout reste sur votre téléphone. Verrouillez l'app avec le déverrouillage de votre téléphone, exportez tout en fichier ZIP, ou supprimez tout à tout moment.
+Aucun compte, aucun suivi. Tout reste sur votre téléphone. Verrouillez l'app avec le déverrouillage de votre téléphone, exportez tout en fichier ZIP, ou supprimez tout à tout moment.
 
 ## Nederlands
 
@@ -49,20 +49,20 @@ Privé par conception : pas de compte, aucun suivi. Tout reste sur votre télép
 
 **Volledige beschrijving**
 
-Harmonia telt de tijd die jullie samen hebben en houdt de datums die ertoe doen in beeld.
+Harmonia telt de tijd die jullie samen hebben en houdt jullie belangrijke datums dichtbij.
 
 - Zie hoe lang jullie samen zijn, in jaren, maanden en dagen, of in dagen in totaal.
-- Bewaar jullie jubileum, eerste date en andere momenten, één keer of elk jaar, met discrete herinneringen de dag ervoor.
+- Zet jullie jubileum, eerste date en andere momenten erin, één keer of elk jaar, met discrete meldingen de dag ervoor.
 - Bewaar herinneringen met een notitie en foto's.
 - Zet je teller op je startscherm met widgets, en op je horloge. *(Google Play: "en op je Wear OS-horloge." App Store: "en op je Apple Watch.")*
 - In het Nederlands, Engels of Frans.
 
-Privé vanaf het begin: geen account, geen tracking. Alles blijft op je telefoon. Vergrendel de app met de ontgrendeling van je telefoon, exporteer alles als zip-bestand, of wis alles wanneer je wilt.
+Geen account, geen tracking. Alles blijft op je telefoon. Vergrendel de app met de ontgrendeling van je telefoon, exporteer alles als zip-bestand, of wis alles wanneer je wilt.
 
 ## Data disclosures (release build as it is today)
 
 - **Google Play Data safety:** no data collected, no data shared. Data is stored on the device; the user can delete it in the app (Settings › Privacy and data › Delete all data).
-- **App Store privacy label:** Data Not Collected.
+- **App Store privacy label:** Data Not Collected *(before submission, remove the `Product Interaction` entry from `ios/App/App/PrivacyInfo.xcprivacy` if `USAGE_CONFIG` remains `null`)*.
 - If usage sharing ships (`USAGE_CONFIG` set): see RELEASE_CHECKLIST.md › Usage analytics.
 
 ## When partner sharing ships

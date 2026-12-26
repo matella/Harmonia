@@ -129,11 +129,3 @@ export function upcomingTogetherMarks(
 export function togetherMarkComesFirst(mark: TogetherMark, date: Temporal.PlainDate | null): boolean {
   return date === null || Temporal.PlainDate.compare(mark.date, date) < 0;
 }
-
-export function nextTogetherMark(
-  startDate: IsoDate,
-  today: Temporal.PlainDate,
-  options: TogetherOptions,
-): TogetherMark | null {
-  return upcomingTogetherMarks(startDate, today, options, 1)[0] ?? null;
-}

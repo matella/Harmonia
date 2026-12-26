@@ -15,9 +15,6 @@ export const EN = {
   'unit.month': { one: 'month', other: 'months' },
   'unit.week': { one: 'week', other: 'weeks' },
   'unit.day': { one: 'day', other: 'days' },
-  'unit.hour': { one: 'hour', other: 'hours' },
-  'unit.minute': { one: 'minute', other: 'minutes' },
-  'unit.second': { one: 'second', other: 'seconds' },
 
   // Quantity phrases, joined with Intl.ListFormat for durations
   'phrase.years': { one: '{count} year', other: '{count} years' },
@@ -32,12 +29,8 @@ export const EN = {
   'counter.togetherFor': 'Together for',
   'counter.daysTogether': { one: '{count} day together', other: '{count} days together' },
   'counter.firstDay': 'Your first day together',
-  'counter.firstDayHint': 'Every story starts somewhere.',
   'counter.togetherSince': 'Together since {date}',
-  'counter.notStarted': { one: 'Begins tomorrow', other: 'Begins in {count} days' },
-  'counter.preciseLabel': 'Exactly',
   'counter.preciseUnavailable': 'Add a start time in your profile to see the exact time together.',
-  'counter.openDetail': 'Open counter details',
   'counter.accessible': 'Together for {duration}. {days}.',
 
   // Relative day phrases
@@ -46,8 +39,6 @@ export const EN = {
   'relative.yesterday': 'Yesterday',
   'relative.inDays': { one: 'in {count} day', other: 'in {count} days' },
   'relative.daysAgo': { one: '{count} day ago', other: '{count} days ago' },
-  'relative.yearsAgo': { one: '{count} year ago', other: '{count} years ago' },
-  'relative.countdownShort': { other: '{count}d' },
 
   // Notifications (discreet by default; titles only when the user allows it)
   'notification.title': 'Harmonia',
@@ -97,16 +88,9 @@ export const EN = {
   'common.skip': 'Skip',
   'common.continue': 'Continue',
   'common.optional': '(optional)',
-  'common.change': 'Change',
-  'common.remove': 'Remove',
   'common.clear': 'Clear',
-  'common.add': 'Add',
-  'common.close': 'Close',
   'common.chooseDate': 'Choose a date',
   'common.chooseTime': 'Choose a time',
-  'common.noTime': 'No time',
-  'common.settings': 'Settings',
-  'common.more': 'More actions',
   'common.pullToRefresh': 'Pull to sync',
 
   // Validation (shown next to the field)
@@ -181,8 +165,8 @@ export const EN = {
   'home.nextMoment': 'Your next moment',
   'home.story': 'Your story',
   'home.viewAll': 'See all',
-  'home.noUpcomingTitle': 'Nothing on the horizon yet',
-  'home.noUpcomingBody': 'Add an anniversary, a trip or any date that matters to you two.',
+  'home.noUpcomingTitle': 'No upcoming dates',
+  'home.noUpcomingBody': 'Add an anniversary, a trip or another date to look forward to.',
   'home.addDate': 'Add an important date',
   'home.add': 'Add to your story',
   'home.addMilestone': 'An important date',
@@ -246,8 +230,8 @@ export const EN = {
   'dates.annual': 'Every year',
   'dates.showPast': { one: 'Show {count} past date', other: 'Show {count} past dates' },
   'dates.hidePast': 'Hide past dates',
-  'dates.emptyTitle': 'Your dates will live here',
-  'dates.emptyBody': 'Anniversaries, first moments, plans to look forward to — add the ones that matter.',
+  'dates.emptyTitle': 'No dates yet',
+  'dates.emptyBody': 'Add anniversaries, first moments or upcoming plans.',
   'dates.emptyFilter': 'No dates match this filter.',
 
   // Timeline tab
@@ -256,11 +240,10 @@ export const EN = {
   'timeline.newestFirst': 'Newest first',
   'timeline.order': 'Order',
   'timeline.jumpLatest': 'Jump to latest',
-  'timeline.jumpStart': 'Back to the beginning',
   'timeline.beginning': 'The beginning',
   'timeline.beginningBody': 'Your story started here.',
   'timeline.today': 'Today',
-  'timeline.emptyTitle': 'Your timeline is waiting',
+  'timeline.emptyTitle': 'Nothing on your timeline yet',
   'timeline.emptyBody': 'Important dates and memories appear here in the order they happened.',
   'timeline.memory': 'Memory',
   'timeline.photos': { one: '{count} photo', other: '{count} photos' },
@@ -289,7 +272,7 @@ export const EN = {
   'milestone.remindersHint': 'Off unless you turn them on. Reminders stay on this device.',
   'milestone.reminderTime': 'Reminder time',
   'milestone.revealTitle': 'Show the title in notifications',
-  'milestone.revealTitleHint': 'When off, notifications only say “A special date is coming up.”',
+  'milestone.revealTitleHint': 'When off, notifications say “A special date is tomorrow” without the title.',
   'milestone.saved': 'Date saved',
   'milestone.saveFailed': 'This date couldn’t be saved. Try again.',
   'milestone.deleted': 'Date moved to Recently deleted',
@@ -298,7 +281,6 @@ export const EN = {
   'milestone.unpin': 'Unpin from Home',
   'milestone.addMemory': 'Add a memory',
   'milestone.memories': 'Memories',
-  'milestone.nextOccurrence': 'Next',
   'milestone.originalDate': 'Original date',
   'milestone.reminders': 'Reminders',
   'milestone.noReminders': 'No reminders',
@@ -317,14 +299,13 @@ export const EN = {
   'reminder.custom': 'Other',
   'reminder.customLabel': 'Days before',
   'reminder.addCustom': 'Add',
-  'reminder.removeOffset': 'Remove reminder: {label}',
 
   // Memories
   'memories.title': 'Memories',
   'memories.add': 'Add a memory',
-  'memories.emptyTitle': 'Keep the small things',
-  'memories.emptyBody': 'A note, a photo, a moment you never want to lose. Memories stay private on this device.',
-  'memories.emptyBodyShared': 'A note, a photo, a moment you never want to lose. Memories are shared only with your partner, end-to-end encrypted.',
+  'memories.emptyTitle': 'No memories yet',
+  'memories.emptyBody': 'Save a note or photo from a moment you want to remember. Memories stay private on this device.',
+  'memories.emptyBodyShared': 'Save a note or photo from a moment you want to remember. Memories are shared only with your partner, end-to-end encrypted.',
   'memory.newTitle': 'New memory',
   'memory.editTitle': 'Edit memory',
   'memory.titleLabel': 'Title',
@@ -376,7 +357,6 @@ export const EN = {
   // Settings
   'settings.title': 'Settings',
   'settings.profile': 'Relationship profile',
-  'settings.profileHint': 'Start date, name and photo',
   'settings.appearance': 'Appearance',
   'settings.appearanceHint': 'Theme, language, counter and milestones',
   'settings.reminders': 'Reminders',
@@ -408,8 +388,6 @@ export const EN = {
   // Partner sharing
   'settings.sharing': 'Share with your partner',
   'settings.sharingHint': 'Both of you see the same dates',
-  'settings.sharingOn': 'Shared with {name}',
-  'settings.sharingOnNoName': 'Sharing is on',
   'sharing.title': 'Share with your partner',
   'sharing.intro': 'Invite your partner so that both of you see the same start date, names and dates. What you share is end-to-end encrypted: the sharing server can’t read it.',
   'sharing.whatShared': 'Your partner sees and can edit your profile, your dates and your memories with their photos, and you see theirs. If one of you leaves, each keeps a full copy.',
@@ -445,7 +423,6 @@ export const EN = {
   'sharing.declined': 'Invite declined',
   'sharing.approved': 'Accepted. Your partner’s dates arrive after their phone finishes joining.',
   'sharing.inviteGone': 'This invite is no longer valid. Create a new one.',
-  'sharing.newInvite': 'Create a new invite',
   'sharing.joinTitle': 'Join your partner',
   'sharing.codeField': 'Invite code',
   'sharing.codeFieldHint': 'Paste the code your partner sent you, or the one shown on your other device.',
@@ -551,7 +528,6 @@ export const EN = {
   'sharing.error.noRecoveryKey': 'That key is no longer on screen. Create a new one.',
   'sharing.error.recoveryNotReady': 'Your shared space isn’t ready for recovery yet. Try again after your partner has opened Harmonia.',
   'sharing.error.olderKeysMissing': 'Part of the shared history is missing on this device, so it can’t create a recovery key. Try from another of your devices.',
-  'settings.saved': 'Saved',
   'settings.saveFailed': 'This setting couldn’t be saved. Try again.',
 
   // Profile editor
@@ -636,8 +612,8 @@ export const EN = {
   'reminders.recheckHint': 'Compares your reminders with what the system has scheduled and repairs any difference.',
   'reminders.recheckOk': {
     zero: 'Reminders checked. None are scheduled.',
-    one: 'Reminders checked. {count} is scheduled.',
-    other: 'Reminders checked. {count} are scheduled.',
+    one: 'Reminders checked. {count} reminder scheduled.',
+    other: 'Reminders checked. {count} reminders scheduled.',
   },
   'reminders.recheckRepaired': 'Reminders repaired. {scheduled} scheduled, {removed} removed.',
   'reminders.recheckDenied':
@@ -662,6 +638,12 @@ export const EN = {
   'widgets.preview': 'Preview',
   'widgets.previewSmall': 'Small widget preview',
   'widgets.previewMedium': 'Medium widget preview',
+  'widgets.previewCountdown': 'Next date countdown widget preview',
+  'widgets.countdownTitle': 'Next date',
+  'widgets.noUpcoming': 'No upcoming dates',
+  'widgets.addToHome': 'Add to home screen',
+  'widgets.pinSent': 'Widget ready to place on your home screen.',
+  'widgets.pinUnsupported': 'Touch and hold your home screen to add this widget.',
   'widgets.howTo':
     'To add a widget, touch and hold an empty area of your home screen, then choose Harmonia. Widgets refresh when you change something here and at least once a day; the system decides the exact moment.',
   'widgets.watchNote': 'Apple Watch and Wear OS complications follow the same privacy choice.',
@@ -673,11 +655,11 @@ export const EN = {
   // Privacy & data
   'privacy.title': 'Privacy and data',
   'privacy.statement':
-    'Everything you add to Harmonia — dates, notes and photos — is stored only on this device. There is no account, no sync and no tracking. Nothing leaves your device unless you export it yourself.',
+    'Your dates, notes and photos stay on this device. No account and no tracking. Nothing leaves your phone unless you export it yourself.',
   'privacy.statementWithUsage':
-    'Everything you add to Harmonia — dates, notes and photos — is stored only on this device. There is no account and no sync. Anonymous usage sharing is off unless you turn it on below, and it never includes anything you write or save.',
-  'privacy.statementSharing': 'Everything you add to Harmonia — dates, notes and photos — is stored on this device. While you share with your partner, your profile, dates and memories, photos included, also reach their devices through the sharing server, end-to-end encrypted: the server can’t read them. There is no tracking.',
-  'privacy.statementSharingWithUsage': 'Everything you add to Harmonia — dates, notes and photos — is stored on this device. While you share with your partner, your profile, dates and memories, photos included, also reach their devices through the sharing server, end-to-end encrypted: the server can’t read them. Anonymous usage sharing is off unless you turn it on below, and it never includes anything you write or save.',
+    'Your dates, notes and photos stay on this device. No account. Anonymous usage sharing is off unless you turn it on below, and never includes anything you write or save.',
+  'privacy.statementSharing': 'Your dates, notes and photos are stored on this device. While you share with your partner, your profile, dates and memories (photos included) also sync through the sharing server, end-to-end encrypted: the server can’t read them. No tracking.',
+  'privacy.statementSharingWithUsage': 'Your dates, notes and photos are stored on this device. While you share with your partner, your profile, dates and memories (photos included) also sync through the sharing server, end-to-end encrypted: the server can’t read them. Anonymous usage sharing is off unless you turn it on below, and never includes anything you write or save.',
   'privacy.export': 'Export your data',
   'privacy.exportHint': 'Creates a ZIP file with your dates, memories, settings and photos that you can save or share.',
   'backup.title': 'Keep a copy of your memories',
@@ -719,7 +701,7 @@ export const EN = {
   // About
   'about.title': 'About Harmonia',
   'about.version': 'Version {version}',
-  'about.body': 'Harmonia is a private companion for the time you share. It works offline and never asks for an account.',
+  'about.body': 'Harmonia keeps your time together private. It works offline and never asks for an account.',
   'about.licenses': 'Acknowledgements',
   'about.fonts': 'Fraunces and DM Sans typefaces, licensed under the SIL Open Font License 1.1.',
   'about.libraries':

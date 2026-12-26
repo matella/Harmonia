@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 
 import { buildWidgetSnapshot, emptyWidgetSnapshot, snapshotFingerprint, type WidgetSnapshot } from '../domain/widget-snapshot';
 import { formatTogetherTitle } from '../i18n/duration-format';
-import { HarmoniaWidgets } from '../platform/widget-bridge';
+import { HarmoniaWidgets, type WidgetKind } from '../platform/widget-bridge';
 import { AppStore } from '../state/app-store';
 import { I18nService } from './i18n.service';
 import { CLOCK } from './tokens';
@@ -41,6 +41,24 @@ export class WidgetService {
   /** Asks the OS to re-render widgets, e.g. after the calendar day changed. */
   async reload(): Promise<void> {
     await HarmoniaWidgets.reloadAll();
+  }
+
+  async canPin(): Promise<boolean> {
+    try {
+      const { supported } = await HarmoniaWidgets.canPinWidgets();
+      return supported;
+    } catch {
+      return false;
+    }
+  }
+
+  async pin(kind: WidgetKind): Promise<boolean> {
+    try {
+      const { pinned } = await HarmoniaWidgets.pinWidget({ kind });
+      return pinned;
+    } catch {
+      return false;
+    }
   }
 
   /** Replaces the snapshot with the privacy-safe placeholder. */

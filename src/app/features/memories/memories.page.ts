@@ -104,28 +104,28 @@ import { I18N_PIPES } from '../../shared/pipes/i18n.pipes';
     }
     .quote {
       aspect-ratio: 4 / 5;
-      padding: var(--hm-space-4);
+      padding: var(--hm-space-3);
       border-radius: var(--hm-radius-control);
       background: var(--hm-surface);
       border: var(--hm-hairline);
       font-family: var(--hm-font-display);
       font-style: italic;
       font-size: var(--hm-text-md);
-      line-height: 1.5;
+      line-height: 1.4;
       color: var(--hm-ink);
       overflow: hidden;
       display: -webkit-box;
-      -webkit-line-clamp: 7;
+      -webkit-line-clamp: 5;
       -webkit-box-orient: vertical;
     }
     .count {
       position: absolute;
-      top: 8px;
-      right: 8px;
-      padding: 2px 8px;
+      top: var(--hm-space-2);
+      inset-inline-end: var(--hm-space-2);
+      padding: 2px var(--hm-space-2);
       border-radius: var(--hm-radius-pill);
-      background: color-mix(in srgb, var(--hm-ink) 70%, transparent);
-      color: var(--hm-canvas);
+      background: var(--hm-overlay-bg);
+      color: var(--hm-overlay-ink);
       font-size: var(--hm-text-xs);
     }
     .title {

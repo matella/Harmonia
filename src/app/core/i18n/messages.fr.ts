@@ -15,9 +15,6 @@ export const FR: EnCatalog = {
   'unit.month': { one: 'mois', other: 'mois' },
   'unit.week': { one: 'semaine', other: 'semaines' },
   'unit.day': { one: 'jour', other: 'jours' },
-  'unit.hour': { one: 'heure', other: 'heures' },
-  'unit.minute': { one: 'minute', other: 'minutes' },
-  'unit.second': { one: 'seconde', other: 'secondes' },
 
   // Quantity phrases
   'phrase.years': { one: '{count} an', other: '{count} ans' },
@@ -32,12 +29,8 @@ export const FR: EnCatalog = {
   'counter.togetherFor': 'Ensemble depuis',
   'counter.daysTogether': { one: '{count} jour ensemble', other: '{count} jours ensemble' },
   'counter.firstDay': 'Votre premier jour ensemble',
-  'counter.firstDayHint': 'Chaque histoire commence quelque part.',
   'counter.togetherSince': 'Ensemble depuis le {date}',
-  'counter.notStarted': { one: 'Commence demain', other: 'Commence dans {count} jours' },
-  'counter.preciseLabel': 'Exactement',
   'counter.preciseUnavailable': 'Ajoutez une heure de début dans votre profil pour voir le temps exact passé ensemble.',
-  'counter.openDetail': 'Ouvrir le détail du compteur',
   'counter.accessible': 'Ensemble depuis {duration}. {days}.',
 
   // Relative day phrases
@@ -46,8 +39,6 @@ export const FR: EnCatalog = {
   'relative.yesterday': 'Hier',
   'relative.inDays': { one: 'dans {count} jour', other: 'dans {count} jours' },
   'relative.daysAgo': { one: 'il y a {count} jour', other: 'il y a {count} jours' },
-  'relative.yearsAgo': { one: 'il y a {count} an', other: 'il y a {count} ans' },
-  'relative.countdownShort': { other: '{count}\u00a0j' },
 
   // Notifications
   'notification.title': 'Harmonia',
@@ -97,16 +88,9 @@ export const FR: EnCatalog = {
   'common.skip': 'Passer',
   'common.continue': 'Continuer',
   'common.optional': '(facultatif)',
-  'common.change': 'Modifier',
-  'common.remove': 'Retirer',
   'common.clear': 'Effacer',
-  'common.add': 'Ajouter',
-  'common.close': 'Fermer',
   'common.chooseDate': 'Choisir une date',
   'common.chooseTime': 'Choisir une heure',
-  'common.noTime': 'Sans heure',
-  'common.settings': 'Réglages',
-  'common.more': 'Plus d’actions',
   'common.pullToRefresh': 'Tirer pour synchroniser',
 
   // Validation
@@ -183,8 +167,8 @@ export const FR: EnCatalog = {
   'home.nextMoment': 'Votre prochain moment',
   'home.story': 'Votre histoire',
   'home.viewAll': 'Tout voir',
-  'home.noUpcomingTitle': 'Rien à l’horizon pour l’instant',
-  'home.noUpcomingBody': 'Ajoutez un anniversaire, un voyage ou toute date qui compte pour vous deux.',
+  'home.noUpcomingTitle': 'Aucune date à venir',
+  'home.noUpcomingBody': 'Ajoutez un anniversaire, un voyage ou une autre date à venir.',
   'home.addDate': 'Ajouter une date importante',
   'home.add': 'Ajouter à votre histoire',
   'home.addMilestone': 'Une date importante',
@@ -248,8 +232,8 @@ export const FR: EnCatalog = {
   'dates.annual': 'Chaque année',
   'dates.showPast': { one: 'Afficher {count} date passée', other: 'Afficher {count} dates passées' },
   'dates.hidePast': 'Masquer les dates passées',
-  'dates.emptyTitle': 'Vos dates vivront ici',
-  'dates.emptyBody': 'Anniversaires, premières fois, projets à attendre avec impatience\u00a0: ajoutez ceux qui comptent.',
+  'dates.emptyTitle': 'Aucune date pour l’instant',
+  'dates.emptyBody': 'Ajoutez vos anniversaires, vos premières fois ou vos projets à venir.',
   'dates.emptyFilter': 'Aucune date ne correspond à ce filtre.',
 
   // Timeline tab
@@ -258,11 +242,10 @@ export const FR: EnCatalog = {
   'timeline.newestFirst': 'Plus récents d’abord',
   'timeline.order': 'Ordre',
   'timeline.jumpLatest': 'Aller au plus récent',
-  'timeline.jumpStart': 'Revenir au début',
   'timeline.beginning': 'Le commencement',
   'timeline.beginningBody': 'Votre histoire a commencé ici.',
   'timeline.today': 'Aujourd’hui',
-  'timeline.emptyTitle': 'Votre chronologie vous attend',
+  'timeline.emptyTitle': 'Rien sur votre chronologie pour l’instant',
   'timeline.emptyBody': 'Les dates importantes et les souvenirs apparaissent ici dans l’ordre où ils ont eu lieu.',
   'timeline.memory': 'Souvenir',
   'timeline.photos': { one: '{count} photo', other: '{count} photos' },
@@ -291,7 +274,7 @@ export const FR: EnCatalog = {
   'milestone.remindersHint': 'Désactivés tant que vous ne les activez pas. Les rappels restent sur cet appareil.',
   'milestone.reminderTime': 'Heure du rappel',
   'milestone.revealTitle': 'Afficher le titre dans les notifications',
-  'milestone.revealTitleHint': 'Si désactivé, les notifications disent seulement «\u00a0Une date importante approche\u00a0».',
+  'milestone.revealTitleHint': 'Si désactivé, les notifications disent «\u00a0Une date importante tombe demain\u00a0» sans le titre.',
   'milestone.saved': 'Date enregistrée',
   'milestone.saveFailed': 'Cette date n’a pas pu être enregistrée. Réessayez.',
   'milestone.deleted': 'Date déplacée dans Supprimés récemment',
@@ -300,7 +283,6 @@ export const FR: EnCatalog = {
   'milestone.unpin': 'Retirer de l’accueil',
   'milestone.addMemory': 'Ajouter un souvenir',
   'milestone.memories': 'Souvenirs',
-  'milestone.nextOccurrence': 'Prochaine fois',
   'milestone.originalDate': 'Date d’origine',
   'milestone.reminders': 'Rappels',
   'milestone.noReminders': 'Aucun rappel',
@@ -319,15 +301,14 @@ export const FR: EnCatalog = {
   'reminder.custom': 'Autre',
   'reminder.customLabel': 'Jours avant',
   'reminder.addCustom': 'Ajouter',
-  'reminder.removeOffset': 'Supprimer le rappel\u00a0: {label}',
 
   // Memories
   'memories.title': 'Souvenirs',
   'memories.add': 'Ajouter un souvenir',
-  'memories.emptyTitle': 'Gardez les petites choses',
+  'memories.emptyTitle': 'Aucun souvenir pour l’instant',
   'memories.emptyBody':
-    'Une note, une photo, un moment que vous ne voulez jamais oublier. Les souvenirs restent privés sur cet appareil.',
-  'memories.emptyBodyShared': 'Une note, une photo, un moment que vous ne voulez jamais oublier. Les souvenirs ne sont partagés qu’avec votre partenaire, chiffrés de bout en bout.',
+    'Enregistrez une note ou une photo d’un moment à garder. Les souvenirs restent privés sur cet appareil.',
+  'memories.emptyBodyShared': 'Enregistrez une note ou une photo d’un moment à garder. Les souvenirs ne sont partagés qu’avec votre partenaire, chiffrés de bout en bout.',
   'memory.newTitle': 'Nouveau souvenir',
   'memory.editTitle': 'Modifier le souvenir',
   'memory.titleLabel': 'Titre',
@@ -379,7 +360,6 @@ export const FR: EnCatalog = {
   // Settings
   'settings.title': 'Réglages',
   'settings.profile': 'Profil de la relation',
-  'settings.profileHint': 'Date de début, prénom et photo',
   'settings.appearance': 'Apparence',
   'settings.appearanceHint': 'Thème, langue, compteur et étapes',
   'settings.reminders': 'Rappels',
@@ -411,8 +391,6 @@ export const FR: EnCatalog = {
   // Partner sharing
   'settings.sharing': 'Partager avec votre partenaire',
   'settings.sharingHint': 'Vous voyez tous les deux les mêmes dates',
-  'settings.sharingOn': 'Partagé avec {name}',
-  'settings.sharingOnNoName': 'Le partage est activé',
   'sharing.title': 'Partager avec votre partenaire',
   'sharing.intro': 'Invitez votre partenaire pour voir tous les deux la même date de début, les mêmes prénoms et les mêmes dates. Ce que vous partagez est chiffré de bout en bout\u00a0: le serveur de partage ne peut pas le lire.',
   'sharing.whatShared': 'Votre partenaire voit et peut modifier votre profil, vos dates et vos souvenirs avec leurs photos, et vous voyez les siens. Si l’un de vous part, chacun garde une copie complète.',
@@ -448,7 +426,6 @@ export const FR: EnCatalog = {
   'sharing.declined': 'Invitation refusée',
   'sharing.approved': 'Accepté. Les dates de votre partenaire arrivent dès que son téléphone a fini de rejoindre le partage.',
   'sharing.inviteGone': 'Cette invitation n’est plus valable. Créez-en une nouvelle.',
-  'sharing.newInvite': 'Créer une nouvelle invitation',
   'sharing.joinTitle': 'Rejoindre votre partenaire',
   'sharing.codeField': 'Code d’invitation',
   'sharing.codeFieldHint': 'Collez le code envoyé par votre partenaire, ou celui affiché sur votre autre appareil.',
@@ -554,7 +531,6 @@ export const FR: EnCatalog = {
   'sharing.error.noRecoveryKey': 'Cette clé n’est plus à l’écran. Créez-en une nouvelle.',
   'sharing.error.recoveryNotReady': 'Votre espace partagé n’est pas encore prêt pour la récupération. Réessayez quand votre partenaire aura ouvert Harmonia.',
   'sharing.error.olderKeysMissing': 'Une partie de l’historique partagé manque sur cet appareil\u00a0: il ne peut pas créer de clé de récupération. Essayez depuis un autre de vos appareils.',
-  'settings.saved': 'Enregistré',
   'settings.saveFailed': 'Ce réglage n’a pas pu être enregistré. Réessayez.',
 
   // Profile editor
@@ -640,8 +616,8 @@ export const FR: EnCatalog = {
   'reminders.recheckHint': 'Compare vos rappels avec ce que le système a programmé et corrige toute différence.',
   'reminders.recheckOk': {
     zero: 'Rappels vérifiés. Aucun n’est programmé.',
-    one: 'Rappels vérifiés. {count} est programmé.',
-    other: 'Rappels vérifiés. {count} sont programmés.',
+    one: 'Rappels vérifiés. {count} rappel programmé.',
+    other: 'Rappels vérifiés. {count} rappels programmés.',
   },
   'reminders.recheckRepaired': 'Rappels réparés\u00a0: {scheduled} programmés, {removed} supprimés.',
   'reminders.recheckDenied':
@@ -666,6 +642,12 @@ export const FR: EnCatalog = {
   'widgets.preview': 'Aperçu',
   'widgets.previewSmall': 'Aperçu du petit widget',
   'widgets.previewMedium': 'Aperçu du widget moyen',
+  'widgets.previewCountdown': 'Aperçu du widget compte à rebours',
+  'widgets.countdownTitle': 'Prochaine date',
+  'widgets.noUpcoming': 'Aucune date à venir',
+  'widgets.addToHome': 'Ajouter à l’écran d’accueil',
+  'widgets.pinSent': 'Widget prêt à être placé sur votre écran d’accueil.',
+  'widgets.pinUnsupported': 'Touchez longuement votre écran d’accueil pour ajouter ce widget.',
   'widgets.howTo':
     'Pour ajouter un widget, touchez longuement une zone vide de l’écran d’accueil, puis choisissez Harmonia. Les widgets se mettent à jour quand vous modifiez quelque chose ici et au moins une fois par jour\u00a0; le système décide du moment exact.',
   'widgets.watchNote': 'Les complications Apple Watch et Wear OS suivent le même choix de confidentialité.',
@@ -677,11 +659,11 @@ export const FR: EnCatalog = {
   // Privacy & data
   'privacy.title': 'Confidentialité et données',
   'privacy.statement':
-    'Tout ce que vous ajoutez à Harmonia — dates, notes et photos — est stocké uniquement sur cet appareil. Pas de compte, pas de synchronisation, pas de suivi. Rien ne quitte votre appareil, sauf si vous l’exportez vous-même.',
+    'Vos dates, notes et photos restent sur cet appareil. Aucun compte, aucun suivi. Rien ne quitte votre téléphone sauf si vous l’exportez vous-même.',
   'privacy.statementWithUsage':
-    'Tout ce que vous ajoutez à Harmonia — dates, notes et photos — est stocké uniquement sur cet appareil. Pas de compte, pas de synchronisation. Le partage anonyme de l’utilisation est désactivé tant que vous ne l’activez pas ci-dessous, et il n’inclut jamais ce que vous écrivez ou enregistrez.',
-  'privacy.statementSharing': 'Tout ce que vous ajoutez à Harmonia — dates, notes et photos — est enregistré sur cet appareil. Tant que vous partagez avec votre partenaire, votre profil, vos dates et vos souvenirs, photos comprises, arrivent aussi sur ses appareils via le serveur de partage, chiffrés de bout en bout\u00a0: le serveur ne peut pas les lire. Aucun suivi.',
-  'privacy.statementSharingWithUsage': 'Tout ce que vous ajoutez à Harmonia — dates, notes et photos — est enregistré sur cet appareil. Tant que vous partagez avec votre partenaire, votre profil, vos dates et vos souvenirs, photos comprises, arrivent aussi sur ses appareils via le serveur de partage, chiffrés de bout en bout\u00a0: le serveur ne peut pas les lire. Le partage anonyme d’utilisation reste désactivé sauf si vous l’activez ci-dessous, et il ne contient jamais ce que vous écrivez ou enregistrez.',
+    'Vos dates, notes et photos restent sur cet appareil. Aucun compte. Le partage anonyme de l’utilisation reste désactivé sauf si vous l’activez ci-dessous, et n’inclut jamais ce que vous écrivez ou enregistrez.',
+  'privacy.statementSharing': 'Vos dates, notes et photos sont enregistrées sur cet appareil. Tant que vous partagez avec votre partenaire, votre profil, vos dates et vos souvenirs (photos comprises) se synchronisent via le serveur de partage, chiffrés de bout en bout\u00a0: le serveur ne peut pas les lire. Aucun suivi.',
+  'privacy.statementSharingWithUsage': 'Vos dates, notes et photos sont enregistrées sur cet appareil. Tant que vous partagez avec votre partenaire, votre profil, vos dates et vos souvenirs (photos comprises) se synchronisent via le serveur de partage, chiffrés de bout en bout\u00a0: le serveur ne peut pas les lire. Le partage anonyme d’utilisation reste désactivé sauf si vous l’activez ci-dessous, et ne contient jamais ce que vous écrivez ou enregistrez.',
   'privacy.export': 'Exporter vos données',
   'privacy.exportHint':
     'Crée un fichier ZIP avec vos dates, souvenirs, réglages et photos, que vous pouvez enregistrer ou partager.',
@@ -726,7 +708,7 @@ export const FR: EnCatalog = {
   'about.title': 'À propos d’Harmonia',
   'about.version': 'Version {version}',
   'about.body':
-    'Harmonia est un compagnon privé pour le temps que vous partagez. Il fonctionne hors ligne et ne demande jamais de compte.',
+    'Harmonia garde votre temps à deux en privé. L’app fonctionne hors ligne et ne demande aucun compte.',
   'about.licenses': 'Remerciements',
   'about.fonts': 'Polices Fraunces et DM Sans, sous licence SIL Open Font License 1.1.',
   'about.libraries':

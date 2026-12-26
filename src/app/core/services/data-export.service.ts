@@ -1,13 +1,12 @@
 import { Injectable, inject } from '@angular/core';
-import { Capacitor } from '@capacitor/core';
-import { Directory, Filesystem } from '@capacitor/filesystem';
-import { Share } from '@capacitor/share';
 import { strToU8, zipSync, type Zippable } from 'fflate';
 
 import { archivePathFor, buildExportDocument, EXPORT_JSON_NAME, type ExportDocument } from '../domain/export-format';
+import { shareGeneratedFile } from '../platform/file-share';
 import { MediaStorageService } from '../platform/media-storage.service';
 import { LATEST_SCHEMA_VERSION } from '../persistence/migrations';
 import { AppStore } from '../state/app-store';
+import { fromBase64 } from '../sync/encoding';
 import { AppLockService } from './app-lock.service';
 import { DatabaseService } from './database.service';
 import { SettingsService } from './settings.service';
@@ -54,7 +53,7 @@ export class DataExportService {
       const base64 = await this.media.readBase64(path);
       if (base64 === null) continue;
       // JPEGs are already compressed; store them without deflate.
-      files[archivePathFor(path)] = [base64ToBytes(base64), { level: 0 }];
+      files[archivePathFor(path)] = [fromBase64(base64), { level: 0 }];
       included.add(path);
     }
 
@@ -76,60 +75,15 @@ export class DataExportService {
 
   async exportAndShare(dialogTitle: string): Promise<ExportResult> {
     const { bytes, document, fileName } = await this.buildArchive();
-    if (!Capacitor.isNativePlatform()) {
-      downloadInBrowser(bytes, fileName);
-      await this.markBackedUp();
-      return { fileName, document, shared: true };
-    }
-    // The receiving app may read the file after the share sheet closes, so the previous
-    // export (not this one) is cleared here. The OS may also purge the cache directory.
-    await Filesystem.rmdir({ path: 'exports', directory: Directory.Cache, recursive: true }).catch(() => undefined);
-    const written = await Filesystem.writeFile({
-      path: `exports/${fileName}`,
-      data: bytesToBase64(bytes),
-      directory: Directory.Cache,
-      recursive: true,
+    const shared = await shareGeneratedFile({
+      cacheDir: 'exports',
+      fileName,
+      blob: new Blob([bytes as BlobPart], { type: 'application/zip' }),
+      dialogTitle,
+      deleteOnAbort: true,
+      runSheet: (fn) => this.lock.runIgnoringPause(fn),
     });
-    try {
-      await this.lock.runIgnoringPause(() =>
-        Share.share({ title: dialogTitle, files: [written.uri], dialogTitle }),
-      );
-      await this.markBackedUp();
-      return { fileName, document, shared: true };
-    } catch (error) {
-      // Remove the unencrypted ZIP immediately when the user cancels or sharing fails.
-      await Filesystem.deleteFile({ path: `exports/${fileName}`, directory: Directory.Cache }).catch(
-        () => undefined,
-      );
-      if (/cancel/i.test(error instanceof Error ? error.message : String(error))) {
-        return { fileName, document, shared: false };
-      }
-      throw error;
-    }
+    if (shared) await this.markBackedUp();
+    return { fileName, document, shared };
   }
-}
-
-function base64ToBytes(base64: string): Uint8Array {
-  const binary = atob(base64);
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-  return bytes;
-}
-
-function bytesToBase64(bytes: Uint8Array): string {
-  let binary = '';
-  const chunk = 0x8000;
-  for (let i = 0; i < bytes.length; i += chunk) {
-    binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
-  }
-  return btoa(binary);
-}
-
-function downloadInBrowser(bytes: Uint8Array, fileName: string): void {
-  const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'application/zip' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = fileName;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

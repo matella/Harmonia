@@ -5,7 +5,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
  * domain name (see docs/BRANDING.md for how to rename before release).
  */
 const config: CapacitorConfig = {
-  appId: 'harmonia.companion',
+  appId: 'com.matella.harmonia',
   appName: 'Harmonia',
   webDir: 'dist/harmonia/browser',
   backgroundColor: '#F8F3ED',

@@ -1,4 +1,4 @@
-import { fromBase64, toBase64 } from './encoding';
+import { fromBase64, toBase64, UUID_PATTERN } from './encoding';
 
 /**
  * What the invite envelope carries (§7.5, §7.6), sealed with the invite secret so the
@@ -13,7 +13,7 @@ export interface InviteBundle {
   forPerson: string | null;
 }
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const UUID = UUID_PATTERN;
 
 export function encodeInviteBundle(bundle: InviteBundle): Uint8Array {
   const keys: Record<string, string> = {};

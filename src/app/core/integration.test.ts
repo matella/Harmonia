@@ -142,12 +142,12 @@ describe('app data flow', () => {
     await repos.profile.save(profile);
     await repos.milestones.create(anniversary());
     let { snapshot } = await sync();
-    expect(snapshot).toMatchObject({ state: 'ready', startDate: '2024-06-14', privacy: 'discreet', displayName: null, upcoming: [] });
-
-    await repos.settings.save({ widgetPrivacy: 'normal' });
-    ({ snapshot } = await sync());
-    expect(snapshot.displayName).toBe('Sam');
+    expect(snapshot).toMatchObject({ state: 'ready', startDate: '2024-06-14', privacy: 'normal', displayName: 'Sam' });
     expect(snapshot.upcoming[0]).toEqual({ title: 'Our anniversary', date: '2027-06-14' });
+
+    await repos.settings.save({ widgetPrivacy: 'discreet' });
+    ({ snapshot } = await sync());
+    expect(snapshot).toMatchObject({ privacy: 'discreet', displayName: null, upcoming: [] });
 
     await repos.profile.save({ ...profile, startDate: '2025-01-01' });
     ({ snapshot } = await sync());

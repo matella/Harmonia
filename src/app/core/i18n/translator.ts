@@ -29,16 +29,13 @@ export type CatalogShape<C extends MessageCatalog> = {
   readonly [K in keyof C]: C[K] extends string ? string : PluralMessage;
 };
 
-export type DateStyle = 'full' | 'long' | 'medium' | 'monthDay' | 'monthYear' | 'year' | 'weekdayDay';
+export type DateStyle = 'full' | 'long' | 'medium' | 'monthDay';
 
 const DATE_OPTIONS: Record<DateStyle, Intl.DateTimeFormatOptions> = {
   full: { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' },
   long: { day: 'numeric', month: 'long', year: 'numeric' },
   medium: { day: 'numeric', month: 'short', year: 'numeric' },
   monthDay: { day: 'numeric', month: 'long' },
-  monthYear: { month: 'long', year: 'numeric' },
-  year: { year: 'numeric' },
-  weekdayDay: { weekday: 'long', day: 'numeric', month: 'long' },
 };
 
 /**

@@ -1,6 +1,6 @@
 # Harmonia
 
-*Our time, together.* A private, offline-first relationship companion: a live relationship counter, important dates with reminders, a timeline of memories and photos, and native home-screen/lock-screen widgets and smartwatch complications. No account and no backend; everything you add stays on the device. Optional, off-by-default anonymous usage sharing can be enabled at build time ([`docs/USAGE_ANALYTICS.md`](docs/USAGE_ANALYTICS.md)).
+*Our time, together.* A private, offline-first relationship companion: a live relationship counter, important dates with reminders, a timeline of memories and photos, and native home-screen/lock-screen widgets and smartwatch complications. Everything stays on your device by default; optional, build-time-gated anonymous usage sharing ([`docs/USAGE_ANALYTICS.md`](docs/USAGE_ANALYTICS.md)) and end-to-end encrypted partner sharing ([`docs/PARTNER_SYNC.md`](docs/PARTNER_SYNC.md)) are both off (`null`) by default.
 
 - Product specification (source of truth): [`Harmonia_Product_Spec.md`](Harmonia_Product_Spec.md)
 - Implementation status, test results, blockers: [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md)
@@ -23,7 +23,7 @@
 
 ### Toolchain used for this repository
 
-Node 24.22 · Bun 1.4.3 (package manager and script runner) · Android SDK platform 37.0 (compileSdk 37, targetSdk 36) · Android Studio JBR 25 as Gradle launcher JVM · Gradle 9.8.1 · AGP 9.4.1 · Kotlin 2.4.21 · JDK 21 toolchain (auto-provisioned by the Foojay resolver). iOS requires macOS + Xcode 26+ (not available in the development environment; see [`docs/IOS_SETUP.md`](docs/IOS_SETUP.md)).
+Node 24.22 · Bun 1.4.3 (package manager and script runner) · Android SDK platform 37.0 (compileSdk 37, targetSdk 36) · Android Studio JBR 25 as Gradle launcher JVM · Gradle 9.8.1 · AGP 9.4.1 · Kotlin 2.4.21 · JDK 21 toolchain (auto-provisioned by the Foojay resolver). iOS and watchOS builds require macOS with Xcode 26+ (see [`docs/IOS_SETUP.md`](docs/IOS_SETUP.md)).
 
 > TypeScript stays on 6.0: Angular 22 (`@angular/compiler-cli`, `@angular/build`) and typescript-eslint require `>=6.0 <6.1`. TypeScript 7 (the native Go compiler) can be adopted once Angular supports it.
 >
@@ -55,7 +55,7 @@ Runs everything below in sequence:
 |---|---|
 | `bun run typecheck` | `tsc --noEmit` for app, Angular specs and framework-free tests |
 | `bun run lint` | ESLint with angular-eslint (TypeScript + template accessibility rules) |
-| `bun run test` | `test:domain` (vitest, Node: domain, persistence on real SQLite, integration) + `test:ui` (`ng test`, Angular components/services) |
+| `bun run test` | `test:domain` (vitest, Node: domain, persistence on real SQLite, sync crypto, Supabase PGlite RLS, integration) + `test:ui` (`ng test`, Angular components/services) |
 | `bun run build` | Production web build into `dist/harmonia/browser` |
 
 ## Android
@@ -72,13 +72,13 @@ Builds the web app, syncs Capacitor and assembles `android/app/build/outputs/apk
 bun run android:test
 ```
 
-Runs the Kotlin unit tests (shared date vectors, snapshot parsing, privacy filtering).
+Runs the Android unit tests (`:harmonia-core:test` shared date vectors, snapshot parsing, privacy filtering, plus `:app:testDebugUnitTest`).
 
 Install on a running emulator/device: `adb install -r android/app/build/outputs/apk/debug/app-debug.apk`. Open in Android Studio with `bunx cap open android`.
 
 ## iOS and watchOS
 
-Requires macOS with Xcode 26+. Swift sources for the bridge plugin, WidgetKit extension, watch app and complications are in `ios/`; the extension/watch targets must be added in Xcode once — step-by-step in [`docs/IOS_SETUP.md`](docs/IOS_SETUP.md).
+Requires macOS with Xcode 26+. Swift sources and targets for the bridge plugin, WidgetKit extension, watch app and complications are configured in `ios/App/App.xcodeproj`; see [`docs/IOS_SETUP.md`](docs/IOS_SETUP.md) for simulator builds and signing.
 
 ```bash
 bun run ios:sync
@@ -97,19 +97,21 @@ src/app/core/persistence   SqlDriver, migrations, repositories
 src/app/core/platform      Notification port, widget bridge, media storage
 src/app/core/services      Angular services orchestrating persist → side effects
 src/app/core/state         Signal store
+src/app/core/sync          End-to-end encrypted partner sharing (lazy-loaded libsodium)
 src/app/features           Onboarding, Home, Timeline, Dates, Memories, Settings
 src/app/shared             Design-system components, pipes, utilities
 src/theme                  Tokens, Ionic mapping, base and component styles
 shared/test-vectors        Canonical date vectors used by TS, Kotlin and Swift tests
+supabase/                  Partner-sharing SQL migrations, edge functions, PGlite RLS tests
 android/                   Capacitor app + widgets, harmonia-core (Kotlin), wear (Wear OS)
 ios/                       Capacitor app + HarmoniaCore (Swift package), widget and watch sources
-scripts/                   gradle.mjs (JDK-aware Gradle runner), generate-brand-assets.py
+scripts/                   gradle.mjs, generate-brand-assets.py, cleanup-photo-storage.mjs
 docs/                      Architecture, rules, plan, setup and release documents
 ```
 
 ## Privacy
 
-Harmonia stores everything locally (SQLite + app-private files), makes no network requests of its own except opt-in anonymous usage events (only when a destination is configured and the user turns sharing on; never user content — see `docs/USAGE_ANALYTICS.md`), includes no ads, excludes its data from cloud backups, keeps notifications discreet by default, and shows only the fields documented in `docs/WIDGET_SNAPSHOT.md` on widgets and watches. Users can export a ZIP (JSON + photos) or delete everything from *Settings › Privacy and data*.
+Harmonia stores everything locally in SQLite and app-private files, excludes data from cloud backups, keeps notifications discreet by default, and exposes only the documented fields in `docs/WIDGET_SNAPSHOT.md` to widgets and watches. There are no ads. The only optional outbound paths are opt-in anonymous usage events (`docs/USAGE_ANALYTICS.md`) and end-to-end encrypted partner sharing (`docs/PARTNER_SYNC.md`), both off by default. Users can export a ZIP (JSON + photos) or delete everything from *Settings › Privacy and data*.
 
 ## Licenses
 

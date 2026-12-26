@@ -1,11 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal, type OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { Capacitor } from '@capacitor/core';
-import { Directory, Filesystem } from '@capacitor/filesystem';
-import { Share } from '@capacitor/share';
 import { IonBackButton, IonButtons, IonContent, IonHeader, IonIcon, IonTitle, IonToolbar } from '@ionic/angular';
 
 import { buildYearRecap, recapHasContent, recapSeason, recapYears } from '../../core/domain/year-recap';
+import { shareGeneratedFile } from '../../core/platform/file-share';
 import { MediaStorageService } from '../../core/platform/media-storage.service';
 import { AppLockService } from '../../core/services/app-lock.service';
 import { I18nService } from '../../core/services/i18n.service';
@@ -95,7 +93,7 @@ import { renderRecapImage } from './recap-image';
     }
     .big__number {
       font-family: var(--hm-font-display);
-      font-size: 4.5rem;
+      font-size: var(--hm-text-hero);
       line-height: 1;
       color: var(--hm-berry);
     }
@@ -220,45 +218,17 @@ export class RecapPage implements OnInit {
     this.busy.set(true);
     try {
       const blob = await this.makePicture();
-      const fileName = `harmonia-${r.year}.png`;
-      if (!Capacitor.isNativePlatform()) {
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = fileName;
-        link.click();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-        return;
-      }
-      // The previous picture, not this one, is cleared: the receiving app may still read it.
-      await Filesystem.rmdir({ path: 'recaps', directory: Directory.Cache, recursive: true }).catch(() => undefined);
-      const written = await Filesystem.writeFile({
-        path: `recaps/${fileName}`,
-        data: await toBase64(blob),
-        directory: Directory.Cache,
-        recursive: true,
+      await shareGeneratedFile({
+        cacheDir: 'recaps',
+        fileName: `harmonia-${r.year}.png`,
+        blob,
+        dialogTitle: this.t.t('recap.imageHeading'),
+        runSheet: (fn) => this.lock.runIgnoringPause(fn),
       });
-      await this.lock.runIgnoringPause(() =>
-        Share.share({
-          title: this.t.t('recap.imageHeading'),
-          files: [written.uri],
-          dialogTitle: this.t.t('recap.imageHeading'),
-        }),
-      );
-    } catch (error) {
-      if (!/cancel/i.test(error instanceof Error ? error.message : String(error))) {
-        await this.notice.show(this.t.t('recap.failed'), 'warning');
-      }
+    } catch {
+      await this.notice.show(this.t.t('recap.failed'), 'warning');
     } finally {
       this.busy.set(false);
     }
   }
-}
-
-async function toBase64(blob: Blob): Promise<string> {
-  const bytes = new Uint8Array(await blob.arrayBuffer());
-  let binary = '';
-  const chunk = 0x8000;
-  for (let i = 0; i < bytes.length; i += chunk) binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
-  return btoa(binary);
 }

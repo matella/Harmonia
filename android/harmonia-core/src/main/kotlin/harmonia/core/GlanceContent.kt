@@ -27,6 +27,8 @@ sealed interface GlanceContent {
         val name: String?,
         val next: NextDate?,
         val today: LocalDate,
+        val accent: Accent = Accent.BERRY,
+        val language: String? = null,
     ) : GlanceContent
 }
 
@@ -67,6 +69,8 @@ object Glance {
             name = if (detailsAllowed) snapshot.displayName else null,
             next = next,
             today = today,
+            accent = snapshot.accent,
+            language = snapshot.language,
         )
     }
 

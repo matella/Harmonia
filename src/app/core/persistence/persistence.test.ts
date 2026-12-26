@@ -163,9 +163,7 @@ describe('MilestoneRepository', () => {
       { title: 'Dinner', body: 'Candles', memoryDate: '2025-06-14', milestoneId: m.id },
       [{ filePath: 'media/a.jpg', thumbnailPath: 'media/thumbs/a.jpg' }],
     );
-    expect(await milestones.countLinkedMemories(m.id)).toBe(1);
-    const result = await milestones.delete(m.id, { deleteLinkedMemories: false });
-    expect(result.orphanedFiles).toEqual([]);
+    await milestones.delete(m.id, { deleteLinkedMemories: false });
     expect(await milestones.get(m.id)).toBeNull();
     expect(await milestones.listRules()).toEqual([]);
     // The kept memory keeps its link (shown as unlinked while the date is in the trash).
@@ -180,8 +178,7 @@ describe('MilestoneRepository', () => {
     await memories.create({ title: null, body: 'x', memoryDate: '2025-06-14', milestoneId: m.id }, [
       { filePath: 'media/a.jpg', thumbnailPath: 'media/thumbs/a.jpg' },
     ]);
-    const result = await milestones.delete(m.id, { deleteLinkedMemories: true });
-    expect(result.orphanedFiles).toEqual([]);
+    await milestones.delete(m.id, { deleteLinkedMemories: true });
     expect(await memories.list()).toEqual([]);
     expect([...(await memories.referencedFiles())].sort()).toEqual(['media/a.jpg', 'media/cover.jpg', 'media/thumbs/a.jpg']);
   });
@@ -214,8 +211,7 @@ describe('MemoryRepository', () => {
       ['media/c.jpg', 2],
     ]);
     expect(updated.title).toBe('Lisbon, again');
-    const deletion = await memories.delete(memory.id);
-    expect(deletion.orphanedFiles).toEqual([]);
+    await memories.delete(memory.id);
     expect(await memories.get(memory.id)).toBeNull();
     // Trashed photos stay referenced; the removed photo does not.
     expect([...(await memories.referencedFiles())].sort()).toEqual(['media/b.jpg', 'media/c.jpg']);
@@ -240,7 +236,7 @@ describe('MemoryRepository', () => {
 describe('SettingsRepository', () => {
   it('returns defaults, persists changes and ignores corrupt values', async () => {
     const { settings, driver } = await openDb();
-    expect((await settings.load()).widgetPrivacy).toBe('discreet');
+    expect((await settings.load()).widgetPrivacy).toBe('normal');
     expect((await settings.save({ theme: 'dark', defaultReminderOffsets: [3] })).theme).toBe('dark');
     await driver.run("INSERT INTO app_settings (key, value, updated_at) VALUES ('counterFormat', '\"bogus\"', 'x')");
     await driver.run("INSERT INTO app_settings (key, value, updated_at) VALUES ('leapDayPolicy', 'not json', 'x')");

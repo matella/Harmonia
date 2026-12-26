@@ -202,22 +202,7 @@ export function parseRecoveryKey(s: Sodium, text: string): Uint8Array | null {
   return bytes[RECOVERY_RANDOM_BYTES] === expected[0] && bytes[RECOVERY_RANDOM_BYTES + 1] === expected[1] ? raw : null;
 }
 
-export interface RecoveryDerivation {
-  /** Public lookup handle stored by the server (hex). */
-  lookupId: string;
-  /** Wraps the space key; never leaves the device. */
-  wrapKey: Uint8Array;
-}
-
-export function deriveRecovery(s: Sodium, raw: Uint8Array): RecoveryDerivation {
-  const master = s.crypto_generichash(32, raw, s.from_string('harmonia-recovery-v1'));
-  return {
-    lookupId: s.to_hex(s.crypto_kdf_derive_from_key(16, 1, 'hmrecovr', master)),
-    wrapKey: s.crypto_kdf_derive_from_key(32, 2, 'hmrecovr', master),
-  };
-}
-
-/** What the recovery key yields (§8, revised in phase 4). */
+/** Asymmetric keys derived from a recovery key (docs/PARTNER_SYNC.md §8). */
 export interface RecoveryKeys {
   /** Presented to recover(); the server stores only its SHA-256. */
   lookup: Uint8Array;
@@ -234,14 +219,6 @@ export function deriveRecoveryKeys(s: Sodium, raw: Uint8Array): RecoveryKeys {
     boxPublicKey: pair.publicKey,
     boxSecretKey: pair.privateKey,
   };
-}
-
-export function wrapForRecovery(s: Sodium, spaceKey: Uint8Array, recovery: RecoveryDerivation): Uint8Array {
-  return secretboxWrap(s, spaceKey, recovery.wrapKey);
-}
-
-export function unwrapRecovery(s: Sodium, wrapped: Uint8Array, recovery: RecoveryDerivation): Uint8Array {
-  return secretboxUnwrap(s, wrapped, recovery.wrapKey);
 }
 
 // ---------------------------------------------------------------------------------

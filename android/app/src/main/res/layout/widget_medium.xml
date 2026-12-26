@@ -7,32 +7,38 @@
     android:baselineAligned="false"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:padding="16dp">
+    android:padding="14dp">
 
     <LinearLayout
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_weight="1.2"
-        android:orientation="vertical">
+        android:layout_height="match_parent"
+        android:layout_weight="1.15"
+        android:gravity="center_vertical"
+        android:orientation="vertical"
+        android:paddingStart="2dp"
+        android:paddingEnd="8dp">
 
         <LinearLayout
+            android:id="@+id/widget_header"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginBottom="4dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
             <ImageView
                 android:id="@+id/widget_mark"
-                android:layout_width="20dp"
-                android:layout_height="20dp"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
                 android:layout_marginEnd="6dp"
                 android:importantForAccessibility="no"
                 android:src="@drawable/ic_harmonia_mark" />
 
             <TextView
                 android:id="@+id/widget_label"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_weight="1"
                 android:ellipsize="end"
                 android:fontFamily="serif"
                 android:maxLines="1"
@@ -44,21 +50,20 @@
         <TextView
             android:id="@+id/widget_primary"
             android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:layout_marginTop="4dp"
-            android:autoSizeMaxTextSize="36sp"
-            android:textSize="28sp"
-            android:autoSizeMinTextSize="16sp"
-            android:autoSizeTextType="uniform"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
             android:fontFamily="serif"
+            android:includeFontPadding="false"
             android:maxLines="2"
             android:textColor="@color/hm_berry"
+            android:textSize="32sp"
             android:visibility="gone" />
 
         <TextView
             android:id="@+id/widget_secondary"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
             android:ellipsize="end"
             android:maxLines="1"
             android:text="@string/widget_placeholder"
@@ -66,23 +71,15 @@
             android:textSize="12sp" />
     </LinearLayout>
 
-    <ImageView
-        android:id="@+id/widget_divider"
-        android:layout_width="1dp"
-        android:layout_height="64dp"
-        android:layout_marginStart="12dp"
-        android:layout_marginEnd="12dp"
-        android:importantForAccessibility="no"
-        android:scaleType="fitXY"
-        android:src="@drawable/widget_divider"
-        android:visibility="gone" />
-
     <LinearLayout
         android:id="@+id/widget_next_group"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
+        android:layout_height="match_parent"
         android:layout_weight="1"
+        android:background="@drawable/widget_panel_bg"
+        android:gravity="center_vertical"
         android:orientation="vertical"
+        android:padding="12dp"
         android:visibility="gone">
 
         <TextView
@@ -98,19 +95,27 @@
             android:id="@+id/widget_next_date"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
             android:ellipsize="end"
             android:fontFamily="serif"
             android:maxLines="1"
             android:textColor="@color/hm_ink"
-            android:textSize="17sp" />
+            android:textSize="16sp" />
 
         <TextView
             android:id="@+id/widget_next_in"
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/widget_pill_berry"
             android:ellipsize="end"
             android:maxLines="1"
+            android:paddingStart="8dp"
+            android:paddingTop="2dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="2dp"
             android:textColor="@color/hm_berry"
-            android:textSize="12sp" />
+            android:textSize="11sp"
+            android:textStyle="bold" />
     </LinearLayout>
 </LinearLayout>

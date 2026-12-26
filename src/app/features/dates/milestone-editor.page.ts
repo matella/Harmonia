@@ -1,6 +1,16 @@
 import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, computed, inject, input, signal } from '@angular/core';
-import { NavController } from '@ionic/angular';
-import { IonBackButton, IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonTitle, IonToggle, IonToolbar } from '@ionic/angular';
+import {
+  IonBackButton,
+  IonButton,
+  IonButtons,
+  IonContent,
+  IonHeader,
+  IonIcon,
+  IonTitle,
+  IonToggle,
+  IonToolbar,
+  NavController,
+} from '@ionic/angular';
 
 import { MILESTONE_CATEGORIES, type LeapDayPolicy, type MilestoneCategory, type Recurrence } from '../../core/domain/models';
 import { validateMilestone, type MilestoneDraft } from '../../core/domain/validation';

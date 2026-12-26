@@ -99,4 +99,19 @@ final class GlanceTests: XCTestCase {
         XCTAssertEqual(dates.count, 3)
         XCTAssertEqual(ISO8601DateFormatter().string(from: dates[1]), "2026-10-18T22:00:00Z") // midnight CEST
     }
+
+    func testParsesAccentLossyUpcomingAndEmptyStrings() {
+        let json = """
+        {"schemaVersion":1,"generatedAt":"2026-10-18T09:00:00Z","state":"ready","privacy":"normal",
+         "counterMode":"days","startDate":"2024-06-14","calendarTimeZoneId":"Europe/Brussels",
+         "displayName":"   ","accent":"sage",
+         "upcoming":[{"title":"Bad","date":null},{"title":"  ","date":"2026-11-02"}]}
+        """
+        let parsed = WidgetSnapshot.parse(json)
+        XCTAssertNotNil(parsed)
+        XCTAssertEqual(parsed?.accent, .sage)
+        XCTAssertNil(parsed?.displayName)
+        XCTAssertEqual(parsed?.upcoming.count, 1)
+        XCTAssertNil(parsed?.upcoming.first?.title)
+    }
 }

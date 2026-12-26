@@ -7,6 +7,7 @@ import { newId } from '../persistence/ids';
 import { toBase64 } from '../sync/encoding';
 import { jpegDimensions, MAX_RECEIVED_PHOTO_EDGE } from '../sync/jpeg';
 import type { StoredMediaFile } from '../persistence/memory.repository';
+import { isCancellation } from './file-share';
 
 /** All app-managed media lives under this folder of the private data directory. */
 export const MEDIA_ROOT = 'media';
@@ -59,25 +60,7 @@ export class MediaStorageService {
 
   async store(image: Blob): Promise<StoredMediaFile> {
     const bitmap = await createImageBitmap(image, { imageOrientation: 'from-image' });
-    try {
-      const id = newId();
-      const filePath = `${MEDIA_ROOT}/${id}.jpg`;
-      const thumbnailPath = `${THUMB_DIR}/${id}.jpg`;
-      this.inFlight.add(filePath);
-      this.inFlight.add(thumbnailPath);
-      try {
-        const full = await encodeJpeg(bitmap, FULL_MAX_EDGE, 0.88);
-        const thumb = await encodeJpeg(bitmap, THUMB_MAX_EDGE, 0.8);
-        await Filesystem.writeFile({ path: filePath, data: full, directory: Directory.Data, recursive: true });
-        await Filesystem.writeFile({ path: thumbnailPath, data: thumb, directory: Directory.Data, recursive: true });
-        return { filePath, thumbnailPath };
-      } finally {
-        this.inFlight.delete(filePath);
-        this.inFlight.delete(thumbnailPath);
-      }
-    } finally {
-      bitmap.close();
-    }
+    return this.writeWithThumbnail(bitmap, () => encodeJpeg(bitmap, FULL_MAX_EDGE, 0.88));
   }
 
   /**
@@ -86,13 +69,18 @@ export class MediaStorageService {
    * when the bytes aren't an image.
    */
   async storeDownloaded(bytes: Uint8Array): Promise<StoredMediaFile> {
-    // Checked before the decoder sees it: a small file declaring a huge image could
-    // otherwise exhaust memory on every sync.
     const size = jpegDimensions(bytes);
     if (!size || size.width > MAX_RECEIVED_PHOTO_EDGE || size.height > MAX_RECEIVED_PHOTO_EDGE) {
       throw new Error('Not a photo this app shares');
     }
     const bitmap = await createImageBitmap(new Blob([bytes as BlobPart], { type: 'image/jpeg' }));
+    return this.writeWithThumbnail(bitmap, () => Promise.resolve(toBase64(bytes)));
+  }
+
+  private async writeWithThumbnail(
+    bitmap: ImageBitmap,
+    fullBase64: () => Promise<string>,
+  ): Promise<StoredMediaFile> {
     try {
       const id = newId();
       const filePath = `${MEDIA_ROOT}/${id}.jpg`;
@@ -100,8 +88,9 @@ export class MediaStorageService {
       this.inFlight.add(filePath);
       this.inFlight.add(thumbnailPath);
       try {
+        const full = await fullBase64();
         const thumb = await encodeJpeg(bitmap, THUMB_MAX_EDGE, 0.8);
-        await Filesystem.writeFile({ path: filePath, data: toBase64(bytes), directory: Directory.Data, recursive: true });
+        await Filesystem.writeFile({ path: filePath, data: full, directory: Directory.Data, recursive: true });
         await Filesystem.writeFile({ path: thumbnailPath, data: thumb, directory: Directory.Data, recursive: true });
         return { filePath, thumbnailPath };
       } finally {
@@ -215,6 +204,12 @@ async function encodeJpeg(bitmap: ImageBitmap, maxEdge: number, quality: number)
   }
 }
 
+/** A stored image path and its generated thumbnail. */
+export function thumbnailSiblings(filePath: string): string[] {
+  if (filePath.startsWith(`${THUMB_DIR}/`)) return [filePath];
+  return [filePath, filePath.replace(/^media\//, `${THUMB_DIR}/`)];
+}
+
 function blobToBase64(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -222,11 +217,6 @@ function blobToBase64(blob: Blob): Promise<string> {
     reader.onerror = () => reject(reader.error);
     reader.readAsDataURL(blob);
   });
-}
-
-function isCancellation(error: unknown): boolean {
-  const message = error instanceof Error ? error.message : String(error);
-  return /cancel/i.test(message);
 }
 
 function pickWithFileInput(multiple: boolean): Promise<Blob[]> {

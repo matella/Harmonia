@@ -7,7 +7,6 @@ import {
   isDayMarkCount,
   isKeyMonthCount,
   monthMarkDate,
-  nextTogetherMark,
   togetherMarkComesFirst,
   togetherOptionsFrom,
   upcomingTogetherMarks,
@@ -94,7 +93,7 @@ describe('upcomingTogetherMarks', () => {
   });
 
   it('returns nothing when both kinds are off', () => {
-    expect(nextTogetherMark('2024-06-14', toPlainDate('2025-01-01'), { months: 'off', days: false, skipWholeYears: false })).toBeNull();
+    expect(upcomingTogetherMarks('2024-06-14', toPlainDate('2025-01-01'), { months: 'off', days: false, skipWholeYears: false }, 1)).toEqual([]);
   });
 });
 

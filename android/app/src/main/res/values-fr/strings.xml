@@ -5,12 +5,21 @@
     <string name="widget_small_name">Jours ensemble</string>
     <string name="widget_small_description">Votre nombre de jours et le logo Harmonia.</string>
     <string name="widget_medium_name">Ensemble et prochaine date</string>
-    <string name="widget_medium_description">Votre compteur et la prochaine date qui compte.</string>
+    <string name="widget_medium_description">Votre compteur et la prochaine date à venir.</string>
+    <string name="widget_countdown_name">Compte à rebours</string>
+    <string name="widget_countdown_description">Le décompte jusqu’à votre prochaine date.</string>
     <string name="widget_placeholder">Ouvrez Harmonia pour commencer</string>
+    <string name="widget_no_upcoming">Aucune date à venir</string>
+    <string name="widget_open_dates">Touchez pour ajouter une date</string>
     <string name="widget_with_name">Vous et %1$s</string>
     <string name="widget_today">Aujourd’hui</string>
     <string name="widget_next_untitled">Prochaine date</string>
     <string name="widget_years_months">%1$s, %2$s</string>
+    <string name="widget_days_count">%1$s %2$s</string>
+    <string name="widget_preview_days_label">jours</string>
+    <string name="widget_preview_next_title">Anniversaire</string>
+    <string name="widget_preview_next_date">14 juin</string>
+    <string name="widget_preview_next_in">dans 14 jours</string>
     <!-- Label beside a number drawn separately; French "one" (0 and 1) is correct here. -->
     <plurals name="widget_days_label" tools:ignore="ImpliedQuantity">
         <item quantity="one">jour</item>
@@ -45,6 +54,9 @@
     <string name="config_counter_days">Nombre de jours</string>
     <string name="config_counter_calendar">Années et mois</string>
     <string name="config_details">Afficher le prénom et la prochaine date</string>
+    <string name="config_details_countdown">Afficher le titre et le décompte</string>
     <string name="config_details_hint">Affichés seulement si la confidentialité des widgets d’Harmonia est réglée sur Tout.</string>
+    <string name="config_privacy_minimal_note">La confidentialité des widgets est réglée sur Minimal : seul le nombre de jours s’affiche. Modifiez ce réglage dans Réglages › Widgets et montre.</string>
+    <string name="config_privacy_discreet_note">La confidentialité des widgets est réglée sur Discret : les prénoms et dates restent masqués. Modifiez ce réglage dans Réglages › Widgets et montre.</string>
     <string name="config_save">Enregistrer</string>
 </resources>

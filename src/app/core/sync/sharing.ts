@@ -4,7 +4,7 @@ import { newId as newUuid } from '../persistence/ids';
 import type { RelationshipRepository } from '../persistence/relationship.repository';
 import type { SecureKeyStore } from '../platform/secure-key-store';
 import type { ConnectedDevice, DeviceSession } from './device-session';
-import { fromBase64, sha256, toBase64 } from './encoding';
+import { fromBase64, sameBytes, sha256, toBase64 } from './encoding';
 import { decodeInviteBundle, encodeInviteBundle } from './invite-bundle';
 import { deviceSecretNames, SHARING_SECRETS } from './secret-names';
 import { formatInviteCode, parseInviteCode } from './invite-code';
@@ -1389,10 +1389,6 @@ function publicKeys(keys: DevicePublicKeys): DevicePublicKeys {
 
 function sameStart(a: StartOfRelationship, b: StartOfRelationship): boolean {
   return a.startDate === b.startDate;
-}
-
-function sameBytes(a: Uint8Array, b: Uint8Array): boolean {
-  return a.length === b.length && a.every((byte, i) => byte === b[i]);
 }
 
 /** A group as typed: case, spaces and hyphens ignored, O read as 0, I and L as 1. */

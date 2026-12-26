@@ -78,4 +78,19 @@ class GlanceTest {
             Glance.nextDayBoundary(WidgetSnapshot.parse(json), Instant.parse("2026-10-18T23:30:00Z"), ZoneId.of("America/New_York")),
         )
     }
+
+    @Test
+    fun parsesAccentLanguageAndContentEquality() {
+        val sageFr = snapshot("normal")
+            .replace("\"accent\":\"berry\"", "\"accent\":\"sage\",\"language\":\"fr\"")
+        val parsed = WidgetSnapshot.parse(sageFr)
+        val content = Glance.resolve(parsed, now, brussels) as GlanceContent.Counter
+        assertEquals(Accent.SAGE, content.accent)
+        assertEquals("fr", content.language)
+
+        val sameLater = WidgetSnapshot.parse(sageFr.replace("09:00:00Z", "11:30:00Z"))
+        assertTrue(parsed!!.hasSameContent(sameLater))
+        val differentAccent = WidgetSnapshot.parse(snapshot("normal"))
+        assertTrue(!parsed.hasSameContent(differentAccent))
+    }
 }

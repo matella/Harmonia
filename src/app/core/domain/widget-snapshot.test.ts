@@ -65,13 +65,18 @@ describe('buildWidgetSnapshot', () => {
     expect(snapshot).toMatchObject({ state: 'empty', startDate: null, displayName: null, upcoming: [] });
   });
 
-  it('fingerprints content independently of the generation time', () => {
+  it('fingerprints content independently of the generation time and theme', () => {
     const later = fixedClock('2026-10-18T11:00:00Z', 'Europe/Brussels');
-    const a = buildWidgetSnapshot({ profile, milestones, settings: settings(), clock });
-    const b = buildWidgetSnapshot({ profile, milestones, settings: settings(), clock: later });
+    const a = buildWidgetSnapshot({ profile, milestones, settings: settings({ theme: 'light' }), clock });
+    const b = buildWidgetSnapshot({ profile, milestones, settings: settings({ theme: 'dark' }), clock: later });
     expect(snapshotFingerprint(a)).toBe(snapshotFingerprint(b));
-    const c = buildWidgetSnapshot({ profile, milestones, settings: settings({ widgetPrivacy: 'normal' }), clock });
+    const c = buildWidgetSnapshot({ profile, milestones, settings: settings({ widgetPrivacy: 'discreet' }), clock });
     expect(snapshotFingerprint(c)).not.toBe(snapshotFingerprint(a));
+    const d = buildWidgetSnapshot({ profile, milestones, settings: settings({ accent: 'sage' }), clock });
+    expect(snapshotFingerprint(d)).not.toBe(snapshotFingerprint(a));
+    const e = buildWidgetSnapshot({ profile, milestones, settings: settings({ language: 'fr' }), clock });
+    expect(e.language).toBe('fr');
+    expect(snapshotFingerprint(e)).not.toBe(snapshotFingerprint(a));
   });
 });
 

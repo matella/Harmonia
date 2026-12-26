@@ -62,7 +62,7 @@
 	<array>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>harmonia.companion</string>
+			<string>com.matella.harmonia</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>harmonia</string>
@@ -71,16 +71,16 @@
 	</array>
 	<key>NSUserActivityTypes</key>
 	<array>
-		<string>harmonia.companion.open</string>
+		<string>com.matella.harmonia.open</string>
 	</array>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Harmonia shows only the photos you choose for your profile, dates and memories. They stay on this device.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>Harmonia never saves to your photo library without your action.</string>
+	<string>Harmonia only saves to your photo library when you choose to.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Harmonia uses Face ID only to unlock the app, when you turn on App lock.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Harmonia only opens the camera when you choose to: to take a photo for a memory, or to scan an invite code.</string>
+	<string>Harmonia only opens the camera when you choose to take a photo for a memory.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>UISupportedInterfaceOrientations</key>

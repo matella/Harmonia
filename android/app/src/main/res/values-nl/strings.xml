@@ -5,12 +5,21 @@
     <string name="widget_small_name">Dagen samen</string>
     <string name="widget_small_description">Jullie aantal dagen en het Harmonia-logo.</string>
     <string name="widget_medium_name">Samen en volgende datum</string>
-    <string name="widget_medium_description">Jullie teller en de volgende datum die telt.</string>
+    <string name="widget_medium_description">Jullie teller en de volgende datum.</string>
+    <string name="widget_countdown_name">Aftellen naar volgende datum</string>
+    <string name="widget_countdown_description">Aftellen tot jullie volgende datum.</string>
     <string name="widget_placeholder">Open Harmonia om te beginnen</string>
+    <string name="widget_no_upcoming">Geen komende datums</string>
+    <string name="widget_open_dates">Tik om een datum toe te voegen</string>
     <string name="widget_with_name">Jij en %1$s</string>
     <string name="widget_today">Vandaag</string>
     <string name="widget_next_untitled">Volgende datum</string>
     <string name="widget_years_months">%1$s, %2$s</string>
+    <string name="widget_days_count">%1$s %2$s</string>
+    <string name="widget_preview_days_label">dagen</string>
+    <string name="widget_preview_next_title">Jubileum</string>
+    <string name="widget_preview_next_date">14 juni</string>
+    <string name="widget_preview_next_in">over 14 dagen</string>
     <plurals name="widget_days_label">
         <item quantity="one">dag</item>
         <item quantity="other">dagen</item>
@@ -39,6 +48,9 @@
     <string name="config_counter_days">Totaal aantal dagen</string>
     <string name="config_counter_calendar">Jaren en maanden</string>
     <string name="config_details">Naam en volgende datum tonen</string>
+    <string name="config_details_countdown">Titel en aftelling tonen</string>
     <string name="config_details_hint">Alleen getoond als de widgetprivacy van Harmonia op Alles staat.</string>
+    <string name="config_privacy_minimal_note">De widgetprivacy staat op Minimaal, dus alleen het aantal dagen wordt getoond. Pas dit aan in Instellingen › Widgets en horloge.</string>
+    <string name="config_privacy_discreet_note">De widgetprivacy staat op Discreet, dus namen en datums blijven verborgen. Pas dit aan in Instellingen › Widgets en horloge.</string>
     <string name="config_save">Opslaan</string>
 </resources>

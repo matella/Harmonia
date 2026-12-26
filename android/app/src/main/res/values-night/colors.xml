@@ -6,7 +6,12 @@
     <color name="hm_ink">#F5EEEC</color>
     <color name="hm_ink_muted">#C0B0B3</color>
     <color name="hm_berry">#D18A9A</color>
+    <color name="hm_berry_soft">#3A272D</color>
     <color name="hm_rose">#E0A1AC</color>
+    <color name="hm_sage_primary">#A7B49F</color>
+    <color name="hm_sage_secondary">#BCCAB4</color>
+    <color name="hm_sage_soft">#2B352D</color>
+    <color name="hm_on_sage">#1D1518</color>
     <color name="hm_line">#44383E</color>
     <color name="hm_on_berry">#1D1518</color>
 </resources>

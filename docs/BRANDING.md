@@ -6,11 +6,11 @@
 
 | What | Location |
 |---|---|
-| App/product id (Android applicationId, iOS bundle id) | `capacitor.config.ts` (`appId: 'harmonia.companion'`), `android/app/build.gradle`, `android/wear/build.gradle`, `ios/App/App.xcodeproj` (`PRODUCT_BUNDLE_IDENTIFIER`) |
+| App/product id (Android applicationId, iOS bundle id) | `capacitor.config.ts` (`appId: 'com.matella.harmonia'`), `android/app/build.gradle`, `android/wear/build.gradle`, `ios/App/App.xcodeproj` (`PRODUCT_BUNDLE_IDENTIFIER`) |
 | Display name | `capacitor.config.ts` (`appName`), `android/app/src/main/res/values/strings.xml`, `android/wear/src/main/res/values/strings.xml`, `ios/App/App/Info.plist` (`CFBundleDisplayName`) |
 | In-app copy | `src/app/core/i18n/messages.en.ts` (`app.name`, `app.tagline`, …) |
 | Deep-link scheme | `harmonia://` — Android `custom_url_scheme` string, iOS `CFBundleURLTypes`, `src/app/core/services/deep-links.ts`, widget/complication sources |
-| App Group | `group.harmonia.companion` — iOS entitlements, `HarmoniaWidgetsPlugin.swift`, `HarmoniaCore/WidgetSnapshot.swift` |
+| App Group | `group.com.matella.harmonia` — iOS entitlements, `HarmoniaWidgetsPlugin.swift`, `HarmoniaCore/WidgetSnapshot.swift` |
 | Android Kotlin packages | `harmonia.companion`, `harmonia.companion.widgets`, `harmonia.companion.wear`, `harmonia.core` |
 | Icons / splash | `scripts/generate-brand-assets.py` regenerates all rasters from one definition; vector mark in `android/.../drawable/ic_harmonia_mark.xml`, `src/app/shared/components/emblem.component.ts` |
 

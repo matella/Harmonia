@@ -5,6 +5,10 @@
   margin-top: var(--hm-space-10);
 }
 
+.hm-section--first {
+  margin-top: var(--hm-space-4);
+}
+
 .hm-section__head {
   display: flex;
   align-items: baseline;
@@ -32,6 +36,8 @@
 
 .hm-link-button {
   appearance: none;
+  display: inline-flex;
+  align-items: center;
   background: none;
   border: 0;
   padding: var(--hm-space-2) 0;
@@ -226,10 +232,8 @@
   border-color: color-mix(in srgb, var(--hm-danger) 45%, transparent);
 }
 
-.hm-btn--danger-solid {
-  background: var(--hm-danger);
-  border-color: var(--hm-danger);
-  color: var(--hm-on-danger);
+.hm-btn--quiet.hm-btn--danger {
+  border-color: transparent;
 }
 
 .hm-actions {
@@ -342,7 +346,7 @@ button.hm-input {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 40px;
+  min-height: var(--hm-tap);
   padding: 0 var(--hm-space-4);
   border-radius: var(--hm-radius-pill);
   border: 1px solid var(--hm-line-strong);

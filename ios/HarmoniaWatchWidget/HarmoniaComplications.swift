@@ -42,18 +42,31 @@ struct ComplicationView: View {
                 // Keeps four-digit counts inside the circle (the frame is the circle's bounding square).
                 .padding(.horizontal, 4)
             }
-            .accessibilityLabel(Text("\(c.totalDays) days together"))
+            .accessibilityLabel(Text(countLabel(c.totalDays, showBrand: c.showBrand)))
         case (.accessoryCorner, .counter(let c)):
             Text(c.totalDays.formatted())
                 .font(.system(.title3, design: .serif))
-                .widgetLabel { Text(c.showBrand ? String(localized: "\(c.totalDays) days together") : dayUnit(c.totalDays)) }
+                .widgetLabel { Text(countLabel(c.totalDays, showBrand: c.showBrand)) }
         case (.accessoryRectangular, .counter(let c)):
+            let showCalendar = c.counterMode == .calendar && (c.calendar.years > 0 || c.calendar.months > 0)
             VStack(alignment: .leading, spacing: 1) {
                 if c.showBrand {
                     Text("Harmonia").font(.system(.caption2, design: .serif)).foregroundStyle(.secondary)
-                    Text("\(c.totalDays) days together").font(.system(.headline, design: .serif)).widgetAccentable()
+                    if showCalendar {
+                        Text(shortDuration(c.calendar))
+                            .font(.system(.headline, design: .serif))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.75)
+                            .widgetAccentable()
+                    } else {
+                        Text("\(c.totalDays) days together")
+                            .font(.system(.headline, design: .serif))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.75)
+                            .widgetAccentable()
+                    }
                     if let next = c.next {
-                        Text("\(next.title ?? String(localized: "Next date")), \(next.daysUntil == 0 ? String(localized: "Today") : String(localized: "in \(next.daysUntil) days"))")
+                        Text("\(next.title ?? String(localized: "Next date")), \(next.daysUntil == 0 ? String(localized: "today") : String(localized: "in \(next.daysUntil) days"))")
                             .font(.caption2)
                             .lineLimit(1)
                     }
@@ -64,7 +77,13 @@ struct ComplicationView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         case (.accessoryInline, .counter(let c)):
-            Text(c.showBrand ? String(localized: "\(c.totalDays) days together") : "\(c.totalDays.formatted()) \(dayUnit(c.totalDays))")
+            Text(countLabel(c.totalDays, showBrand: c.showBrand))
+        case (.accessoryInline, .placeholder):
+            Text("Harmonia")
+        case (.accessoryCorner, .placeholder):
+            Text("—")
+                .font(.system(.title3, design: .serif))
+                .widgetLabel { Text("Harmonia") }
         default:
             // Missing/stale/deleted data: fall back to a small app identifier.
             ZStack {
@@ -73,6 +92,18 @@ struct ComplicationView: View {
             }
             .accessibilityLabel(Text("Harmonia"))
         }
+    }
+
+    private func countLabel(_ count: Int, showBrand: Bool) -> String {
+        showBrand ? String(localized: "\(count) days together") : "\(count.formatted()) \(dayUnit(count))"
+    }
+
+    private func shortDuration(_ d: CalendarDuration) -> String {
+        var parts: [String] = []
+        if d.years > 0 { parts.append(String(localized: "\(d.years) years")) }
+        if d.months > 0 { parts.append(String(localized: "\(d.months) months")) }
+        if parts.isEmpty { parts.append(String(localized: "\(d.days) days")) }
+        return parts.formatted(.list(type: .and, width: .narrow))
     }
 
     private func dayUnit(_ count: Int) -> String {

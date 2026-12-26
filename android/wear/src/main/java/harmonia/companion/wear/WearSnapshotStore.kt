@@ -1,6 +1,7 @@
 package harmonia.companion.wear
 
 import android.content.Context
+import android.content.SharedPreferences
 import harmonia.core.WidgetSnapshot
 
 /** Cached copy of the phone's snapshot. A disposable cache; the phone is the source of truth. */
@@ -10,15 +11,23 @@ object WearSnapshotStore {
     private const val KEY_RECEIVED = "received_at"
 
     fun write(context: Context, json: String) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+        prefs(context).edit()
             .putString(KEY, json)
             .putLong(KEY_RECEIVED, System.currentTimeMillis())
             .commit()
     }
 
     fun read(context: Context): WidgetSnapshot? =
-        WidgetSnapshot.parse(context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, null))
+        WidgetSnapshot.parse(prefs(context).getString(KEY, null))
 
-    fun receivedAt(context: Context): Long? =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getLong(KEY_RECEIVED, 0L).takeIf { it > 0 }
+    fun registerListener(context: Context, listener: SharedPreferences.OnSharedPreferenceChangeListener) {
+        prefs(context).registerOnSharedPreferenceChangeListener(listener)
+    }
+
+    fun unregisterListener(context: Context, listener: SharedPreferences.OnSharedPreferenceChangeListener) {
+        prefs(context).unregisterOnSharedPreferenceChangeListener(listener)
+    }
+
+    private fun prefs(context: Context): SharedPreferences =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 }

@@ -39,6 +39,13 @@ final class WatchBridge: NSObject, WCSessionDelegate {
         if let json { send(snapshot: json) }
     }
 
+    func sessionWatchStateDidChange(_ session: WCSession) {
+        guard session.activationState == .activated, session.isPaired, session.isWatchAppInstalled else { return }
+        if let cached = UserDefaults(suiteName: HarmoniaWidgetsPlugin.appGroup)?.string(forKey: HarmoniaWidgetsPlugin.snapshotKey) {
+            try? session.updateApplicationContext(["snapshot": cached])
+        }
+    }
+
     func sessionDidBecomeInactive(_ session: WCSession) {}
 
     func sessionDidDeactivate(_ session: WCSession) {

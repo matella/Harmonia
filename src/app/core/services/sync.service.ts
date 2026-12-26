@@ -11,6 +11,7 @@ import { WidgetService } from './widget.service';
 export interface SyncOutcome {
   remindersOk: boolean;
   widgetsOk: boolean;
+  widgetsWritten: boolean;
 }
 
 /**
@@ -70,14 +71,14 @@ export class SyncService {
 
   runSideEffects(quiet: boolean): Promise<SyncOutcome> {
     return this.sideEffectsQueue.run(async () => {
-      const outcome: SyncOutcome = { remindersOk: true, widgetsOk: true };
+      const outcome: SyncOutcome = { remindersOk: true, widgetsOk: true, widgetsWritten: false };
       try {
         await this.reminders.reconcile();
       } catch {
         outcome.remindersOk = false;
       }
       try {
-        await this.widgets.refresh();
+        outcome.widgetsWritten = await this.widgets.refresh();
       } catch {
         outcome.widgetsOk = false;
       }

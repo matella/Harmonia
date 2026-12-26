@@ -1,5 +1,6 @@
 import { HLC_PATTERN, type Hlc } from '../domain/hlc';
 import type { SyncedRecordType } from '../domain/sync-schema';
+import { UUID_PATTERN } from './encoding';
 
 /** One encrypted record as the server stores it (supabase `records`, docs/PARTNER_SYNC.md §4). */
 export interface WireRecord {
@@ -17,13 +18,13 @@ export interface PulledRecord extends WireRecord {
   seq: number;
 }
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const UUID = UUID_PATTERN;
 
 export const recordKey = (type: string, id: string) => `${type}:${id}`;
 
 /**
- * What the sync engine needs from the server. The Supabase implementation comes with
- * registration (phase 2, slice 2); tests use the in-memory one below.
+ * What the sync engine needs from the server (backed by `SupabaseSyncTransport` in
+ * production, or `MemorySyncTransport` below in tests).
  */
 export interface SyncTransport {
   /**

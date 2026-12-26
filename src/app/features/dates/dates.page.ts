@@ -16,7 +16,6 @@ import {
 
 import type { Occurrence } from '../../core/domain/milestone-occurrence';
 import { togetherMarkComesFirst, type TogetherMark } from '../../core/domain/together-milestones';
-import { I18nService } from '../../core/services/i18n.service';
 import { ReminderService } from '../../core/services/reminder.service';
 import { SharingService } from '../../core/services/sharing.service';
 import { AppStore } from '../../core/state/app-store';
@@ -162,7 +161,6 @@ interface UpcomingItem {
 })
 export class DatesPage implements OnInit {
   protected readonly store = inject(AppStore);
-  protected readonly t = inject(I18nService).translator;
   protected readonly sharing = inject(SharingService);
   private readonly reminders = inject(ReminderService);
   private readonly router = inject(Router);

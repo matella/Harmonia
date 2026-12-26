@@ -27,11 +27,10 @@ export class ThemeService {
       root.classList.toggle('ion-palette-dark', dark);
       root.dataset['accent'] = accent;
       root.style.colorScheme = dark ? 'dark' : 'light';
-      this.document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#171315' : '#F8F3ED');
+      const canvas = this.document.defaultView?.getComputedStyle(root).getPropertyValue('--hm-canvas').trim();
+      this.document
+        .querySelector('meta[name="theme-color"]')
+        ?.setAttribute('content', canvas || (dark ? '#171315' : '#f8f3ed'));
     });
-  }
-
-  isDark(): boolean {
-    return this.document.documentElement.classList.contains('hm-dark');
   }
 }

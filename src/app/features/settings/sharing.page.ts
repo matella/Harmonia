@@ -7,10 +7,9 @@ import {
   type OnDestroy,
   type OnInit,
 } from '@angular/core';
-import { Capacitor } from '@capacitor/core';
-import { Share } from '@capacitor/share';
 import { IonContent, IonIcon, IonSpinner } from '@ionic/angular';
 
+import { shareText } from '../../core/platform/file-share';
 import type { StartOfRelationship } from '../../core/sync/sync-store';
 import type {
   InviteProgress,
@@ -37,7 +36,7 @@ type View =
   | { kind: 'off' }
   | { kind: 'start' }
   | { kind: 'join' }
-  | { kind: 'invite'; code: string; progress: InviteProgress; forMe: boolean }
+  | { kind: 'invite'; code: string; safetyCode: string; forMe: boolean }
   | { kind: 'joining'; progress: JoinProgress }
   | { kind: 'member' }
   | { kind: 'noKey' }
@@ -168,7 +167,7 @@ const POLL_MS = 3000;
                   <button
                     type="button"
                     class="hm-btn hm-btn--outline"
-                    (click)="copyKey(shown.key.display)"
+                    (click)="copyText(shown.key.display, 'sharing.recoveryCopied')"
                   >
                     <ion-icon name="copy-outline" aria-hidden="true" />{{
                       'sharing.recoveryCopy' | t
@@ -372,46 +371,42 @@ const POLL_MS = 3000;
           @case ('invite') {
             @let invite = inviteView();
             @if (invite) {
-              @switch (invite.progress.state) {
-                @case ('claimed') {
-                  <section class="hm-section" aria-labelledby="claim-heading">
-                    <h2 id="claim-heading" class="hm-section__title">
-                      {{ 'sharing.claimedTitle' | t }}
-                    </h2>
-                    <p class="hm-section__hint">
-                      {{
-                        (invite.forMe ? 'sharing.addDeviceClaimedBody' : 'sharing.claimedBody') | t
-                      }}
-                    </p>
-                    <p
-                      class="safety"
-                      [attr.aria-label]="
-                        ('sharing.safetyCode' | t) + ' ' + spaced(safetyOf(invite.progress))
-                      "
-                    >
-                      <span class="safety__label" aria-hidden="true">{{
-                        'sharing.safetyCode' | t
-                      }}</span>
-                      <span class="safety__digits" aria-hidden="true">{{
-                        spaced(safetyOf(invite.progress))
-                      }}</span>
-                    </p>
-                    <div class="actions">
-                      <button type="button" class="hm-btn" [disabled]="busy()" (click)="approve()">
-                        {{ 'sharing.approve' | t }}
-                      </button>
-                      <button
-                        type="button"
-                        class="hm-btn hm-btn--quiet danger"
-                        [disabled]="busy()"
-                        (click)="decline()"
-                      >
-                        {{ 'sharing.decline' | t }}
-                      </button>
-                    </div>
-                  </section>
-                }
-              }
+              <section class="hm-section" aria-labelledby="claim-heading">
+                <h2 id="claim-heading" class="hm-section__title">
+                  {{ 'sharing.claimedTitle' | t }}
+                </h2>
+                <p class="hm-section__hint">
+                  {{
+                    (invite.forMe ? 'sharing.addDeviceClaimedBody' : 'sharing.claimedBody') | t
+                  }}
+                </p>
+                <p
+                  class="safety"
+                  [attr.aria-label]="
+                    ('sharing.safetyCode' | t) + ' ' + spaced(invite.safetyCode)
+                  "
+                >
+                  <span class="safety__label" aria-hidden="true">{{
+                    'sharing.safetyCode' | t
+                  }}</span>
+                  <span class="safety__digits" aria-hidden="true">{{
+                    spaced(invite.safetyCode)
+                  }}</span>
+                </p>
+                <div class="actions">
+                  <button type="button" class="hm-btn" [disabled]="busy()" (click)="approve()">
+                    {{ 'sharing.approve' | t }}
+                  </button>
+                  <button
+                    type="button"
+                    class="hm-btn hm-btn--quiet hm-btn--danger"
+                    [disabled]="busy()"
+                    (click)="decline()"
+                  >
+                    {{ 'sharing.decline' | t }}
+                  </button>
+                </div>
+              </section>
             }
           }
 
@@ -501,7 +496,7 @@ const POLL_MS = 3000;
                 <p class="hm-section__hint">{{ 'sharing.qrHint' | t }}</p>
                 <p class="code hm-card" translate="no">{{ invite.code }}</p>
                 <div class="actions">
-                  <button type="button" class="hm-btn hm-btn--outline" (click)="copy(invite.code)">
+                  <button type="button" class="hm-btn hm-btn--outline" (click)="copyText(invite.code, 'sharing.copied')">
                     <ion-icon name="copy-outline" aria-hidden="true" />{{ 'sharing.copy' | t }}
                   </button>
                   <button type="button" class="hm-btn hm-btn--outline" (click)="share(invite.code)">
@@ -728,7 +723,7 @@ const POLL_MS = 3000;
     }
     .key {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
       gap: var(--hm-space-2) var(--hm-space-5);
       margin: var(--hm-space-4) 0 0;
       padding: var(--hm-space-5);
@@ -748,8 +743,8 @@ const POLL_MS = 3000;
       user-select: none;
     }
     .key__text {
-      font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-      font-size: 1.25rem;
+      font-family: var(--hm-font-mono);
+      font-size: var(--hm-text-lg);
       letter-spacing: 0.06em;
     }
     .groups {
@@ -770,7 +765,7 @@ const POLL_MS = 3000;
     .code {
       margin: var(--hm-space-4) 0 0;
       padding: var(--hm-space-4);
-      font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+      font-family: var(--hm-font-mono);
       font-size: var(--hm-text-sm);
       overflow-wrap: anywhere;
       user-select: all;
@@ -779,7 +774,7 @@ const POLL_MS = 3000;
       margin: var(--hm-space-4) 0 var(--hm-space-2);
     }
     .code-input {
-      font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+      font-family: var(--hm-font-mono);
       resize: vertical;
     }
     .safety {
@@ -925,10 +920,6 @@ export class SharingPage implements OnInit, OnDestroy {
     return `${code.slice(0, 3)} ${code.slice(3)}`;
   }
 
-  protected safetyOf(progress: InviteProgress): string {
-    return progress.state === 'claimed' ? progress.safetyCode : '';
-  }
-
   protected startChoice(progress: JoinProgress): {
     space: StartOfRelationship;
     mine: StartOfRelationship;
@@ -1003,12 +994,12 @@ export class SharingPage implements OnInit, OnDestroy {
     });
   }
 
-  protected async copyKey(key: string): Promise<void> {
+  protected async copyText(text: string, message: MessageKey): Promise<void> {
     try {
-      await navigator.clipboard.writeText(key);
-      this.tell('sharing.recoveryCopied');
+      await navigator.clipboard.writeText(text);
+      this.tell(message);
     } catch {
-      // Clipboard unavailable: the key stays selectable on screen.
+      // Clipboard unavailable: the text stays selectable on screen.
     }
   }
 
@@ -1017,22 +1008,12 @@ export class SharingPage implements OnInit, OnDestroy {
    * itself never writes it anywhere. In the browser preview it downloads a text file.
    */
   protected async saveKey(key: string): Promise<void> {
-    const text = this.t.t('sharing.recoveryShareText', { key });
-    const title = this.t.t('sharing.recoveryShareTitle');
-    if (!Capacitor.isNativePlatform()) {
-      const url = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = 'harmonia-recovery-key.txt';
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      return;
-    }
-    try {
-      await this.lock.runIgnoringPause(() => Share.share({ title, text, dialogTitle: title }));
-    } catch {
-      // Cancelled: nothing to do.
-    }
+    await shareText({
+      title: this.t.t('sharing.recoveryShareTitle'),
+      text: this.t.t('sharing.recoveryShareText', { key }),
+      webDownloadFileName: 'harmonia-recovery-key.txt',
+      runSheet: (fn) => this.lock.runIgnoringPause(fn),
+    });
   }
 
   /** A new invite for the partner (the first one expired, or was never shown). */
@@ -1251,27 +1232,12 @@ export class SharingPage implements OnInit, OnDestroy {
     });
   }
 
-  protected async copy(code: string): Promise<void> {
-    try {
-      await navigator.clipboard.writeText(code);
-      this.tell('sharing.copied');
-    } catch {
-      // Clipboard unavailable: the code stays selectable on screen.
-    }
-  }
-
   protected async share(code: string): Promise<void> {
-    try {
-      await this.lock.runIgnoringPause(() =>
-        Share.share({
-          title: this.t.t('sharing.shareTitle'),
-          text: this.t.t('sharing.shareText', { code }),
-          dialogTitle: this.t.t('sharing.shareTitle'),
-        }),
-      );
-    } catch {
-      // Cancelled, or no share sheet (browser preview): nothing to do.
-    }
+    await shareText({
+      title: this.t.t('sharing.shareTitle'),
+      text: this.t.t('sharing.shareText', { code }),
+      runSheet: (fn) => this.lock.runIgnoringPause(fn),
+    });
   }
 
   private async load(): Promise<void> {
@@ -1335,7 +1301,7 @@ export class SharingPage implements OnInit, OnDestroy {
     const invite = this.pendingInvite();
     if (!invite || this.view().kind !== 'member') return;
     if (progress.state === 'claimed') {
-      this.view.set({ kind: 'invite', ...invite, progress });
+      this.view.set({ kind: 'invite', ...invite, safetyCode: progress.safetyCode });
     } else if (progress.state === 'gone') {
       this.pendingInvite.set(null);
       this.error.set(this.t.t('sharing.inviteGone'));

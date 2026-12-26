@@ -21,6 +21,8 @@
   --hm-on-danger: #fffcf8;
   --hm-focus: #6d243b;
   --hm-scrim: rgba(43, 32, 36, 0.45);
+  --hm-overlay-bg: rgba(23, 19, 21, 0.74);
+  --hm-overlay-ink: #fffcf8;
   --hm-shadow: 0 1px 2px rgba(64, 33, 43, 0.05), 0 8px 24px rgba(64, 33, 43, 0.06);
 
   // Fixed swatches previewing the accent presets (independent of the active accent)
@@ -32,6 +34,7 @@
   // Typography
   --hm-font-display: 'Fraunces Variable', 'Fraunces', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
   --hm-font-ui: 'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --hm-font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   --hm-text-xs: 0.8125rem; // 13
   --hm-text-sm: 0.875rem; // 14
   --hm-text-md: 1rem; // 16

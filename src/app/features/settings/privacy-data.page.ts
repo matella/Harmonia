@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { NavController } from '@ionic/angular';
-import { IonContent, IonIcon, IonSpinner, IonToggle } from '@ionic/angular';
+import { IonContent, IonIcon, IonSpinner, IonToggle, NavController } from '@ionic/angular';
 
 import { APP_LOCK_DELAYS, type AppLockDelay } from '../../core/domain/app-lock';
 import { AppLockService } from '../../core/services/app-lock.service';
@@ -58,7 +57,7 @@ import { SettingsHeaderComponent } from './settings-header.component';
             <p class="hm-field__label lock-after" aria-hidden="true">{{ 'lock.after' | t }}</p>
             <hm-choice-list
               [label]="'lock.after' | t"
-              [choices]="delayChoices()"
+              [choices]="delayChoices"
               [value]="'' + store.settings().appLockAfter"
               (changed)="setDelay($event)"
             />
@@ -151,13 +150,10 @@ export class PrivacyDataPage {
   /** Whether the phone has a screen lock to unlock with. */
   protected readonly lockAvailable = signal(false);
   protected readonly lockBusy = signal(false);
-  protected readonly delayChoices = computed<Choice<string>[]>(() =>
-    APP_LOCK_DELAYS.map((minutes) => ({
-      value: String(minutes),
-      label:
-        minutes === 0 ? this.t.t('lock.immediately') : this.t.plural('lock.afterMinutes', minutes),
-    })),
-  );
+  protected readonly delayChoices: Choice<string>[] = APP_LOCK_DELAYS.map((minutes) => ({
+    value: String(minutes),
+    label: minutes === 0 ? this.t.t('lock.immediately') : this.t.plural('lock.afterMinutes', minutes),
+  }));
 
   /** The day of the last export, in this phone's time zone. */
   protected readonly lastExportDate = computed(() => {

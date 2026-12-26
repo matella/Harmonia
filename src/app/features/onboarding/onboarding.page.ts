@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, OnDestroy, computed, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { IonContent, IonIcon, IonToggle } from '@ionic/angular';
 
@@ -30,7 +29,7 @@ const STEPS: Step[] = ['welcome', 'start', 'partner', 'anniversary'];
  */
 @Component({
   selector: 'hm-onboarding',
-  imports: [FormsModule, IonContent, IonIcon, IonToggle, DateFieldComponent, EmblemComponent, PhotoFrameComponent, ...I18N_PIPES],
+  imports: [IonContent, IonIcon, IonToggle, DateFieldComponent, EmblemComponent, PhotoFrameComponent, ...I18N_PIPES],
   templateUrl: './onboarding.page.html',
   styleUrl: './onboarding.page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

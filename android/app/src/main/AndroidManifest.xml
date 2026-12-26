@@ -60,6 +60,18 @@
                 android:resource="@xml/widget_medium_info" />
         </receiver>
 
+        <receiver
+            android:name=".widgets.HarmoniaCountdownWidget"
+            android:exported="true"
+            android:label="@string/widget_countdown_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_countdown_info" />
+        </receiver>
+
         <!-- Day boundary (inexact alarm) and clock/locale/boot events re-render widgets. -->
         <receiver
             android:name=".widgets.WidgetRefreshReceiver"
