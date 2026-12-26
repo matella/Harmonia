@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Time Together — Harmonia</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Playfair+Display:wght@500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      theme: {
+        extend: {
+          "colors": {
+            "background": "#fcf9f6", "surface": "#fcf9f6", "surface-container-lowest": "#ffffff",
+            "surface-container-low": "#f6f3f0", "surface-variant": "#e5e2df", "on-surface": "#1c1c1a",
+            "on-surface-variant": "#544245", "primary": "#701e34", "primary-container": "#8e354a",
+            "outline-variant": "#dac0c3"
+          },
+          "borderRadius": { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem" },
+          "spacing": { "space-xs": "0.25rem", "space-lg": "1.5rem", "gutter": "1rem", "space-sm": "0.5rem", "space-md": "1rem", "margin": "1.25rem", "space-xl": "2.5rem" },
+          "fontFamily": { "headline-sm": ["Playfair Display"], "headline-md": ["Playfair Display"], "display-xl-mobile": ["Playfair Display"], "body-sm": ["Inter"], "label-md": ["Inter"], "label-lg": ["Inter"] },
+          "fontSize": {
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "500" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "display-xl-mobile": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "500" }],
+            "body-sm": ["13px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "500" }]
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-background text-on-surface min-h-screen flex flex-col antialiased">
+<div class="w-full max-w-[390px] mx-auto min-h-screen flex flex-col bg-background">
+<header class="sticky top-0 z-40 bg-surface h-14 px-margin flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<button aria-label="Go back" class="p-1.5 -ml-1.5 rounded-lg text-on-surface flex items-center justify-center" type="button"><span class="material-symbols-outlined text-[22px]">arrow_back</span></button>
+<h1 class="font-headline-sm text-headline-sm text-on-surface tracking-tight font-semibold">Time Together</h1>
+</div>
+<button class="font-label-lg text-label-lg text-primary-container px-2 py-1 rounded-lg" type="button">Share</button>
+</header>
+<main class="flex-1 px-margin pt-space-lg pb-space-xl flex flex-col">
+<section class="flex flex-col items-center text-center py-space-lg">
+<div class="font-display-xl-mobile text-display-xl-mobile text-on-surface tabular-nums">856</div>
+<p class="mt-space-sm font-body-sm text-body-sm text-on-surface-variant tabular-nums">total days · Europe/Brussels</p>
+</section>
+<section aria-label="Time breakdown" class="mt-space-md grid grid-cols-2 gap-gutter">
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg flex flex-col justify-between"><span class="font-headline-md text-headline-md text-on-surface tabular-nums">122</span><span class="mt-space-xs font-label-md text-label-md text-on-surface-variant">Weeks</span></div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg flex flex-col justify-between"><span class="font-headline-md text-headline-md text-on-surface tabular-nums">28</span><span class="mt-space-xs font-label-md text-label-md text-on-surface-variant">Months</span></div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg flex flex-col justify-between"><span class="font-headline-md text-headline-md text-on-surface tabular-nums">20,544</span><span class="mt-space-xs font-label-md text-label-md text-on-surface-variant">Hours</span></div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg flex flex-col justify-between"><span class="font-headline-md text-headline-md text-on-surface tabular-nums">9</span><span class="mt-space-xs font-label-md text-label-md text-on-surface-variant">Seasons</span></div>
+</section>
+<section aria-label="Next milestone" class="mt-space-lg">
+<div class="bg-surface-container-lowest border border-outline-variant border-l-2 border-l-primary-container rounded-xl p-space-lg">
+<div class="flex flex-col"><h2 class="font-headline-sm text-headline-sm text-on-surface tabular-nums">1,000 days together</h2><p class="mt-space-xs font-body-sm text-body-sm text-on-surface-variant tabular-nums">144 days remaining</p></div>
+<div class="mt-space-md w-full h-[2px] bg-surface-variant overflow-hidden"><div class="h-full bg-primary-container" style="width: 85.6%;"></div></div>
+</div>
+</section>
+</main>
+</div>
+</body></html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Partner Sharing — Harmonia</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Playfair+Display:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      theme: {
+        extend: {
+          "colors": {
+            "primary-container": "#8e354a", "primary": "#701e34", "surface-container-lowest": "#ffffff",
+            "surface-container-low": "#f6f3f0", "outline-variant": "#dac0c3", "on-primary": "#ffffff",
+            "on-surface": "#1c1c1a", "surface": "#fcf9f6", "on-surface-variant": "#544245"
+          },
+          "borderRadius": { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem" },
+          "spacing": { "space-md": "1rem", "space-lg": "1.5rem", "space-sm": "0.5rem", "space-xs": "0.25rem", "margin": "1.25rem", "space-xl": "2.5rem" },
+          "fontFamily": { "body-sm": ["Inter"], "body-md": ["Inter"], "label-lg": ["Inter"], "headline-md": ["Playfair Display"], "headline-sm": ["Playfair Display"], "label-sm": ["Inter"] },
+          "fontSize": {
+            "body-sm": ["13px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "body-md": ["15px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "500" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "500" }]
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-surface text-on-surface antialiased min-h-screen flex flex-col">
+<header class="sticky top-0 z-40 bg-surface w-full px-margin h-14 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<button aria-label="Back" class="flex items-center justify-center w-9 h-9 -ml-2 rounded-lg text-on-surface" type="button"><span class="material-symbols-outlined">arrow_back</span></button>
+<h1 class="font-headline-sm text-headline-sm font-bold tracking-tight text-on-surface">Partner Sharing</h1>
+</div>
+<div class="w-9"></div>
+</header>
+<main class="flex-1 w-full max-w-md mx-auto px-margin pt-space-md pb-space-lg flex flex-col justify-between gap-space-lg">
+<div class="flex flex-col gap-space-lg">
+<section class="flex flex-col gap-space-sm">
+<p class="font-label-sm text-label-sm text-on-surface-variant tracking-widest">END-TO-END ENCRYPTED</p>
+<h2 class="font-headline-md text-headline-md text-on-surface">Share your space with one person</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">Encryption keys never leave your devices. Optional — Harmonia works completely offline without sync.</p>
+</section>
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg flex flex-col items-center text-center gap-space-md">
+<div class="flex flex-col items-center gap-space-xs w-full">
+<span class="font-label-sm text-label-sm text-on-surface-variant tracking-widest">INVITE CODE</span>
+<p class="font-mono text-headline-md text-on-surface tracking-widest font-medium select-all pt-1">HARM-4829-K9</p>
+</div>
+<div class="flex items-center justify-center gap-2 font-body-sm text-body-sm text-on-surface-variant">
+<span>Expires in 15 minutes</span><span>·</span>
+<button class="font-label-lg text-label-lg text-primary-container" type="button">Copy</button>
+</div>
+<div class="w-full border-t border-outline-variant my-1"></div>
+<div aria-label="Invite QR Code" class="p-3 bg-surface-container-lowest border border-outline-variant rounded-lg inline-flex items-center justify-center">
+<svg class="text-on-surface" fill="none" height="128" viewBox="0 0 21 21" width="128">
+<path clip-rule="evenodd" d="M0 0H7V7H0V0ZM1 1V6H6V1H1ZM2 2H5V5H2V2Z" fill="currentColor" fill-rule="evenodd"></path>
+<path clip-rule="evenodd" d="M14 0H21V7H14V0ZM15 1V6H20V1H15ZM16 2H19V5H16V2Z" fill="currentColor" fill-rule="evenodd"></path>
+<path clip-rule="evenodd" d="M0 14H7V21H0V14ZM1 15V20H6V15H1ZM2 16H5V19H2V16Z" fill="currentColor" fill-rule="evenodd"></path>
+<rect fill="currentColor" height="1" width="1" x="8" y="1"></rect><rect fill="currentColor" height="1" width="2" x="10" y="1"></rect><rect fill="currentColor" height="2" width="1" x="9" y="2"></rect><rect fill="currentColor" height="1" width="2" x="11" y="3"></rect><rect fill="currentColor" height="2" width="1" x="8" y="4"></rect><rect fill="currentColor" height="1" width="2" x="10" y="5"></rect><rect fill="currentColor" height="1" width="2" x="1" y="8"></rect><rect fill="currentColor" height="2" width="1" x="4" y="8"></rect><rect fill="currentColor" height="1" width="2" x="6" y="8"></rect><rect fill="currentColor" height="1" width="3" x="9" y="8"></rect><rect fill="currentColor" height="2" width="1" x="13" y="8"></rect><rect fill="currentColor" height="1" width="2" x="15" y="8"></rect><rect fill="currentColor" height="1" width="2" x="18" y="8"></rect><rect fill="currentColor" height="2" width="1" x="0" y="10"></rect><rect fill="currentColor" height="1" width="2" x="2" y="10"></rect><rect fill="currentColor" height="3" width="1" x="5" y="10"></rect><rect fill="currentColor" height="2" width="2" x="7" y="10"></rect><rect fill="currentColor" height="2" width="1" x="10" y="10"></rect><rect fill="currentColor" height="1" width="2" x="12" y="10"></rect><rect fill="currentColor" height="2" width="2" x="15" y="11"></rect><rect fill="currentColor" height="3" width="1" x="18" y="10"></rect><rect fill="currentColor" height="2" width="1" x="20" y="11"></rect><rect fill="currentColor" height="1" width="2" x="1" y="12"></rect><rect fill="currentColor" height="1" width="2" x="8" y="13"></rect><rect fill="currentColor" height="2" width="2" x="11" y="12"></rect><rect fill="currentColor" height="2" width="1" x="14" y="13"></rect><rect fill="currentColor" height="2" width="1" x="8" y="15"></rect><rect fill="currentColor" height="1" width="2" x="10" y="15"></rect><rect fill="currentColor" height="1" width="3" x="13" y="15"></rect><rect fill="currentColor" height="2" width="2" x="17" y="15"></rect><rect fill="currentColor" height="2" width="2" x="9" y="17"></rect><rect fill="currentColor" height="3" width="1" x="12" y="17"></rect><rect fill="currentColor" height="1" width="2" x="14" y="17"></rect><rect fill="currentColor" height="1" width="2" x="19" y="18"></rect><rect fill="currentColor" height="2" width="1" x="8" y="19"></rect><rect fill="currentColor" height="1" width="2" x="10" y="20"></rect><rect fill="currentColor" height="2" width="2" x="14" y="19"></rect><rect fill="currentColor" height="2" width="2" x="17" y="19"></rect>
+</svg>
+</div>
+</section>
+</div>
+<section class="flex flex-col gap-space-sm pt-space-md">
+<button class="w-full bg-primary-container text-on-primary rounded-lg py-3.5 px-space-lg font-label-lg text-label-lg" type="button">Create Invite Link</button>
+<button class="w-full bg-surface-container-lowest border border-outline-variant text-on-surface rounded-lg py-3.5 px-space-lg font-label-lg text-label-lg" type="button">Join Partner's Space</button>
+</section>
+</main>
+</body></html>

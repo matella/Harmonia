@@ -1,21 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Harmonia tokens for native surfaces (light). Keep in sync with src/theme/_tokens.scss. -->
-    <color name="hm_canvas">#F8F3ED</color>
-    <color name="hm_surface">#FFFCF8</color>
-    <color name="hm_surface_muted">#F0E7E2</color>
-    <color name="hm_ink">#2B2024</color>
-    <color name="hm_ink_muted">#6C5E62</color>
-    <color name="hm_berry">#6D243B</color>
-    <color name="hm_berry_soft">#F5E9EB</color>
+    <color name="hm_canvas">#FAF7F4</color>
+    <color name="hm_surface">#FFFFFF</color>
+    <color name="hm_surface_muted">#F3EDE8</color>
+    <color name="hm_ink">#1E191B</color>
+    <color name="hm_ink_muted">#73676B</color>
+    <color name="hm_berry">#8E354A</color>
+    <color name="hm_berry_soft">#F7E6EA</color>
     <color name="hm_rose">#C26A77</color>
-    <color name="hm_sage_primary">#45594B</color>
-    <color name="hm_sage_secondary">#7D927F</color>
-    <color name="hm_sage_soft">#E7ECE5</color>
-    <color name="hm_on_sage">#FFFCF8</color>
-    <color name="hm_line">#E3D8D3</color>
-    <color name="hm_on_berry">#FFFCF8</color>
-    <color name="colorPrimary">#6D243B</color>
-    <color name="colorPrimaryDark">#6D243B</color>
+    <color name="hm_sage_primary">#4A745E</color>
+    <color name="hm_sage_secondary">#7D9D8B</color>
+    <color name="hm_sage_soft">#E5EFE9</color>
+    <color name="hm_on_sage">#FFFFFF</color>
+    <color name="hm_line">#E9E2DC</color>
+    <color name="hm_on_berry">#FFFFFF</color>
+    <color name="colorPrimary">#8E354A</color>
+    <color name="colorPrimaryDark">#701E34</color>
     <color name="colorAccent">#C26A77</color>
 </resources>

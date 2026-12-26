@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Settings — Harmonia</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Playfair+Display:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      theme: {
+        extend: {
+          "colors": {
+            "outline-variant": "#dac0c3", "secondary": "#675b5f", "on-surface": "#1c1c1a",
+            "surface-container-lowest": "#ffffff", "surface": "#fcf9f6", "surface-container-low": "#f6f3f0",
+            "surface-container": "#f0edea"
+          },
+          "borderRadius": { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem" },
+          "spacing": { "space-xs": "0.25rem", "space-md": "1rem", "margin": "1.25rem", "space-lg": "1.5rem", "space-xl": "2.5rem", "space-sm": "0.5rem" },
+          "fontFamily": { "label-sm": ["Inter"], "body-sm": ["Inter"], "body-md": ["Inter"], "headline-sm": ["Playfair Display"] },
+          "fontSize": {
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "500" }],
+            "body-sm": ["13px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "body-md": ["15px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "500" }]
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-surface text-on-surface min-h-screen antialiased">
+<div class="max-w-[390px] mx-auto min-h-screen flex flex-col bg-surface">
+<header class="sticky top-0 z-30 bg-surface/95 h-14 px-margin flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<button aria-label="Go back" class="w-9 h-9 -ml-2 flex items-center justify-center rounded-lg text-on-surface" type="button">
+<span class="material-symbols-outlined text-[20px]">arrow_back</span>
+</button>
+<h1 class="font-headline-sm text-headline-sm text-on-surface font-semibold tracking-tight">Settings</h1>
+</div>
+<div class="w-9"></div>
+</header>
+<main class="flex-1 px-margin pt-space-md pb-space-xl space-y-space-lg">
+<section>
+<h2 class="font-label-sm text-label-sm text-secondary tracking-widest px-1 mb-space-sm">OUR SPACE</h2>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden divide-y divide-outline-variant">
+<button class="w-full px-space-md py-3.5 flex items-center justify-between text-left" type="button"><span class="font-body-md text-body-md text-on-surface">Profile &amp; Start Date</span><div class="flex items-center gap-1.5"><span class="font-body-sm text-body-sm text-secondary">Sam &amp; Alex</span><span class="material-symbols-outlined text-[18px] text-secondary">chevron_right</span></div></button>
+<button class="w-full px-space-md py-3.5 flex items-center justify-between text-left" type="button"><span class="font-body-md text-body-md text-on-surface">Appearance</span><div class="flex items-center gap-1.5"><span class="font-body-sm text-body-sm text-secondary">Berry · Light</span><span class="material-symbols-outlined text-[18px] text-secondary">chevron_right</span></div></button>
+<button class="w-full px-space-md py-3.5 flex items-center justify-between text-left" type="button"><span class="font-body-md text-body-md text-on-surface">Reminders</span><div class="flex items-center gap-1.5"><span class="font-body-sm text-body-sm text-secondary tabular-nums">On · 09:00</span><span class="material-symbols-outlined text-[18px] text-secondary">chevron_right</span></div></button>
+<button class="w-full px-space-md py-3.5 flex items-center justify-between text-left" type="button"><span class="font-body-md text-body-md text-on-surface">Home &amp; Watch Widgets</span><div class="flex items-center gap-1.5"><span class="font-body-sm text-body-sm text-secondary">Normal privacy</span><span class="material-symbols-outlined text-[18px] text-secondary">chevron_right</span></div></button>
+</div>
+</section>
+<section>
+<h2 class="font-label-sm text-label-sm text-secondary tracking-widest px-1 mb-space-sm">PRIVACY &amp; SYNC</h2>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden divide-y divide-outline-variant">
+<button class="w-full px-space-md py-3.5 flex items-center justify-between text-left" type="button"><span class="font-body-md text-body-md text-on-surface">Partner Sharing</span><div class="flex items-center gap-1.5"><span class="font-body-sm text-body-sm text-secondary">E2E encrypted · Off</span><span class="material-symbols-outlined text-[18px] text-secondary">chevron_right</span></div></button>
+<button class="w-full px-space-md py-3.5 flex items-center justify-between text-left" type="button"><span class="font-body-md text-body-md text-on-surface">Privacy &amp; Backup</span><div class="flex items-center gap-1.5"><span class="font-body-sm text-body-sm text-secondary">Local export, App lock</span><span class="material-symbols-outlined text-[18px] text-secondary">chevron_right</span></div></button>
+<button class="w-full px-space-md py-3.5 flex items-center justify-between text-left" type="button"><span class="font-body-md text-body-md text-on-surface">Trash</span><div class="flex items-center gap-1.5"><span class="font-body-sm text-body-sm text-secondary">2 recoverable items</span><span class="material-symbols-outlined text-[18px] text-secondary">chevron_right</span></div></button>
+<button class="w-full px-space-md py-3.5 flex items-center justify-between text-left" type="button"><span class="font-body-md text-body-md text-on-surface">About Harmonia</span><div class="flex items-center gap-1.5"><span class="font-body-sm text-body-sm text-secondary tabular-nums">v1.0.1 · Offline-first</span><span class="material-symbols-outlined text-[18px] text-secondary">chevron_right</span></div></button>
+</div>
+</section>
+</main>
+</div>
+</body></html>

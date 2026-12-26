@@ -88,17 +88,31 @@ import { renderRecapImage } from './recap-image';
     }
     .big {
       margin: 0;
+      padding: var(--hm-space-2);
       display: flex;
       flex-direction: column;
+      text-align: center;
+      position: relative;
+    }
+    .big::after {
+      content: '';
+      position: absolute;
+      inset: 8px;
+      border: var(--hm-hairline);
+      border-radius: calc(var(--hm-radius-card) - 6px);
+      pointer-events: none;
     }
     .big__number {
       font-family: var(--hm-font-display);
       font-size: var(--hm-text-hero);
       line-height: 1;
       color: var(--hm-berry);
+      padding-top: var(--hm-space-5);
     }
     .big__label {
       color: var(--hm-ink-muted);
+      padding-bottom: var(--hm-space-5);
+      margin-top: var(--hm-space-1);
     }
     .stats {
       list-style: none;

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Harmonia — Home Screen Widgets &amp; Smartwatch Companions</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      theme: {
+        extend: {
+          "colors": {
+            "secondary-fixed-dim": "#d2c3c7", "primary": "#701e34", "inverse-surface": "#31302f",
+            "outline-variant": "#dac0c3", "secondary": "#675b5f", "surface-container-lowest": "#ffffff",
+            "surface-container-low": "#f6f3f0", "primary-container": "#8e354a", "surface": "#fcf9f6",
+            "inverse-on-surface": "#f3f0ed", "primary-fixed-dim": "#ffb2be", "on-surface": "#1c1c1a"
+          },
+          "borderRadius": { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" },
+          "spacing": { "space-md": "1rem", "margin": "1.25rem", "space-sm": "0.5rem", "space-lg": "1.5rem", "space-xs": "0.25rem", "space-xl": "2.5rem" },
+          "fontFamily": {
+            "display-xl": ["Playfair Display"], "display-xl-mobile": ["Playfair Display"],
+            "headline-lg": ["Playfair Display"], "headline-md": ["Playfair Display"],
+            "label-lg": ["Inter"], "label-md": ["Inter"], "label-sm": ["Inter"], "body-md": ["Inter"], "body-sm": ["Inter"]
+          },
+          "fontSize": {
+            "display-xl": ["56px", { "lineHeight": "64px", "letterSpacing": "-0.02em", "fontWeight": "500" }],
+            "display-xl-mobile": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "500" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "500" }],
+            "body-md": ["15px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "body-sm": ["13px", { "lineHeight": "20px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-surface text-on-surface antialiased min-h-screen flex flex-col">
+<main class="w-full max-w-6xl mx-auto px-margin sm:px-8 py-space-xl flex-1">
+<header class="border-b border-outline-variant pb-space-lg mb-space-xl">
+<div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-space-sm">
+<div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Harmonia — Home Screen Widgets &amp; Smartwatch Companions</h1>
+<p class="font-body-md text-body-md text-secondary mt-space-xs">Native iOS, Android &amp; Wearable Spec Sheet (Google Stitch)</p>
+</div>
+</div>
+</header>
+<section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-space-lg gap-y-space-xl">
+<article class="flex flex-col">
+<div class="bg-surface-container-low border border-outline-variant rounded-xl p-space-lg flex items-center justify-center min-h-[240px]">
+<div class="w-44 h-44 bg-surface-container-lowest border border-outline-variant rounded-xl p-5 flex flex-col justify-between">
+<svg aria-hidden="true" fill="none" height="16" viewBox="0 0 24 16" width="24"><circle class="stroke-primary-container" cx="8" cy="8" r="6" stroke-width="1.5"></circle><circle class="stroke-primary-fixed-dim" cx="16" cy="8" r="6" stroke-width="1.5"></circle></svg>
+<div class="my-auto"><div class="font-display-xl text-display-xl text-on-surface tabular-nums leading-none">856</div><div class="font-body-sm text-body-sm text-secondary mt-1">days together</div></div>
+<div class="font-label-sm text-label-sm text-secondary">Sam</div>
+</div>
+</div>
+<div class="mt-space-md flex items-baseline gap-2"><span class="font-label-md text-label-md text-primary-container tabular-nums">01</span><h2 class="font-label-lg text-label-lg text-on-surface">Small Home Widget (2x2)</h2></div>
+<p class="font-body-sm text-body-sm text-secondary mt-0.5">Square keepsake counter with interlocking rings mark and partner label.</p>
+</article>
+<article class="flex flex-col">
+<div class="bg-surface-container-low border border-outline-variant rounded-xl p-space-lg flex items-center justify-center min-h-[240px]">
+<div class="w-full max-w-[336px] h-40 bg-surface-container-lowest border border-outline-variant rounded-xl p-5 flex items-center justify-between">
+<div class="flex-1 pr-4"><div class="font-headline-lg text-headline-lg text-on-surface tabular-nums leading-tight">856 days</div><div class="font-body-sm text-body-sm text-secondary tabular-nums mt-1.5">2y 4m · Sam &amp; Alex</div></div>
+<div class="w-px h-20 bg-outline-variant shrink-0"></div>
+<div class="flex-1 pl-4 flex flex-col justify-center"><div class="font-label-sm text-label-sm text-secondary uppercase tracking-wider">Next Milestone</div><div class="font-body-sm text-body-sm text-on-surface tabular-nums mt-1">1,000 days together</div><div class="font-label-md text-label-md text-primary-container tabular-nums mt-0.5">144d</div></div>
+</div>
+</div>
+<div class="mt-space-md flex items-baseline gap-2"><span class="font-label-md text-label-md text-primary-container tabular-nums">02</span><h2 class="font-label-lg text-label-lg text-on-surface">Medium Home Widget (4x2)</h2></div>
+<p class="font-body-sm text-body-sm text-secondary mt-0.5">Split-column layout pairing current duration with upcoming milestone countdown.</p>
+</article>
+<article class="flex flex-col">
+<div class="bg-surface-container-low border border-outline-variant rounded-xl p-space-lg flex items-center justify-center min-h-[240px]">
+<div class="w-full max-w-[336px] h-40 bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden flex">
+<div class="w-1 bg-primary-container shrink-0"></div>
+<div class="p-5 flex flex-col justify-between flex-1">
+<div class="font-label-sm text-label-sm text-primary-container uppercase tracking-widest">OUR ANNIVERSARY</div>
+<div class="font-display-xl-mobile text-display-xl-mobile text-on-surface tabular-nums leading-none">239 days</div>
+<div class="font-body-sm text-body-sm text-secondary tabular-nums">June 14, 2027</div>
+</div>
+</div>
+</div>
+<div class="mt-space-md flex items-baseline gap-2"><span class="font-label-md text-label-md text-primary-container tabular-nums">03</span><h2 class="font-label-lg text-label-lg text-on-surface">Countdown Widget (4x2)</h2></div>
+<p class="font-body-sm text-body-sm text-secondary mt-0.5">Dedicated event countdown with deep berry left-edge hairline accent.</p>
+</article>
+<article class="flex flex-col">
+<div class="bg-surface-container-low border border-outline-variant rounded-xl p-space-lg flex items-center justify-center min-h-[240px]">
+<div class="w-full max-w-[336px] h-40 bg-surface-container-lowest border border-outline-variant rounded-xl p-5 flex flex-col justify-between">
+<div class="flex items-center justify-between"><span class="font-label-sm text-label-sm text-secondary uppercase tracking-wider">Discreet Mode</span><span class="material-symbols-outlined text-secondary text-base">visibility_off</span></div>
+<div class="my-auto"><div class="font-headline-md text-headline-md text-on-surface tabular-nums">856 days · 2 years, 4 months</div></div>
+<div class="font-label-sm text-label-sm text-secondary">Partner names &amp; milestones hidden</div>
+</div>
+</div>
+<div class="mt-space-md flex items-baseline gap-2"><span class="font-label-md text-label-md text-primary-container tabular-nums">04</span><h2 class="font-label-lg text-label-lg text-on-surface">Discreet Privacy Widget Mode</h2></div>
+<p class="font-body-sm text-body-sm text-secondary mt-0.5">Redacts personal names and milestone titles for shared or public screens.</p>
+</article>
+<article class="flex flex-col">
+<div class="bg-surface-container-low border border-outline-variant rounded-xl p-space-lg flex items-center justify-center min-h-[240px]">
+<div class="relative w-48 h-48 rounded-full bg-on-surface border border-inverse-surface flex items-center justify-center">
+<svg aria-hidden="true" class="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 192 192">
+<circle class="stroke-inverse-surface" cx="96" cy="96" fill="none" r="88" stroke-width="3"></circle>
+<circle class="stroke-primary-container" cx="96" cy="96" fill="none" r="88" stroke-dasharray="552.92" stroke-dashoffset="132" stroke-linecap="round" stroke-width="3"></circle>
+</svg>
+<div class="relative z-10 flex flex-col items-center text-center px-4">
+<svg aria-hidden="true" class="mb-2" fill="none" height="14" viewBox="0 0 24 16" width="22"><circle class="stroke-primary-container" cx="8" cy="8" r="5.5" stroke-width="1.5"></circle><circle class="stroke-primary-fixed-dim" cx="16" cy="8" r="5.5" stroke-width="1.5"></circle></svg>
+<div class="font-display-xl-mobile text-display-xl-mobile text-inverse-on-surface tabular-nums leading-none">856</div>
+<div class="font-label-sm text-label-sm text-secondary-fixed-dim mt-1.5">days together</div>
+</div>
+</div>
+</div>
+<div class="mt-space-md flex items-baseline gap-2"><span class="font-label-md text-label-md text-primary-container tabular-nums">05</span><h2 class="font-label-lg text-label-lg text-on-surface">Wear OS / watchOS Round Watch Face</h2></div>
+<p class="font-body-sm text-body-sm text-secondary mt-0.5">OLED charcoal dial with interlocking rings and deep berry bezel progress arc.</p>
+</article>
+<article class="flex flex-col">
+<div class="bg-surface-container-low border border-outline-variant rounded-xl p-space-lg flex items-center justify-center gap-space-md min-h-[240px]">
+<div class="relative w-20 h-20 rounded-full bg-on-surface border border-inverse-surface flex items-center justify-center shrink-0">
+<svg aria-hidden="true" class="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 80 80">
+<circle class="stroke-inverse-surface" cx="40" cy="40" fill="none" r="34" stroke-width="3"></circle>
+<circle class="stroke-primary-container" cx="40" cy="40" fill="none" r="34" stroke-dasharray="213.6" stroke-dashoffset="52" stroke-linecap="round" stroke-width="3"></circle>
+</svg>
+<span class="font-label-md text-label-md text-inverse-on-surface tabular-nums">856d</span>
+</div>
+<div class="bg-on-surface border border-inverse-surface rounded-xl px-4 py-3 flex flex-col justify-center min-w-[180px]">
+<div class="font-label-sm text-label-sm text-primary-fixed-dim uppercase tracking-wider">HARMONIA</div>
+<div class="font-label-lg text-label-lg text-inverse-on-surface tabular-nums mt-0.5">856 days</div>
+<div class="font-label-sm text-label-sm text-secondary-fixed-dim tabular-nums mt-0.5">Anniversary 239d</div>
+</div>
+</div>
+<div class="mt-space-md flex items-baseline gap-2"><span class="font-label-md text-label-md text-primary-container tabular-nums">06</span><h2 class="font-label-lg text-label-lg text-on-surface">Watch Complications Set</h2></div>
+<p class="font-body-sm text-body-sm text-secondary mt-0.5">Circular gauge and rectangular modular complications for ambient watch faces.</p>
+</article>
+</section>
+</main>
+</body></html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Harmonia — Memories</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "primary": "#701e34", "on-surface": "#1c1c1a", "on-surface-variant": "#544245",
+            "primary-fixed": "#ffd9de", "surface": "#fcf9f6", "surface-container-lowest": "#ffffff",
+            "outline-variant": "#dac0c3", "outline": "#877274", "surface-container-low": "#f6f3f0",
+            "primary-container": "#8e354a", "secondary": "#675b5f"
+          },
+          "borderRadius": { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" },
+          "spacing": { "margin": "1.25rem", "gutter": "1rem", "space-sm": "0.5rem", "space-xs": "0.25rem", "space-xl": "2.5rem", "space-lg": "1.5rem", "space-md": "1rem" },
+          "fontFamily": {
+            "headline-md": ["Playfair Display"], "headline-sm": ["Playfair Display"],
+            "body-sm": ["Inter"], "label-md": ["Inter"], "label-sm": ["Inter"]
+          },
+          "fontSize": {
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "500" }],
+            "body-sm": ["13px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "500" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>.material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }</style>
+</head>
+<body class="bg-surface text-on-surface min-h-screen flex flex-col antialiased">
+<div class="w-full max-w-[390px] mx-auto min-h-screen flex flex-col relative bg-surface">
+<header class="sticky top-0 z-40 bg-surface/95 flex justify-between items-center w-full px-margin h-14">
+<h1 class="font-headline-md text-headline-md text-on-surface font-bold tracking-tight">Memories</h1>
+<div class="flex items-center gap-space-sm">
+<a class="border border-outline-variant rounded-full px-3 py-1 font-label-sm text-label-sm text-on-surface-variant" href="#recap">2026 Recap</a>
+<button aria-label="Add memory" class="w-8 h-8 flex items-center justify-center rounded-full border border-outline-variant text-on-surface" type="button">
+<span class="material-symbols-outlined text-[20px]">add</span>
+</button>
+</div>
+</header>
+<main class="flex-1 px-margin pt-space-sm pb-28">
+<div class="relative pl-space-lg">
+<div aria-hidden="true" class="absolute left-[5px] top-2 bottom-4 w-px bg-outline-variant"></div>
+<article class="relative mb-space-lg">
+<span aria-hidden="true" class="absolute -left-space-lg top-6 w-[11px] h-[11px] rounded-full bg-surface border border-outline-variant flex items-center justify-center"><span class="w-1.5 h-1.5 rounded-full bg-outline"></span></span>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md">
+<div class="w-full aspect-[1.49/1] overflow-hidden rounded-full mb-space-md bg-surface-container-low">
+<img alt="Autumn weekend in Bruges" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDS53ncrqWFZjARWijBkyFVyg-g8MYU0vyCBeWSWxgtmA1KkIhJ1iGLqTWrc6hJJjHxzQlDj8h4xWcsOpN3WRmZn_7xHdxDG2sFvrTpPw_i5Q-HUuoJeQoHGNNd2B38NxbMl0J-3xpFHsjW0lIbzxCINC9TpsHYOkjtcEW4Bs7zcQqNjx3GZc1hpxXmtfYK3ZQUOOkmmw5UC2ivW93gF1bkWnCht7yK5oZF0AtPazB3STL1jVpWHysPXNQ2LxqYBYc"/>
+</div>
+<div class="space-y-space-xs">
+<p class="font-label-md text-label-md text-on-surface-variant tabular-nums">Oct 12, 2026 · Day 850</p>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Autumn weekend in Bruges</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant pt-space-xs">Early morning walk along the quiet canals before the city woke up, sharing warm waffles by the stone bridge.</p>
+</div>
+</div>
+</article>
+<div class="relative mb-space-lg py-space-xs">
+<span aria-hidden="true" class="absolute -left-space-lg top-1/2 -translate-y-1/2 w-[11px] h-[11px] rounded-full bg-primary-fixed border border-primary-container flex items-center justify-center"><span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span></span>
+<div class="flex items-center justify-between py-space-xs">
+<p class="font-label-md text-label-md text-primary tabular-nums">Two years together <span class="text-outline-variant mx-1">·</span> <span class="text-on-surface-variant">Jun 14, 2026</span> <span class="text-outline-variant mx-1">·</span> <span class="text-on-surface-variant">730 days</span></p>
+</div>
+</div>
+<article class="relative">
+<span aria-hidden="true" class="absolute -left-space-lg top-6 w-[11px] h-[11px] rounded-full bg-surface border border-outline-variant flex items-center justify-center"><span class="w-1.5 h-1.5 rounded-full bg-outline"></span></span>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md">
+<div class="w-full aspect-[1.49/1] overflow-hidden rounded-full mb-space-md bg-surface-container-low">
+<img alt="Sunday coffee in Ghent" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAzUE0WBxQEtG17tFZn9aOxdhne8fsiXpG_LvufgaLDF4q7pPwcMACAGqxp7VDYUcbHM7GskBFwULfHgEJNoVU9gALFauWR4VHTQnVPaS8nbJCaEuZyiuHEUEZCuz5khunnuVjDquw1K9JgdnYm20uGWtZoRpc1ecR3L3h1fgi8O7xS5D5b2cflrahImEzfDt_L135l0PSOe0nFX7KLhv5XDgJBAyOwbxEEo9b3hFg8tssYfCxxAlMsGip_JM4QDYI"/>
+</div>
+<div class="space-y-space-xs">
+<p class="font-label-md text-label-md text-on-surface-variant tabular-nums">Apr 04, 2026 · Day 659</p>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Sunday coffee in Ghent</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant pt-space-xs">Rain tapping against the corner window while we mapped out our summer train routes over two cortados.</p>
+</div>
+</div>
+</article>
+</div>
+</main>
+<nav aria-label="Primary navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-50 bg-surface flex justify-around items-center px-margin py-2">
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 rounded-xl" href="#home"><span class="material-symbols-outlined text-[22px]">home</span><span class="font-label-sm text-label-sm mt-0.5">Home</span></a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 rounded-xl" href="#timeline"><span class="material-symbols-outlined text-[22px]">timeline</span><span class="font-label-sm text-label-sm mt-0.5">Timeline</span></a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 rounded-xl" href="#dates"><span class="material-symbols-outlined text-[22px]">calendar_today</span><span class="font-label-sm text-label-sm mt-0.5">Dates</span></a>
+<a aria-current="page" class="flex flex-col items-center justify-center bg-primary-fixed text-primary rounded-xl px-3 py-1.5" href="#memories"><span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">photo_library</span><span class="font-label-sm text-label-sm mt-0.5">Memories</span></a>
+</nav>
+</div>
+</body></html>

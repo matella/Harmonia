@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Harmonia — Onboarding</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Playfair+Display:wght@500;600&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      theme: {
+        extend: {
+          "colors": {
+            "primary-fixed-dim": "#ffb2be", "on-surface": "#1c1c1a", "primary-container": "#8e354a",
+            "surface": "#fcf9f6", "outline-variant": "#dac0c3", "on-surface-variant": "#544245",
+            "on-primary": "#ffffff", "surface-container-lowest": "#ffffff"
+          },
+          "borderRadius": { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" },
+          "spacing": { "space-lg": "1.5rem", "space-sm": "0.5rem", "space-xs": "0.25rem", "space-md": "1rem", "margin": "1.25rem", "space-xl": "2.5rem" },
+          "fontFamily": { "headline-lg": ["Playfair Display"], "body-md": ["Inter"], "body-sm": ["Inter"], "label-md": ["Inter"], "label-lg": ["Inter"] },
+          "fontSize": {
+            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "body-md": ["15px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "body-sm": ["13px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "500" }]
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-surface text-on-surface antialiased min-h-screen flex flex-col items-center justify-center">
+<main class="w-full max-w-[390px] min-h-[760px] px-margin flex flex-col justify-between pt-space-xl pb-space-lg">
+<div class="flex flex-col items-center pt-space-lg">
+<div aria-hidden="true" class="mb-space-lg flex items-center justify-center">
+<svg fill="none" height="36" viewBox="0 0 56 36" width="56">
+<circle class="stroke-primary-container" cx="20" cy="18" r="13" stroke-width="1.5"></circle>
+<circle class="stroke-primary-fixed-dim" cx="36" cy="18" r="13" stroke-width="1.5"></circle>
+</svg>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface text-center mb-space-sm">A quiet place for the two of you</h1>
+<p class="font-body-md text-body-md text-on-surface-variant text-center max-w-[300px] mb-space-xl">Count your days, keep milestones, and save memories privately on your device.</p>
+<form class="w-full flex flex-col gap-space-lg" onsubmit="event.preventDefault();">
+<div class="flex flex-col gap-space-xs">
+<label class="font-label-md text-label-md text-on-surface-variant" for="partner-name">Partner's name</label>
+<input class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-space-md py-3 font-body-md text-body-md text-on-surface focus:border-primary-container focus:ring-0 focus:outline-none" id="partner-name" type="text" value="Sam"/>
+</div>
+<div class="flex flex-col gap-space-xs">
+<label class="font-label-md text-label-md text-on-surface-variant" for="together-since">Together since</label>
+<input class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-space-md py-3 font-body-md text-body-md text-on-surface focus:border-primary-container focus:ring-0 focus:outline-none" id="together-since" type="text" value="June 14, 2024"/>
+</div>
+</form>
+<p class="font-body-sm text-body-sm text-on-surface-variant text-center mt-space-lg px-space-sm">Offline-first. Your photos and dates never leave your device unless you turn on encrypted sharing.</p>
+</div>
+<div class="w-full pt-space-xl pb-space-md">
+<button class="w-full bg-primary-container text-on-primary font-label-lg text-label-lg py-3.5 rounded-lg" type="button">Begin</button>
+</div>
+</main>
+</body></html>

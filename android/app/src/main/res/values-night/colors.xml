@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="hm_canvas">#171315</color>
-    <color name="hm_surface">#242023</color>
-    <color name="hm_surface_muted">#30282D</color>
-    <color name="hm_ink">#F5EEEC</color>
-    <color name="hm_ink_muted">#C0B0B3</color>
-    <color name="hm_berry">#D18A9A</color>
-    <color name="hm_berry_soft">#3A272D</color>
-    <color name="hm_rose">#E0A1AC</color>
-    <color name="hm_sage_primary">#A7B49F</color>
-    <color name="hm_sage_secondary">#BCCAB4</color>
-    <color name="hm_sage_soft">#2B352D</color>
-    <color name="hm_on_sage">#1D1518</color>
-    <color name="hm_line">#44383E</color>
-    <color name="hm_on_berry">#1D1518</color>
+    <color name="hm_canvas">#161314</color>
+    <color name="hm_surface">#1F1A1C</color>
+    <color name="hm_surface_muted">#282124</color>
+    <color name="hm_ink">#F6F1EE</color>
+    <color name="hm_ink_muted">#A6989D</color>
+    <color name="hm_berry">#D4748B</color>
+    <color name="hm_berry_soft">#3B232A</color>
+    <color name="hm_rose">#E39AA9</color>
+    <color name="hm_sage_primary">#8CB89F</color>
+    <color name="hm_sage_secondary">#A9CCB8</color>
+    <color name="hm_sage_soft">#26362D</color>
+    <color name="hm_on_sage">#161314</color>
+    <color name="hm_line">#31292C</color>
+    <color name="hm_on_berry">#161314</color>
 </resources>

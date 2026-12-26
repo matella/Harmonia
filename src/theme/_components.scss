@@ -56,6 +56,14 @@
   padding: var(--hm-space-5);
 }
 
+.hm-card--grouped {
+  background: var(--hm-surface);
+  border: var(--hm-hairline);
+  border-radius: var(--hm-radius-card);
+  padding: 0 var(--hm-space-4);
+  overflow: hidden;
+}
+
 // ---------------------------------------------------------------- Rows (lists)
 .hm-rows {
   list-style: none;

@@ -2,33 +2,33 @@
 // never hard-code hex values elsewhere.
 
 :root {
-  // Color — light
-  --hm-canvas: #f8f3ed;
-  --hm-surface: #fffcf8;
-  --hm-surface-muted: #f0e7e2;
-  --hm-ink: #2b2024;
-  --hm-ink-muted: #6c5e62; // ≥ 5.1:1 on surface-muted and ≥ 5.6:1 on canvas (WCAG AA)
-  --hm-berry: #6d243b; // 10:1 on canvas — primary actions and emphasis
-  --hm-berry-rgb: 109, 36, 59;
-  --hm-on-berry: #fffcf8;
-  --hm-rose: #c26a77; // accents, icons and large text only (3.3:1)
-  --hm-rose-soft: #e7c4c5; // decoration only, never text
-  --hm-line: #e3d8d3;
-  --hm-line-strong: #cdbfba;
+  // Color — light (Google Stitch Harmonia Editorial Linen palette)
+  --hm-canvas: #faf7f4;
+  --hm-surface: #ffffff;
+  --hm-surface-muted: #f3ede8;
+  --hm-ink: #1e191b;
+  --hm-ink-muted: #73676b; // ≥ 5.2:1 on canvas and surface (WCAG AA)
+  --hm-berry: #8e354a; // ≥ 6.8:1 on canvas/surface — primary actions and emphasis
+  --hm-berry-rgb: 142, 53, 74;
+  --hm-on-berry: #ffffff;
+  --hm-rose: #c26a77; // accents, icons and large text only
+  --hm-rose-soft: #f2dce0; // decoration only, never text
+  --hm-line: #e9e2dc;
+  --hm-line-strong: #d5c9c2;
   --hm-sage: #879486;
-  --hm-sage-ink: #4f5d4f; // sage used as text (6:1)
+  --hm-sage-ink: #4a6b58; // sage used as text (≥ 5.6:1)
   --hm-danger: #b33c4a;
-  --hm-on-danger: #fffcf8;
-  --hm-focus: #6d243b;
-  --hm-scrim: rgba(43, 32, 36, 0.45);
-  --hm-overlay-bg: rgba(23, 19, 21, 0.74);
-  --hm-overlay-ink: #fffcf8;
-  --hm-shadow: 0 1px 2px rgba(64, 33, 43, 0.05), 0 8px 24px rgba(64, 33, 43, 0.06);
+  --hm-on-danger: #ffffff;
+  --hm-focus: #8e354a;
+  --hm-scrim: rgba(30, 25, 27, 0.45);
+  --hm-overlay-bg: rgba(22, 19, 20, 0.78);
+  --hm-overlay-ink: #f6f1ee;
+  --hm-shadow: 0 4px 16px rgba(30, 25, 27, 0.04);
 
   // Fixed swatches previewing the accent presets (independent of the active accent)
-  --hm-swatch-berry: #6d243b;
+  --hm-swatch-berry: #8e354a;
   --hm-swatch-berry-2: #c26a77;
-  --hm-swatch-sage: #45594b;
+  --hm-swatch-sage: #4a745e;
   --hm-swatch-sage-2: #879486;
 
   // Typography
@@ -56,9 +56,9 @@
   --hm-space-12: 48px;
   --hm-inset: clamp(20px, 5.5vw, 28px);
 
-  // Shape
-  --hm-radius-card: 22px;
-  --hm-radius-control: 14px;
+  // Shape (editorial print-stationery radii)
+  --hm-radius-card: 14px;
+  --hm-radius-control: 10px;
   --hm-radius-pill: 999px;
   --hm-hairline: 1px solid var(--hm-line);
 
@@ -68,41 +68,42 @@
   --hm-tap: 44px;
 }
 
-// Sage accent preset: the primary color becomes a deep sage; contrast stays ≥ 6:1.
+// Sage accent preset: the primary color becomes a deep sage; contrast stays ≥ 5.5:1.
 :root[data-accent='sage'] {
-  --hm-berry: #45594b;
-  --hm-berry-rgb: 69, 89, 75;
-  --hm-rose: #7d927f;
-  --hm-rose-soft: #cfd8cc;
-  --hm-focus: #45594b;
+  --hm-berry: #4a745e;
+  --hm-berry-rgb: 74, 116, 94;
+  --hm-rose: #7d9d8b;
+  --hm-rose-soft: #d9e6de;
+  --hm-focus: #4a745e;
 }
 
 :root.hm-dark {
-  --hm-canvas: #171315;
-  --hm-surface: #242023;
-  --hm-surface-muted: #30282d;
-  --hm-ink: #f5eeec;
-  --hm-ink-muted: #c0b0b3;
-  --hm-berry: #d18a9a;
-  --hm-berry-rgb: 209, 138, 154;
-  --hm-on-berry: #1d1518;
-  --hm-rose: #e0a1ac;
-  --hm-rose-soft: #5a3c45;
-  --hm-line: #44383e;
-  --hm-line-strong: #5a4b52;
-  --hm-sage: #a7b49f;
-  --hm-sage-ink: #b7c3af;
+  // Color — dark (Google Stitch Harmonia Warm Espresso palette)
+  --hm-canvas: #161314;
+  --hm-surface: #1f1a1c;
+  --hm-surface-muted: #282124;
+  --hm-ink: #f6f1ee;
+  --hm-ink-muted: #a6989d;
+  --hm-berry: #d4748b;
+  --hm-berry-rgb: 212, 116, 139;
+  --hm-on-berry: #161314;
+  --hm-rose: #e39aa9;
+  --hm-rose-soft: #4e2f38;
+  --hm-line: #31292c;
+  --hm-line-strong: #493d42;
+  --hm-sage: #9eb8a6;
+  --hm-sage-ink: #b0c7b7;
   --hm-danger: #ff8a94;
-  --hm-on-danger: #1d1518;
-  --hm-focus: #e0a1ac;
-  --hm-scrim: rgba(0, 0, 0, 0.6);
-  --hm-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25);
+  --hm-on-danger: #161314;
+  --hm-focus: #d4748b;
+  --hm-scrim: rgba(0, 0, 0, 0.62);
+  --hm-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
 }
 
 :root.hm-dark[data-accent='sage'] {
-  --hm-berry: #a7b49f;
-  --hm-berry-rgb: 167, 180, 159;
-  --hm-rose: #bccab4;
-  --hm-rose-soft: #3d4a40;
-  --hm-focus: #bccab4;
+  --hm-berry: #8cb89f;
+  --hm-berry-rgb: 140, 184, 159;
+  --hm-rose: #a9ccb8;
+  --hm-rose-soft: #2e4036;
+  --hm-focus: #8cb89f;
 }

@@ -53,7 +53,7 @@ const LINKS: SettingsLink[] = [
             <ion-icon class="hm-row__chevron" name="chevron-forward" aria-hidden="true" />
           </a>
         }
-        <ul class="hm-rows links">
+        <ul class="hm-rows hm-card--grouped links">
           @for (link of links; track link.route) {
             <li>
               <a class="hm-row" [routerLink]="link.route">

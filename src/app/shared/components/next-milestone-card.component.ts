@@ -55,6 +55,7 @@ export interface NextMoment {
       border-radius: var(--hm-radius-card);
       background: var(--hm-surface);
       border: var(--hm-hairline);
+      border-inline-start: 3px solid var(--hm-berry);
       color: inherit;
       text-decoration: none;
     }

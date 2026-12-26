@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Harmonia — Home</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-variant": "#e5e2df",
+            "outline-variant": "#dac0c3",
+            "inverse-on-surface": "#f3f0ed",
+            "primary": "#701e34",
+            "primary-fixed-dim": "#ffb2be",
+            "secondary": "#675b5f",
+            "on-surface-variant": "#544245",
+            "on-secondary": "#ffffff",
+            "on-tertiary-fixed": "#002109",
+            "surface-container-lowest": "#ffffff",
+            "on-secondary-container": "#6d6165",
+            "surface": "#fcf9f6",
+            "background": "#fcf9f6",
+            "on-surface": "#1c1c1a",
+            "tertiary-container": "#006129",
+            "secondary-container": "#efdee3",
+            "inverse-surface": "#31302f",
+            "on-secondary-fixed": "#22191d",
+            "secondary-fixed": "#efdee3",
+            "on-primary": "#ffffff",
+            "secondary-fixed-dim": "#d2c3c7",
+            "on-secondary-fixed-variant": "#4e4448",
+            "tertiary-fixed-dim": "#86d993",
+            "on-tertiary-fixed-variant": "#005322",
+            "on-error-container": "#93000a",
+            "surface-container-high": "#eae8e5",
+            "error": "#ba1a1a",
+            "on-tertiary-container": "#87da94",
+            "on-tertiary": "#ffffff",
+            "surface-container-low": "#f6f3f0",
+            "on-error": "#ffffff",
+            "on-primary-fixed-variant": "#7d283d",
+            "outline": "#877274",
+            "surface-tint": "#9b3f54",
+            "primary-fixed": "#ffd9de",
+            "surface-container-highest": "#e5e2df",
+            "surface-container": "#f0edea",
+            "tertiary-fixed": "#a1f6ad",
+            "on-background": "#1c1c1a",
+            "primary-container": "#8e354a",
+            "tertiary": "#00471c",
+            "on-primary-container": "#ffb4c0",
+            "inverse-primary": "#ffb2be",
+            "error-container": "#ffdad6",
+            "surface-bright": "#fcf9f6",
+            "on-primary-fixed": "#400015",
+            "surface-dim": "#dcdad7"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-xl": "2.5rem",
+            "space-xs": "0.25rem",
+            "space-lg": "1.5rem",
+            "margin": "1.25rem",
+            "gutter": "1rem",
+            "space-md": "1rem",
+            "space-sm": "0.5rem"
+          },
+          "fontFamily": {
+            "body-sm": ["Inter"],
+            "headline-lg": ["Playfair Display"],
+            "label-sm": ["Inter"],
+            "display-xl": ["Playfair Display"],
+            "label-md": ["Inter"],
+            "headline-sm": ["Playfair Display"],
+            "body-md": ["Inter"],
+            "display-xl-mobile": ["Playfair Display"],
+            "label-lg": ["Inter"],
+            "body-lg": ["Inter"],
+            "headline-md": ["Playfair Display"]
+          },
+          "fontSize": {
+            "body-sm": ["13px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "500" }],
+            "display-xl": ["56px", { "lineHeight": "64px", "letterSpacing": "-0.02em", "fontWeight": "500" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "500" }],
+            "body-md": ["15px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "display-xl-mobile": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "500" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "body-lg": ["17px", { "lineHeight": "28px", "fontWeight": "400" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased min-h-screen flex flex-col selection:bg-primary-fixed selection:text-on-primary-fixed">
+<header class="sticky top-0 z-40 bg-surface flex justify-between items-center w-full px-margin h-14">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary">join_inner</span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold tracking-tight">Harmonia</span>
+</div>
+<button aria-label="Settings" class="p-2 -mr-2 rounded-full text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface active:scale-[0.98] transition-all duration-200" type="button">
+<span class="material-symbols-outlined">settings</span>
+</button>
+</header>
+<main class="flex-1 w-full max-w-md mx-auto px-margin pt-space-lg pb-24 flex flex-col gap-space-lg">
+<section class="py-space-lg text-center flex flex-col items-center">
+<p class="font-label-sm text-label-sm text-on-surface-variant tracking-widest tabular-nums mb-space-md">
+        SAM &amp; ALEX · SINCE JUNE 14, 2024
+      </p>
+<h1 class="font-display-xl-mobile text-display-xl-mobile text-on-surface tabular-nums">
+        856
+      </h1>
+<p class="font-body-md text-body-md text-on-surface-variant mt-space-xs">
+        days together
+      </p>
+<div aria-hidden="true" class="w-16 h-px bg-outline-variant my-space-md"></div>
+<p class="font-label-md text-label-md text-on-surface-variant tabular-nums">
+        2 years · 4 months · 4 days
+      </p>
+</section>
+<section aria-label="Next Milestone">
+<div class="bg-surface-container-lowest border border-outline-variant border-l-2 border-l-primary-container rounded-xl px-space-md py-space-md flex items-center justify-between">
+<div class="flex flex-col gap-0.5">
+<span class="font-body-md text-body-md text-on-surface font-medium">1,000 days together</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant tabular-nums">March 11, 2027</span>
+</div>
+<span class="font-label-lg text-label-lg text-primary tabular-nums">144d</span>
+</div>
+</section>
+<section aria-label="Featured Memory">
+<article class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md flex flex-col gap-space-sm">
+<div class="overflow-hidden rounded-full aspect-[1.49/1] w-full bg-surface-container-low">
+<img alt="Warm editorial photograph of a quiet autumn canal street in Bruges, Belgium" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDS53ncrqWFZjARWijBkyFVyg-g8MYU0vyCBeWSWxgtmA1KkIhJ1iGLqTWrc6hJJjHxzQlDj8h4xWcsOpN3WRmZn_7xHdxDG2sFvrTpPw_i5Q-HUuoJeQoHGNNd2B38NxbMl0J-3xpFHsjW0lIbzxCINC9TpsHYOkjtcEW4Bs7zcQqNjx3GZc1hpxXmtfYK3ZQUOOkmmw5UC2ivW93gF1bkWnCht7yK5oZF0AtPazB3STL1jVpWHysPXNQ2LxqYBYc"/>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant tabular-nums pt-space-xs">
+          Autumn weekend in Bruges · Oct 12, 2026
+        </p>
+</article>
+</section>
+</main>
+<nav aria-label="Primary Navigation" class="fixed bottom-0 left-0 w-full z-50 bg-surface flex justify-around items-center px-margin py-2">
+<a aria-current="page" class="flex flex-col items-center justify-center bg-primary-fixed text-primary rounded-xl px-3 py-1.5" href="#home">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1, 'wght' 300, 'GRAD' 0, 'opsz' 24;">home</span>
+<span class="font-label-sm text-label-sm mt-0.5">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5" href="#timeline">
+<span class="material-symbols-outlined">timeline</span>
+<span class="font-label-sm text-label-sm mt-0.5">Timeline</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5" href="#dates">
+<span class="material-symbols-outlined">calendar_today</span>
+<span class="font-label-sm text-label-sm mt-0.5">Dates</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5" href="#memories">
+<span class="material-symbols-outlined">photo_library</span>
+<span class="font-label-sm text-label-sm mt-0.5">Memories</span>
+</a>
+</nav>
+</body></html>
