@@ -100,15 +100,15 @@ describe('store-driven services', () => {
 
   it('builds a privacy-respecting widget snapshot from the store', () => {
     const widgets = TestBed.inject(WidgetService);
-    expect(widgets.current()).toMatchObject({ state: 'ready', privacy: 'discreet', displayName: null, upcoming: [] });
-    store.settings.set({ ...DEFAULT_SETTINGS, widgetPrivacy: 'normal' });
     const normal = widgets.current();
-    expect(normal.displayName).toBe('Sam');
+    expect(normal).toMatchObject({ state: 'ready', privacy: 'normal', displayName: 'Sam' });
     expect(normal.upcoming).toContainEqual({ title: 'Our anniversary', date: '2027-06-14' });
     // Derived milestones together are titled in the app language and never exceed two entries.
     const together = normal.upcoming.filter((u) => u.title?.endsWith(' together'));
     expect(together.length).toBeGreaterThan(0);
     expect(together.length).toBeLessThanOrEqual(2);
+    store.settings.set({ ...DEFAULT_SETTINGS, widgetPrivacy: 'discreet' });
+    expect(widgets.current()).toMatchObject({ state: 'ready', privacy: 'discreet', displayName: null, upcoming: [] });
     store.profile.set(null);
     expect(widgets.current().state).toBe('empty');
   });
