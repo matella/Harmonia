@@ -1,8 +1,9 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IonBackButton, IonButtons, IonContent, IonHeader, IonIcon, IonTitle, IonToolbar } from '@ionic/angular';
 
 import { SharingService } from '../../core/services/sharing.service';
+import { APP_VERSION, readAppVersionLabel } from '../../core/services/tokens';
 import { AppStore } from '../../core/state/app-store';
 import { PhotoFrameComponent } from '../../shared/components/photo-frame.component';
 import { I18N_PIPES, type MessageKey } from '../../shared/pipes/i18n.pipes';
@@ -67,6 +68,9 @@ const LINKS: SettingsLink[] = [
             </li>
           }
         </ul>
+        <p class="version-footer hm-muted hm-num">
+          {{ 'app.name' | t }} · {{ 'about.version' | t: { version: version() } }}
+        </p>
       </div>
     </ion-content>
   `,
@@ -100,6 +104,12 @@ const LINKS: SettingsLink[] = [
     .links {
       margin-top: var(--hm-space-6);
     }
+    .version-footer {
+      margin: var(--hm-space-6) 0 var(--hm-space-2);
+      text-align: center;
+      font-size: var(--hm-text-xs);
+      letter-spacing: 0.02em;
+    }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -107,4 +117,9 @@ export class SettingsPage {
   protected readonly store = inject(AppStore);
   /** "Share with your partner" exists only when a sharing server is configured. */
   protected readonly links: SettingsLink[] = inject(SharingService).available ? [SHARING_LINK, ...LINKS] : LINKS;
+  protected readonly version = signal(APP_VERSION);
+
+  constructor() {
+    void readAppVersionLabel().then((v) => this.version.set(v));
+  }
 }

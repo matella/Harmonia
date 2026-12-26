@@ -1,4 +1,6 @@
 import { InjectionToken } from '@angular/core';
+import { App } from '@capacitor/app';
+import { Capacitor } from '@capacitor/core';
 
 import { systemClock, type Clock } from '../domain/clock';
 import { createAppLockPort, type AppLockPort } from '../platform/app-lock';
@@ -21,5 +23,21 @@ export const APP_LOCK_PORT = new InjectionToken<AppLockPort>('APP_LOCK_PORT', {
   factory: createAppLockPort,
 });
 
-/** App version shown in About and written into exports (kept in sync with package.json). */
-export const APP_VERSION = '1.0.0';
+/** App version shown in Settings/About and written into exports (kept in sync with package.json). */
+export const APP_VERSION = '1.0.3';
+
+/** Reads the live native versionName + build on Android/iOS, falling back to APP_VERSION on web. */
+export async function readAppVersionLabel(): Promise<string> {
+  if (!Capacitor.isNativePlatform()) {
+    return APP_VERSION;
+  }
+  try {
+    const info = await App.getInfo();
+    if (info.version) {
+      return info.build ? `${info.version} (${info.build})` : info.version;
+    }
+  } catch {
+    // Fall back to bundled constant when plugin is unavailable.
+  }
+  return APP_VERSION;
+}

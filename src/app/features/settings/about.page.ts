@@ -1,7 +1,7 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { IonContent } from '@ionic/angular';
 
-import { APP_VERSION } from '../../core/services/tokens';
+import { APP_VERSION, readAppVersionLabel } from '../../core/services/tokens';
 import { EmblemComponent } from '../../shared/components/emblem.component';
 import { I18N_PIPES } from '../../shared/pipes/i18n.pipes';
 import { SettingsHeaderComponent } from './settings-header.component';
@@ -17,7 +17,7 @@ import { SettingsHeaderComponent } from './settings-header.component';
           <hm-emblem [size]="48" />
           <p class="brand__name">{{ 'app.name' | t }}</p>
           <p class="tagline">{{ 'app.tagline' | t }}</p>
-          <p class="hm-muted">{{ 'about.version' | t: { version: version } }}</p>
+          <p class="hm-muted hm-num">{{ 'about.version' | t: { version: version() } }}</p>
         </div>
         <p class="body">{{ 'about.body' | t }}</p>
         <section class="hm-section">
@@ -56,5 +56,9 @@ import { SettingsHeaderComponent } from './settings-header.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AboutPage {
-  protected readonly version = APP_VERSION;
+  protected readonly version = signal(APP_VERSION);
+
+  constructor() {
+    void readAppVersionLabel().then((v) => this.version.set(v));
+  }
 }
